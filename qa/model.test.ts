@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {makeSeed,newCenter} from '../src/data.ts'
-import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectModules,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter} from '../src/model.ts'
-import {readStored,writeStored} from '../src/persistence.ts'
+import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectModules,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter,homeItemIssue,saveCenter,candidateReason,addTeacherBindings} from '../src/model.ts'
+import {readStored,writeStored,persistChange} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
 import {applyRegionSelection,regionOptions,regionOptionsWithCurrent,regionPath} from '../src/regions.ts'
 
@@ -472,4 +472,93 @@ test('new centers default to all supported subjects after removing service-subje
  assert.equal(bindingIssue(config,binding),'')
  assert.deepEqual(config.centers.filter(item=>item.id!==center.id),before.centers)
  assert.deepEqual(config.bindings,before.bindings)
+})
+
+
+test('home saves revalidate targets and item identity without changing modification records on failure',()=>{
+ const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,module=home.modules.find(module=>module.kind==='subjects')!,before=clone(config)
+ for(const mutate of [
+  (draft:typeof module)=>{draft.items[0]!.name='   '},
+  (draft:typeof module)=>{draft.items[0]!.target='missing-subject'},
+  (draft:typeof module)=>{draft.items.pop()},
+  (draft:typeof module)=>{draft.items[1]!.id=draft.items[0]!.id},
+  (draft:typeof module)=>{draft.items[0]!.linkType='url';draft.items[0]!.target='https://'}
+ ]){
+  const draft=clone(module);mutate(draft)
+  assert.throws(()=>saveHomeModule(config,draft,'测试运营'))
+  assert.deepEqual(config,before)
+ }
+ const draft=clone(module);draft.items[0]!.linkType='course';draft.items[0]!.target='ai-math'
+ assert.equal(homeItemIssue(config,'subjects',draft.items[0]!), '')
+ draft.items[0]!.target='math';assert.match(homeItemIssue(config,'subjects',draft.items[0]!),/目标课程/)
+ const classification=home.modules.find(module=>module.kind==='teacherTabs')!.items[0]!
+ assert.match(homeItemIssue(config,'teacherTabs',{...classification,target:''}),/分类编码/)
+})
+
+test('clearing the optional subject course stores an explicit empty string',()=>{
+ const config=makeSeed(),page=config.pages.find(page=>page.id==='math')!,draft=clone(configModules(page))
+ Object.assign(draft.find(module=>module.kind==='course')!.options,{courseId:undefined})
+ saveSubjectModules(config,'math',draft,'测试运营')
+ assert.equal(page.modules.find(module=>module.kind==='course')!.options.courseId,'')
+})
+
+test('center save isolates unrelated broken relations and rejects missing or duplicate edits atomically',()=>{
+ const config=makeSeed(),center=clone(config.centers[0]!)
+ config.bindings.push({id:'unrelated-broken',centerId:'lianhu',teacherId:'missing',recommended:false,sort:10})
+ const before=clone(config)
+ center.hours='';center.name='  小寨学习中心  '
+ saveCenter(config,center,center.id)
+ assert.equal(config.centers[0]!.name,'小寨学习中心');assert.equal(config.centers[0]!.hours,'')
+ assert.deepEqual(config.bindings,before.bindings);assert.deepEqual(config.teachers,before.teachers)
+ assert.deepEqual(config.centers.slice(1),before.centers.slice(1))
+ const valid=clone(config)
+ for(const value of [{...center,name:'莲湖学习中心'},{...center,manager:'   '},{...center,sort:-1}]){
+  assert.throws(()=>saveCenter(config,value,center.id));assert.deepEqual(config,valid)
+ }
+ assert.throws(()=>saveCenter(config,{...center,id:'missing'},'missing'),/已不存在/)
+ assert.deepEqual(config,valid)
+})
+
+test('completing missing map region preserves its point while changing known region clears it',()=>{
+ const point={address:'测试选点',lat:34.25,lng:108.95,province:'陕西省',city:'西安市',district:''}
+ const draft:Record<string,string|number|boolean|string[]>={...point}
+ applyRegionSelection(draft,['陕西省','西安市','雁塔区'],true)
+ assert.equal(draft.address,point.address);assert.equal(draft.lat,point.lat);assert.equal(draft.lng,point.lng)
+ applyRegionSelection(draft,['陕西省','西安市','莲湖区'])
+ assert.equal(draft.address,'');assert.equal(draft.lat,0);assert.equal(draft.lng,0)
+ const conflict:Record<string,string|number|boolean|string[]>={...point}
+ applyRegionSelection(conflict,['广东省','广州市','天河区'],true)
+ assert.equal(conflict.address,'');assert.equal(conflict.lat,0)
+})
+
+test('batch teacher association checks every candidate before adding any relationship',()=>{
+ const config=makeSeed(),before=clone(config)
+ let id=0
+ const createId=()=>`audit-binding-${++id}`
+ assert.match(candidateReason(config,'xiaozhai','yuan'),/已关联/)
+ assert.match(candidateReason(config,'preparing','pending-teacher'),/实名认证/)
+ assert.match(candidateReason(config,'preparing','missing'),/已不存在/)
+ assert.throws(()=>addTeacherBindings(config,'preparing',['yuan','pending-teacher'],createId),/实名认证/)
+ assert.deepEqual(config,before)
+ addTeacherBindings(config,'preparing',['yuan','situ','yuan'],createId)
+ const added=config.bindings.filter(binding=>binding.centerId==='preparing')
+ assert.deepEqual(added.map(binding=>[binding.teacherId,binding.sort,binding.recommended]),[['yuan',10,false],['situ',20,false]])
+ assert.deepEqual(config.bindings.filter(binding=>binding.centerId!=='preparing'),before.bindings)
+ assert.deepEqual(config.teachers,before.teachers)
+ assert.throws(()=>addTeacherBindings(config,'preparing',['yuan'],createId),/已关联/)
+ const noScope=makeSeed();noScope.teachers.find(teacher=>teacher.id==='yuan')!.subjects=[]
+ assert.match(candidateReason(noScope,'preparing','yuan'),/授课范围/)
+})
+
+test('persistence keeps memory and storage identical and leaves both unchanged on failed transactions',()=>{
+ const current={config:makeSeed(),revision:7},before=clone(current)
+ let raw=writeStored(current)
+ const original=raw
+ assert.throws(()=>persistChange(current,config=>{config.centers[0]!.name='不得生效';throw Error('资格变化')},value=>raw=value),/资格变化/)
+ assert.equal(raw,original);assert.deepEqual(current,before)
+ assert.throws(()=>persistChange(current,config=>{config.centers[0]!.name='不得生效'},()=>{throw Error('存储已满')}),/存储已满/)
+ assert.equal(raw,original);assert.deepEqual(current,before)
+ const saved=persistChange(current,config=>{config.centers[0]!.hours='';Object.assign(config.bindings[0]!,{subjects:['legacy']})},value=>raw=value)
+ assert.equal(saved.revision,8);assert.deepEqual(saved,readStored(raw));assert.deepEqual(current,before)
+ assert.ok(!('subjects' in saved.config.bindings[0]!))
 })

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed,ref} from 'vue'
+import {computed,ref,watch} from 'vue'
 import {Plus,Refresh,Search} from '@element-plus/icons-vue'
 import {ElMessage} from 'element-plus'
 import RecordEditor from '../components/record-editor.vue'
@@ -8,7 +8,7 @@ import ContextGuide from '../components/context-guide.vue'
 import type {Field,Value} from '../components/record-editor.vue'
 import {canEdit,commit,state} from '../store'
 import {confirmAction,execute} from '../actions'
-import {clone,bindingIssue,centerDeleteReason,deleteCenter} from '../model'
+import {clone,saveCenter,centerDeleteReason,deleteCenter} from '../model'
 import {newCenter} from '../data'
 import type {Center} from '../types'
 const associationOpen=ref(false),associationCenter=ref('')
@@ -23,6 +23,7 @@ const fields:Field[]=[
 ]
 const filtered=computed(()=>state.config.centers.filter(c=>(!applied.value.keyword||`${c.name}${c.province}${c.city}${c.district}${c.address}`.includes(applied.value.keyword))))
 const rows=computed(()=>filtered.value.slice((page.value-1)*size.value,page.value*size.value))
+watch(()=>filtered.value.length,()=>{page.value=Math.min(page.value,Math.max(1,Math.ceil(filtered.value.length/size.value)))})
 function query(){applied.value={...filters.value};page.value=1}
 function reset(){filters.value={keyword:''};query()}
 function edit(row?:Center){
@@ -31,13 +32,7 @@ function edit(row?:Center){
  editOpen.value=true
 }
 async function save(value:Record<string,Value>){
- value.name=String(value.name).trim()
- if(state.config.centers.some(c=>c.id!==editing.value&&(c.id===value.id||c.name===value.name))){ElMessage.error('编码或名称已存在，请修改后保存');return}
- const ok=await execute(()=>commit(config=>{
-  const next=value as unknown as Center,index=config.centers.findIndex(c=>c.id===editing.value)
-  if(index<0)config.centers.unshift(next);else config.centers[index]=next
-  const issue=config.bindings.map(b=>bindingIssue(config,b)).find(Boolean);if(issue)throw Error(`关联教师资料异常：${issue}`)
- }))
+ const ok=await execute(()=>commit(config=>saveCenter(config,value as unknown as Center,editing.value)))
  if(ok)editOpen.value=false
 }
 const bindingCount=(id:string)=>state.config.bindings.filter(b=>b.centerId===id).length

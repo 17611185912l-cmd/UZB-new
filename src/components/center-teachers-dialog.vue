@@ -4,20 +4,21 @@ import {Plus,Refresh,Search} from '@element-plus/icons-vue'
 import {ElMessage} from 'element-plus'
 import {state,commit,busy,canEdit} from '../store'
 import {execute,confirmAction} from '../actions'
-import {bindingIssue,eligibility,subjects,grades,types,labelOf} from '../model'
+import {bindingIssue,eligibility,subjects,grades,types,labelOf,candidateReason as teacherCandidateReason,addTeacherBindings} from '../model'
 import {uid} from '../data'
 import ContextGuide from './context-guide.vue'
 import {publicAssetUrl} from '../public-assets'
-import type {Binding,ConfigState,Teacher} from '../types'
+import type {Binding,Teacher} from '../types'
 
 const props=defineProps<{modelValue:boolean;centerId:string}>()
 const emit=defineEmits<{ 'update:modelValue':[value:boolean] }>()
 const open=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const center=computed(()=>state.config.centers.find(c=>c.id===props.centerId))
 const page=ref(1),size=ref(10),controlRevision=ref(0)
-const linked=computed(()=>state.config.bindings.filter(b=>b.centerId===props.centerId&&state.config.teachers.some(t=>t.id===b.teacherId)).sort((a,b)=>a.sort-b.sort))
+const linked=computed(()=>state.config.bindings.filter(b=>b.centerId===props.centerId).sort((a,b)=>a.sort-b.sort))
 const rows=computed(()=>linked.value.slice((page.value-1)*size.value,page.value*size.value))
-const teacherOf=(id:string)=>state.config.teachers.find(t=>t.id===id)!
+const missingTeacher:Teacher={id:'',name:'教师资料已失效',type:'professional',avatar:'',school:'',experience:0,subjects:[],grades:[],bio:'',verified:false}
+const teacherOf=(id:string)=>state.config.teachers.find(t=>t.id===id)??missingTeacher
 const add=ref(false)
 const filters=ref({keyword:'',subject:'',type:''}),applied=ref({...filters.value})
 const candidatePage=ref(1),candidateSize=ref(10),candidateIds=ref<string[]>([]),candidateRevision=ref(0)
@@ -29,35 +30,14 @@ const candidateRows=computed(()=>candidates.value.slice((candidatePage.value-1)*
 watch(()=>[props.modelValue,props.centerId],()=>{page.value=1;add.value=false;candidateIds.value=[]})
 watch(()=>linked.value.length,()=>{page.value=Math.min(page.value,Math.max(1,Math.ceil(linked.value.length/size.value)))})
 
-function candidateReason(t:Teacher,config:ConfigState=state.config){
- if(config.bindings.some(b=>b.centerId===props.centerId&&b.teacherId===t.id))return '已关联'
- if(!t.verified)return '尚未实名认证'
- const current=config.centers.find(c=>c.id===props.centerId)
- if(!current)return '学习中心已不存在'
- if(!t.subjects.length||!t.grades.length)return '老师未配置授课范围'
- return ''
-}
+const candidateReason=(teacher:Teacher)=>teacherCandidateReason(state.config,props.centerId,teacher.id)
 function query(){applied.value={...filters.value,keyword:filters.value.keyword.trim()};candidatePage.value=1;candidateIds.value=[];candidateRevision.value++}
 function reset(){filters.value={keyword:'',subject:'',type:''};query()}
 function startAdd(){reset();add.value=true}
 async function saveBindings(){
  if(!candidateIds.value.length||busy.value||!canEdit.value)return
  const ids=[...candidateIds.value],centerId=props.centerId
- const ok=await execute(()=>commit(draft=>{
-  const current=draft.centers.find(c=>c.id===centerId)
-  if(!current)throw Error('学习中心已不存在')
-  const lastSort=Math.max(0,...draft.bindings.filter(b=>b.centerId===centerId).map(b=>b.sort))
-  ids.forEach((id,index)=>{
-   const teacher=draft.teachers.find(t=>t.id===id)
-   if(!teacher)throw Error('教师已不存在，请重新选择')
-   const reason=candidateReason(teacher,draft)
-   if(reason)throw Error(`${teacher.name}：${reason}`)
-   const binding:Binding={id:uid('binding'),centerId,teacherId:id,recommended:false,sort:lastSort+(index+1)*10}
-   const issue=bindingIssue(draft,binding)
-   if(issue)throw Error(issue)
-   draft.bindings.push(binding)
-  })
- }),'已关联教师')
+ const ok=await execute(()=>commit(draft=>addTeacherBindings(draft,centerId,ids,()=>uid('binding'))),'已关联教师')
  if(ok){add.value=false;page.value=1;candidateIds.value=[]}
 }
 async function updateBinding(binding:Binding,patch:Partial<Pick<Binding,'recommended'|'sort'>>){
@@ -86,10 +66,10 @@ async function remove(binding:Binding){
   <context-guide context="teacher-links" :detail="center?.name"/>
   <div class="table-toolbar"><el-text type="info">已关联 {{linked.length}} 位教师</el-text><el-button type="primary" :icon="Plus" :disabled="!canEdit||busy||!center" @click="startAdd">新增关联教师</el-button></div>
   <el-table :key="`${state.revision}-${controlRevision}`" :data="rows" row-key="id" max-height="480" empty-text="暂无关联教师">
-   <el-table-column label="教师" min-width="210"><template #default="{row}"><div class="identity"><el-image :src="publicAssetUrl(teacherOf(row.teacherId).avatar)" class="row-avatar" fit="cover"/><div><b>{{teacherOf(row.teacherId).name}}</b><small>{{labelOf(teacherOf(row.teacherId).type,types)}} · {{teacherOf(row.teacherId).experience}} 年经验</small></div></div></template></el-table-column>
+   <el-table-column label="教师" min-width="210"><template #default="{row}"><div class="identity"><el-image v-if="teacherOf(row.teacherId).avatar" :src="publicAssetUrl(teacherOf(row.teacherId).avatar)" class="row-avatar" fit="cover"/><div><b>{{teacherOf(row.teacherId).name}}</b><small v-if="teacherOf(row.teacherId).id">{{labelOf(teacherOf(row.teacherId).type,types)}} · {{teacherOf(row.teacherId).experience}} 年经验</small></div></div></template></el-table-column>
    <el-table-column label="老师授课范围" min-width="230"><template #default="{row}">{{teacherOf(row.teacherId).subjects.map((s:string)=>labelOf(s,subjects)).join('、')}}<small class="cell-sub">{{teacherOf(row.teacherId).grades.map((g:string)=>labelOf(g,grades)).join('、')}}</small></template></el-table-column>
-   <el-table-column label="推荐" width="95"><template #default="{row}"><el-switch :model-value="row.recommended" :aria-label="`${teacherOf(row.teacherId).name}本中心推荐`" :disabled="!canEdit||busy" @change="(value:string|number|boolean)=>updateBinding(row,{recommended:Boolean(value)})"/></template></el-table-column>
-   <el-table-column label="顺序" width="120"><template #default="{row}"><el-input-number :model-value="row.sort" :aria-label="`${teacherOf(row.teacherId).name}展示顺序`" :min="0" :precision="0" controls-position="right" :disabled="!canEdit||busy" @change="(value:number|undefined)=>changeSort(row,value)"/></template></el-table-column>
+   <el-table-column label="推荐" width="95"><template #default="{row}"><el-switch :model-value="row.recommended" :aria-label="`${teacherOf(row.teacherId).name}本中心推荐`" :disabled="!canEdit||busy||!teacherOf(row.teacherId).id" @change="(value:string|number|boolean)=>updateBinding(row,{recommended:Boolean(value)})"/></template></el-table-column>
+   <el-table-column label="顺序" width="120"><template #default="{row}"><el-input-number :model-value="row.sort" :aria-label="`${teacherOf(row.teacherId).name}展示顺序`" :min="0" :precision="0" controls-position="right" :disabled="!canEdit||busy||!teacherOf(row.teacherId).id" @change="(value:number|undefined)=>changeSort(row,value)"/></template></el-table-column>
    <el-table-column label="前台可见性" min-width="130"><template #default="{row}"><el-tag :type="eligibility(state.config,row)?'warning':'success'">{{eligibility(state.config,row)||'可展示'}}</el-tag></template></el-table-column>
    <el-table-column label="操作" align="center" header-align="center" fixed="right" width="120"><template #default="{row}"><el-button link type="danger" :disabled="!canEdit||busy" @click="remove(row)">解除关联</el-button></template></el-table-column>
   </el-table>

@@ -29,10 +29,17 @@ for(const [index,module] of documentedHomeModules.entries()){
 }
 const subjectDoc=specSections.find(s=>s.id==='subject-edit').rules.join(' ')
 for(const item of teacherSubjects)if(!subjectDoc.includes(item.value+item.label))throw Error(`${item.label}字典与说明不同步`)
-const uiFiles=['src/admin-app.vue','src/pages/page-config.vue','src/pages/resource-page.vue','src/components/module-editor.vue','src/components/subject-config-editor.vue','src/components/map-location-input.vue','src/components/center-teachers-dialog.vue']
-for(const file of uiFiles){
- const code=await readFile(new URL(file,root),'utf8')
- for(const match of code.matchAll(/(?<![:\w-])context="([\w-]+)"/g))if(!specSections.some(s=>s.id===match[1]))throw Error(`${file}使用未知说明${match[1]}`)
+const uiFiles=['src/admin-app.vue','src/pages/page-config.vue','src/pages/resource-page.vue','src/components/record-editor.vue','src/components/module-editor.vue','src/components/subject-config-editor.vue','src/components/map-location-input.vue','src/components/center-teachers-dialog.vue']
+const uiSources=await Promise.all(uiFiles.map(file=>readFile(new URL(file,root),'utf8')))
+for(const [index,file] of uiFiles.entries()){
+ const code=uiSources[index]
+ for(const match of code.matchAll(/(?<![:\w-])(?:guide-context|context)="([\w-]+)"/g))if(!specSections.some(s=>s.id===match[1]))throw Error(`${file}使用未知说明${match[1]}`)
+}
+const dynamicContexts=new Set(documentedHomeModules.flatMap(module=>['home-'+module.id,'item-'+module.id]))
+const catalogContexts=new Set(['overview','data','integration'])
+for(const section of specSections){
+ if(dynamicContexts.has(section.id)||catalogContexts.has(section.id))continue
+ if(!uiSources.some(code=>code.includes("'"+section.id+"'")||code.includes('"'+section.id+'"')))throw Error(`${section.id}说明没有可达的页面/弹窗入口`)
 }
 const parts=[`# ${specMeta.title}`,`版本：${specMeta.version} · 核对日期：${specMeta.date}（北京时间）`,
  `范围：${specMeta.scope}。\n\n预览：${specMeta.preview}\n\n当前存储：${specMeta.storage}`,

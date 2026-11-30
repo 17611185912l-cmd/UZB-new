@@ -1,4 +1,4 @@
-import type { Binding, ConfigState, ContentItem, ModuleKind, ModuleOptions, PageConfig, PageKey, PageModule } from './types'
+import type { Binding, Center, ConfigState, ContentItem, ModuleKind, ModuleOptions, PageConfig, PageKey, PageModule } from './types'
 export const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value)) as T
 export const subjects = [{value:'math',label:'数学'},{value:'chinese',label:'语文'},{value:'english',label:'英语'},{value:'science',label:'物化生'},{value:'humanities',label:'政史地'}]
 // Teacher subject dictionary codes and labels supplied in the reference image.
@@ -27,6 +27,21 @@ export const types = [{value:'backbone',label:'骨干教员'},{value:'profession
 export const labelOf = (value:string, options:{value:string;label:string}[])=>options.find(o=>o.value===value)?.label||value
 const homeModuleSort:Partial<Record<ModuleKind,number>>={subjects:20,features:30,trials:40,teacherTabs:50,navigation:80}
 const homeModuleNames:Partial<Record<ModuleKind,string>>={subjects:'金刚位',features:'瓷片区',trials:'体验试听',teacherTabs:'教师分类',navigation:'底部导航'}
+export function homeItemIssue(state:ConfigState,kind:ModuleKind,item:ContentItem):string {
+ if(!item.name?.trim())return '请填写标题'
+ if(kind==='teacherTabs')return ['recommended','backbone','professional','vocabulary'].includes(item.target)?'':'请选择分类编码'
+ if(kind==='trials'&&item.courseId&&!state.courses.some(course=>course.id===item.courseId))return '关联课程不存在，请重新选择'
+ if(item.linkType==='none')return ''
+ if(!['subject','course','page','url','miniapp'].includes(item.linkType))return '请选择跳转类型'
+ if(!item.target?.trim())return '请填写跳转目标'
+ if(item.linkType==='subject'&&!state.pages.some(page=>page.id!=='home'&&page.id===item.target))return '请选择有效的目标学科'
+ if(item.linkType==='course'&&!state.courses.some(course=>course.id===item.target))return '请选择有效的目标课程'
+ if(item.linkType==='url'){
+  try{const url=new URL(item.target);if(!['http:','https:'].includes(url.protocol)||!url.hostname)throw Error()}
+  catch{return '请输入有效的 http(s) 网页链接'}
+ }
+ return ''
+}
 export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',linkType:'url',target:'https://example.com/learning-assessment',courseId:'',sort})
 function normalizeFeatures(module:PageModule):void {
  module.items.forEach(item=>delete item.subtitle)
@@ -52,7 +67,7 @@ export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:Page
  const current=configModules(page)
  if(current.length!==2||modules.length!==2||current.some(m=>modules.filter(v=>v.id===m.id&&v.kind===m.kind).length!==1))throw Error('学科配置不完整，请重新打开后保存')
  const teachers=modules.find(m=>m.kind==='teachers')!
- const courseId=modules.find(m=>m.kind==='course')!.options.courseId
+ const courseId=modules.find(m=>m.kind==='course')!.options.courseId||''
  if(courseId){
   const course=state.courses.find(c=>c.id===courseId)
   if(!course)throw Error('关联课程不存在')
@@ -63,6 +78,7 @@ export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:Page
  if(!selectedSubjects.length)throw Error('请选择老师学科')
  if(values.some(value=>typeof value!=='string'||!teacherSubjectCode(value)))throw Error('老师学科包含无效选项，请重新选择')
  const saved=new Map(modules.map(m=>[m.id,clone(m)]))
+ saved.get(modules.find(m=>m.kind==='course')!.id)!.options.courseId=courseId
  const savedTeachers=saved.get(teachers.id)!
  savedTeachers.options=withoutTeacherIds(savedTeachers.options)
  delete savedTeachers.options.teacherSubject
@@ -76,12 +92,28 @@ export function saveHomeModule(state:ConfigState,module:PageModule,operator:stri
  const index=page?.modules.findIndex(current=>current.id===module.id&&current.kind===module.kind)??-1
  if(!page||index<0||homeModuleSort[module.kind]===undefined)throw Error('首页模块已不存在，请重新打开后保存')
  const saved=clone(module)
+ const current=page.modules[index]!
+ if(saved.items.length!==current.items.length||new Set(saved.items.map(item=>item.id)).size!==current.items.length||current.items.some(item=>!saved.items.some(value=>value.id===item.id)))throw Error('本期不支持新增或删除内容条目，请重新打开后保存')
+ for(const item of saved.items){const issue=homeItemIssue(state,saved.kind,item);if(issue)throw Error(`${item.name||'内容条目'}：${issue}`)}
+ saved.name=homeModuleNames[saved.kind]!
+ saved.sort=homeModuleSort[saved.kind]!
  if(saved.kind==='features')normalizeFeatures(saved)
  saved.updatedAt=savedAt;saved.updatedBy=operator
  page.modules[index]=saved
 }
 export function centerDeleteReason(state:ConfigState,centerId:string):string {
  return state.bindings.some(binding=>binding.centerId===centerId)?'该中心已关联教师，请先解除关联后再删除。':''
+}
+export function saveCenter(state:ConfigState,center:Center,editingId=''):void {
+ const index=state.centers.findIndex(current=>current.id===editingId)
+ if(editingId&&index<0)throw Error('学习中心已不存在，请关闭后重试')
+ const saved=clone(center);saved.name=saved.name.trim()
+ if(!saved.name||!saved.manager?.trim()||!saved.address?.trim()||[saved.province,saved.city,saved.district].some(value=>!value?.trim()))throw Error('请完整填写名称、省市区、详细地址和负责人')
+ if(!/^[\d+\-() ]{7,20}$/.test(saved.phone))throw Error('联系电话格式不正确')
+ if(!Number.isInteger(saved.sort)||saved.sort<0||saved.sort>999999)throw Error('推荐顺序须为0至999999的整数')
+ if(editingId&&saved.id!==editingId)throw Error('学习中心标识不一致，请重新打开后保存')
+ if(state.centers.some(current=>current.id!==editingId&&(current.id===saved.id||current.name===saved.name)))throw Error('编码或名称已存在，请修改后保存')
+ if(index<0)state.centers.unshift(saved);else state.centers[index]=saved
 }
 export function deleteCenter(state:ConfigState,centerId:string):void {
  if(!state.centers.some(center=>center.id===centerId))throw Error('学习中心已不存在，请刷新后重试')
@@ -96,8 +128,25 @@ export function bindingIssue(state:ConfigState,b:Binding):string {
  const center=state.centers.find(c=>c.id===b.centerId),teacher=state.teachers.find(t=>t.id===b.teacherId)
  if(!center||!teacher)return '中心或教师已不存在'
  if(!teacher.subjects.length||!teacher.grades.length)return '请在老师资料中配置授课学科和年级'
+ if(!Number.isInteger(b.sort)||b.sort<0)return '展示顺序须为非负整数'
  if(state.bindings.some(x=>x.id!==b.id&&x.centerId===b.centerId&&x.teacherId===b.teacherId))return '该教师已绑定此中心，请编辑已有关系'
  return ''
+}
+export function candidateReason(state:ConfigState,centerId:string,teacherId:string):string {
+ if(!state.centers.some(center=>center.id===centerId))return '学习中心已不存在'
+ const teacher=state.teachers.find(teacher=>teacher.id===teacherId)
+ if(!teacher)return '教师已不存在，请重新选择'
+ if(state.bindings.some(binding=>binding.centerId===centerId&&binding.teacherId===teacherId))return '已关联'
+ if(!teacher.verified)return '尚未实名认证'
+ if(!teacher.subjects.length||!teacher.grades.length)return '老师未配置授课范围'
+ return ''
+}
+export function addTeacherBindings(state:ConfigState,centerId:string,teacherIds:string[],newId:()=>string):void {
+ const ids=[...new Set(teacherIds)]
+ if(!ids.length)throw Error('请选择关联教师')
+ for(const id of ids){const reason=candidateReason(state,centerId,id);if(reason)throw Error(`${state.teachers.find(teacher=>teacher.id===id)?.name||'教师'}：${reason}`)}
+ const lastSort=Math.max(0,...state.bindings.filter(binding=>binding.centerId===centerId).map(binding=>binding.sort))
+ state.bindings.push(...ids.map((teacherId,index)=>({id:newId(),centerId,teacherId,recommended:false,sort:lastSort+(index+1)*10})))
 }
 export function eligibility(state:ConfigState,b:Binding):string {
  const issue=bindingIssue(state,b);if(issue)return issue

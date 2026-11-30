@@ -34,8 +34,9 @@ export function regionPath(province:unknown,city:unknown,district:unknown):strin
  for(const part of [province,city,district]){if(typeof part!=='string'||!part.trim())break;path.push(part)}
  return path
 }
-export function applyRegionSelection(record:Record<string,string|number|boolean|string[]>,path:string[]):void {
+export function applyRegionSelection(record:Record<string,string|number|boolean|string[]>,path:string[],completeMapRegion=false):void {
  const previous=regionPath(record.province,record.city,record.district)
+ const completing=completeMapRegion&&path.length===3&&['province','city','district'].every((key,index)=>!record[key]||record[key]===path[index])
  for(const [index,key] of ['province','city','district'].entries())record[key!]=path[index]??''
- if(previous.join('\0')!==path.join('\0')){record.address='';record.lat=0;record.lng=0}
+ if(!completing&&previous.join('\0')!==path.join('\0')){record.address='';record.lat=0;record.lng=0}
 }
