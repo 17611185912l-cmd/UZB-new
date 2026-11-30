@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {computed,ref,watch} from 'vue'
 import type {ConfigState,PageKey,PageModule,ContentItem} from '../types'
-import {filterOptions,visibleTeachers,labelOf,subjects,types,teacherSubjectOf} from '../model'
+import {filterOptions,visibleTeachers,labelOf,subjects,types,teacherSubjectsOf} from '../model'
 import DisplayIcon from './display-icon.vue'
 const props=defineProps<{config:ConfigState;pageKey:PageKey;centerId:string}>()
 const emit=defineEmits<{'update:pageKey':[v:PageKey]}>()
@@ -11,7 +11,7 @@ const modules=computed(()=>[...page.value.modules].sort((a,b)=>a.sort-b.sort))
 const filters=computed(()=>page.value.modules.find(m=>m.kind==='filters'))
 watch(()=>[props.pageKey,props.centerId,filters.value?.options.followHome],()=>{center.value=props.pageKey!=='home'&&filters.value&&!filters.value.options.followHome?'':props.centerId;type.value='';grade.value='';category.value='recommended'},{immediate:true})
 const currentCenter=computed(()=>props.config.centers.find(c=>c.id===center.value))
-const teachersFor=(m:PageModule)=>props.pageKey!=='home'&&!teacherSubjectOf(page.value)?[]:visibleTeachers(props.config,center.value,props.pageKey==='home'?'':teacherSubjectOf(page.value),props.pageKey==='home'&&['backbone','professional'].includes(category.value)?category.value:type.value,grade.value,props.pageKey==='home'&&category.value==='recommended',m.options.sortBy).slice(0,m.options.limit||20)
+const teachersFor=(m:PageModule)=>props.pageKey!=='home'&&!teacherSubjectsOf(page.value).length?[]:visibleTeachers(props.config,center.value,props.pageKey==='home'?'':teacherSubjectsOf(page.value),props.pageKey==='home'&&['backbone','professional'].includes(category.value)?category.value:type.value,grade.value,props.pageKey==='home'&&category.value==='recommended',m.options.sortBy).slice(0,m.options.limit||20)
 const items=(m:PageModule)=>m.items.sort((a,b)=>a.sort-b.sort)
 const course=(id:string)=>props.config.courses.find(c=>c.id===id)
 function activate(i:ContentItem){if(i.linkType==='subject'){emit('update:pageKey',i.target as PageKey);tap.value=''}else if(i.linkType!=='none')tap.value=`${i.name} → ${i.target}`}

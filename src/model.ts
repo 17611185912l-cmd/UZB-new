@@ -1,4 +1,4 @@
-import type { Binding, ConfigState, ContentItem, ModuleKind, PageConfig, PageKey, PageModule, Teacher } from './types'
+import type { Binding, ConfigState, ContentItem, ModuleKind, ModuleOptions, PageConfig, PageKey, PageModule, Teacher } from './types'
 export const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value)) as T
 export const subjects = [{value:'math',label:'数学'},{value:'chinese',label:'语文'},{value:'english',label:'英语'},{value:'science',label:'物化生'},{value:'humanities',label:'政史地'}]
 // Teacher subject dictionary codes and labels supplied in the reference image.
@@ -13,6 +13,14 @@ export const teacherSubjects = [
 const legacyTeacherSubjects:Record<string,string>={math:'3037',chinese:'3036',english:'3038'}
 function teacherSubjectCode(value:string):string {
  return legacyTeacherSubjects[value]??(teacherSubjects.some(s=>s.value===value)?value:'')
+}
+function subjectValues(options:ModuleOptions|undefined,pageId:PageKey):string[] {
+ // An explicitly empty array stays empty; only missing configuration uses the legacy default.
+ if(options?.teacherSubjects!==undefined)return Array.isArray(options.teacherSubjects)?options.teacherSubjects:[]
+ return [options?.teacherSubject??pageId]
+}
+function subjectCodes(values:string[]):string[] {
+ return [...new Set(values.filter(value=>typeof value==='string').map(teacherSubjectCode).filter(Boolean))]
 }
 export const grades = ['一年级','二年级','三年级','四年级','五年级','六年级','初一','初二','初三','高一','高二','高三'].map((label,i)=>({value:i<6?`p${i+1}`:i<9?`j${i-5}`:`s${i-8}`,label}))
 export const types = [{value:'backbone',label:'骨干教员'},{value:'professional',label:'专业教员'}]
@@ -50,12 +58,15 @@ export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:Page
   if(!course)throw Error('关联课程不存在')
   if(course.subject!==pageId)throw Error('关联课程不属于当前学科')
  }
- const teacherSubject=teacherSubjectCode(teachers.options.teacherSubject??pageId)
- if(!teacherSubject)throw Error('请选择老师学科')
+ const values=subjectValues(teachers.options,pageId)
+ const selectedSubjects=subjectCodes(values)
+ if(!selectedSubjects.length)throw Error('请选择老师学科')
+ if(values.some(value=>typeof value!=='string'||!teacherSubjectCode(value)))throw Error('老师学科包含无效选项，请重新选择')
  const saved=new Map(modules.map(m=>[m.id,clone(m)]))
  const savedTeachers=saved.get(teachers.id)!
  savedTeachers.options=withoutTeacherIds(savedTeachers.options)
- savedTeachers.options.teacherSubject=teacherSubject
+ delete savedTeachers.options.teacherSubject
+ savedTeachers.options.teacherSubjects=selectedSubjects
  page.modules=page.modules.map(m=>saved.get(m.id)??m)
  page.updatedAt=savedAt
  page.updatedBy=operator
@@ -97,16 +108,18 @@ export function eligibility(state:ConfigState,b:Binding):string {
  if(!teacher.verified)return '教师尚未实名认证'
  return ''
 }
-export function visibleTeachers(state:ConfigState,centerId:string,subject:string,type='',grade='',recommended=false,sort='manual'):Teacher[]{
- const subjectMatches=(values:string[])=>values.some(value=>value===subject||!!teacherSubjectCode(subject)&&teacherSubjectCode(value)===teacherSubjectCode(subject))
+export function visibleTeachers(state:ConfigState,centerId:string,subject:string|string[],type='',grade='',recommended=false,sort='manual'):Teacher[]{
+ if(Array.isArray(subject)&&!subject.length)return []
+ const selectedSubjects=Array.isArray(subject)?subject:subject?[subject]:[]
+ const subjectMatches=(values:string[])=>selectedSubjects.some(selected=>values.some(value=>value===selected||!!teacherSubjectCode(selected)&&teacherSubjectCode(value)===teacherSubjectCode(selected)))
  const bindings=state.bindings.filter(b=>(!centerId||b.centerId===centerId)&&(!recommended||b.recommended)&&!eligibility(state,b)).sort((a,b)=>a.sort-b.sort)
  const ids=new Set<string>();const result:Teacher[]=[]
- for(const binding of bindings){const teacher=state.teachers.find(t=>t.id===binding.teacherId)!;if(ids.has(teacher.id)||type&&teacher.type!==type||subject&&!subjectMatches(teacher.subjects)||grade&&!teacher.grades.includes(grade))continue;ids.add(teacher.id);result.push(teacher)}
+ for(const binding of bindings){const teacher=state.teachers.find(t=>t.id===binding.teacherId)!;if(ids.has(teacher.id)||type&&teacher.type!==type||selectedSubjects.length&&!subjectMatches(teacher.subjects)||grade&&!teacher.grades.includes(grade))continue;ids.add(teacher.id);result.push(teacher)}
  if(sort==='experience')result.sort((a,b)=>b.experience-a.experience)
  return result
 }
-export function teacherSubjectOf(page:PageConfig):string {
- return teacherSubjectCode(configModules(page).find(m=>m.kind==='teachers')?.options.teacherSubject??page.id)
+export function teacherSubjectsOf(page:PageConfig):string[] {
+ return subjectCodes(subjectValues(configModules(page).find(m=>m.kind==='teachers')?.options,page.id))
 }
 function withoutTeacherIds<T extends object>(options:T):T {
  const result={...options} as T & {teacherIds?:unknown}
@@ -164,7 +177,8 @@ export function normalizeConfig(value:ConfigState):ConfigState {
   }
   if(p.id!=='home'&&module.kind==='teachers'){
    module.options=withoutTeacherIds(module.options)
-   if(module.options.teacherSubject!==undefined)module.options.teacherSubject=teacherSubjectCode(module.options.teacherSubject)
+   module.options.teacherSubjects=subjectCodes(subjectValues(module.options,p.id))
+   delete module.options.teacherSubject
   }
   module.items=m.items.map(clean)
   if(p.id==='home'&&module.kind==='features')normalizeFeatures(module)

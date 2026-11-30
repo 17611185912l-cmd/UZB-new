@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement,Contract,SpecAppendix} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.5',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.6',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
 export const requirements:Requirement[]=[
@@ -25,10 +25,10 @@ export const requirements:Requirement[]=[
  {id:'S-01',group:'学科',title:'五学科列表',acceptance:'数学、语文、英语、物化生、政史地逐行展示；无学科Tab或模块子列表。',section:'subject-list'},
  {id:'S-02',group:'学科',title:'单窗两字段统一保存',acceptance:'只保留关联课程、老师学科；取消或失败不更新，成功保存整科并记录修改人/时间。',section:'subject-edit'},
  {id:'S-03',group:'学科',title:'课程按页面学科筛选',acceptance:'课程可搜索可清空，候选仅当前页面学科；跨学科或不存在课程提交被拒绝。',section:'subject-edit'},
- {id:'S-04',group:'学科',title:'14项老师学科字典',acceptance:'按确认的14项顺序单选、可搜索，保存字典编码字符串；不选择具体老师。',section:'subject-edit'},
- {id:'S-05',group:'学科',title:'旧学科数据兼容',acceptance:'math/chinese/english迁移3037/3036/3038；组合科留空待选；移除旧teacherIds，不补造历史修改记录。',section:'subject-edit'},
+ {id:'S-04',group:'学科',title:'14项老师学科字典',acceptance:'按确认的14项顺序多选、可搜索、可清空，至少选1项；保存去重编码数组，匹配任一项并按老师去重，不选择具体老师。',section:'subject-edit'},
+ {id:'S-05',group:'学科',title:'旧学科数据兼容',acceptance:'旧单选迁移为单项数组，math/chinese/english转3037/3036/3038；组合科未配置时留空待选；显式空数组不回退默认值；移除旧teacherIds，不补造历史修改记录。',section:'subject-edit'},
  {id:'S-06',group:'学科',title:'按老师资料动态筛选',acceptance:'老师学科/年级读取老师资料，关联与认证有效才参与结果；同老师多中心查询去重，推荐及顺序按关系。',section:'teacher-links'},
- {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'仅保留关键词查询，不设学科筛选；查询时生效；重置清条件与选择；每页10/20/50；操作栏“关联教师（N）”显示实时数量，无单独数量列。',section:'center-list'},
+ {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'仅保留名称/地区/地址关键词查询，不设学科筛选，不显示或查询内部ID；查询时生效；重置清条件与选择；每页10/20/50；操作栏“关联教师（N）”显示实时数量，无单独数量列。',section:'center-list'},
  {id:'C-02',group:'中心',title:'新增及编辑字段',acceptance:'名称、省市区、地址、负责人、电话必填；营业时间选填；推荐顺序、简介可维护；无地标、经纬度、服务学科输入。',section:'center-create'},
  {id:'C-03',group:'中心',title:'名称用途及唯一性',acceptance:'名称下显示用于小程序显示；保存去首尾空格，名称及内部编码唯一，重复则阻止。',section:'center-edit'},
  {id:'C-04',group:'中心',title:'省市区三级联动',acceptance:'本地34省级区域，搜索、三级选择、旧开发区兼容；换区清旧地址坐标，同区不清。',section:'center-create'},
@@ -134,31 +134,35 @@ export const specSections:SpecSection[]=[
  ],['列表只显示学科、关联课程、修改时间、修改人、操作。没有学科Tab、模块子列表、服务保障/教师筛选配置入口。','每个学科只打开同一个两字段弹窗；旧同类副本及已移除模块保留数据，不变成重复入口。'],['点击任意学科配置→进入该学科两字段弹窗→保存整科→仅更新该行。'],[
   tc('S-T01','五行及入口','现有5学科。',['切入学科页面。','逐个打开配置并取消。'],['5行顺序正确，每个只出现1个配置入口。','每个弹窗仅关联课程/老师学科。'])
  ]),
- base('subject-edit','学科内页 · 关联课程与老师学科','整科只维护可选关联课程、必填老师学科；两个字段统一保存。','学科列表→当前学科配置。',['S-02','S-03','S-04','S-05'],[
+ base('subject-edit','学科内页 · 关联课程与老师学科','整科只维护可选关联课程、必填的老师学科多选；两个字段统一保存。','学科列表→当前学科配置。',['S-02','S-03','S-04','S-05'],[
   f('关联课程','course.options.courseId','可搜索可清空下拉','否','候选course.subject必须等于当前PageConfig.id；存课程ID字符串，清空存空字符串。'),
-  f('老师学科','teachers.options.teacherSubject','可搜索单选','是','按14项枚举显示并保存编码字符串，不保存具体老师ID名单。'),
+  f('老师学科','teachers.options.teacherSubjects:string[]','可搜索、可清空多选','是，至少1项','按14项枚举显示；保存去重后的编码字符串数组，保留选择顺序，不保存具体老师ID名单。'),
   ...timeFields
  ],[
   '课程和老师学科独立选择；不要求二者相同，例如数学页可以选择奥数老师学科。',
   '字典固定顺序：3126英语单词、3063奥数、3047音乐、3046美术、3045编程、3044政治、3043地理、3042历史、3041生物、3040化学、3039物理、3038英语、3037数学、3036语文。',
-  '旧math/chinese/english分别迁移为3037/3036/3038；science/humanities没有单项字典对应，保持未选择，必须显式选值后才能保存，不自动指定物理或政治。',
-  '保存前验证学科配置完整、两个模块身份匹配、课程存在且属于当前学科、老师学科编码合法；失败不写记录。',
+  '旧teacherSubject单选值迁移至teacherSubjects单项数组，并移除旧字段；旧math/chinese/english分别转为3037/3036/3038。两字段并存优先数组，显式空数组不回退默认；数组去重并清理未知值，不伪造修改记录。science/humanities未配置时保持空数组，须显式选择，不自动指定物理或政治。',
+  '多选采用并集：老师授课学科命中任意所选学科即可参与，再按teacher.id去重；不是要求老师同时教授所有所选学科。未选时不返回老师，至少选择一项后才可保存；最多14项，无额外选择上限。',
+  '保存前验证学科配置完整、两个模块身份匹配、课程存在且属于当前学科、老师学科数组至少1项且全部编码合法；有未知项则整笔拒绝，不能只保存合法部分；失败不写记录。',
   '成功统一替换本学科首个course/teachers配置并记录整科updatedAt/updatedBy，不修改其他学科、老师资料和中心关系。',
   '只改筛选条件，实际展示老师仍需有效关联和认证；后续匹配老师自动参与，不需回本页重复勾选。',
   '不提供模块名称、展示顺序、数量、颜色、按钮文案、样式和具体老师选择。'
- ],['选择或清空课程→选择老师学科→保存并生效→回列表刷新行及修改记录。','取消/关闭→两个字段均放弃，不更新修改记录。'],[
-  tc('S-T02','必填与整科保存','物化生或政史地旧配置老师学科为空。',['不选老师学科直接保存。','选择物理3039，课程清空，保存并刷新。'],['先提示请选择老师学科且不写记录。','后两字段、修改记录持久化；其他学科不变。']),
+ ],['选择或清空课程→多选老师学科→保存并生效→回列表刷新行及修改记录。','取消/关闭→两个字段均放弃，不更新修改记录。'],[
+  tc('S-T02','必填与整科保存','物化生或政史地旧配置老师学科为空。',['不选老师学科直接保存。','多选物理3039、化学3040、生物3041，课程清空，保存并刷新。','重开后清空所有老师学科并保存。'],['空选择提示请选择老师学科且不写记录。','三项选择、课程及修改记录持久化；其他学科不变。','清空后再次保存被阻止，原已保存的三项及记录保留。']),
   tc('S-T03','候选与清空课程','数学已有课程。',['搜索并检查课程候选。','清空课程但保留数学老师学科保存。'],['候选只含数学课程。','列表显示未关联课程，老师学科保留。']),
-  tc('S-T04','数据层防护','服务或单元测试能构造非法请求。',['提交语文课程ID到数学页。','提交不存在课程或未知老师字典值。'],['拒绝跨科/无效引用，配置与修改记录整体不变。'])
+  tc('S-T04','数据层防护','服务或单元测试能构造非法请求。',['提交语文课程ID到数学页。','提交不存在课程或包含合法与未知老师字典值的数组。'],['拒绝跨科/无效引用，配置与修改记录整体不变，不部分写入。']),
+  tc('S-T05','多选并集、去重与隔离','有物理、化学老师及同时教授物理化学且关联两个中心的老师；部分老师未认证或不推荐。',['选择物理和化学后保存并刷新。','分别验证全中心、单中心及推荐/年级过滤的老师结果。','临时改选数学后取消并重开。'],['任一学科命中即参与，多学科/多中心同一老师只显示一次；未认证、无有效关联及不符筛选者不参与。','中心、认证、推荐、年级及排序规则保持生效。','取消后仍为物理和化学，记录不更新，不改老师资料或中心关系。']),
+  tc('S-T06','旧单选迁移与显式空数组','隔离存储准备旧单选3037、旧math值、旧组合科未配置及数组与单值并存数据。',['读取配置、打开弹窗。','取消并刷新；再对已选值保存。'],['单值成为1个选中标签，旧math转数学；组合科未配置为空；数组优先，显式空数组不被旧单值覆盖。','迁移不更新历史修改记录；重复读取不重复追加；成功保存仅保留数组字段。'])
  ]),
  base('center-list','学习中心管理列表','查询中心、查看详情、新增/编辑/删除，并从本行关联老师。','学习中心管理菜单。',['C-01','C-07','C-08'],[
-  f('关键词','filters.keyword','文本，可清空','否','匹配名称、内部中心编码、省市区和地址的连续子串；原型大小写敏感，不自动trim。'),
-  f('名称 / 编码','name/id','列表只读','—','中心内部ID与姓名双行展示；新增自动生成，不可手输。'),
+  f('关键词','filters.keyword','文本，可清空','否','匹配名称、省市区和地址的连续子串，不匹配内部ID；原型大小写敏感，不自动trim。'),
+  f('名称','name','列表只读','—','仅显示小程序中心名称，不显示内部ID及其占位；ID仍作为数据与关联键自动生成，不可手输。'),
   f('所在地区 / 地址','province/city/district/address','双行只读','—','省·市·区及详细地址，溢出提示。'),
   f('联系电话','phone','只读','—','原值显示。'),f('关联教师（N）','bindingCount / 操作','操作栏按钮','—','合并数量和操作：如关联教师（20）、关联教师（0）。统计该中心全部关联记录，不等于可展示人数；点击打开本中心关联弹窗，不再单列数量。'),
   f('顺序','sort','只读','—','中心推荐顺序，含义为距离相同场景次序；当前列表不自动按sort重新排序。'),
   f('分页','page/size','分页器','—','默认第1页，每页10；可选10/20/50，变更每页数量回第1页。')
  ],[
+  '列表名称下不显示xiaozhai/lianhu/gaoxin等内部ID，表头为名称，关键词提示名称 / 地址；内部ID不作为正式中心编号查询。',
   '中心列表仅有关键词查询，不显示学科筛选，不按旧Center.subjects过滤；教师候选弹窗的学科筛选保留。',
   '填写关键词后须点击查询或回车才应用；查询回第1页并清当前批量选择。重置清关键词后查询。',
   '列表操作栏为查看、编辑、关联教师（N）、删除；不再有独立关联教师数量列或第二个教师入口。关联/解除成功后N自动更新，0也可点击打开空列表再新增。',
@@ -167,7 +171,7 @@ export const specSections:SpecSection[]=[
   '删除只检查当前中心是否有关联教师：有则禁用并提示该中心已关联教师，请先解除关联后再删除。课程或默认定位不限制删除，批量同样校验老师关系。',
   '无符合条件的中心时显示空态和重置查询，不展示空白无反馈区域。'
  ],['查询/重置→中心列表；查看→详情；编辑/新增→中心表单；关联教师（N）→该中心老师列表；删除→引用检查→确认。'],[
-  tc('C-T01','查询与重置','有4条种子中心。',['检查查询区域只有关键词，没有学科标签或下拉。','输入莲湖但不点查询。','点击查询。','点重置。'],['无学科筛选，旧中心学科不限制列表。','未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空。']),
+  tc('C-T01','查询与重置','有4条种子中心。',['检查查询区域只有关键词，没有学科标签或下拉；名称下无内部ID。','输入莲湖但不点查询。','点击查询。','点重置；输入lianhu查询，再改为莲湖查询。'],['无学科筛选或内部ID展示，旧中心学科不限制列表。','未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空；lianhu无结果，莲湖匹配1条。']),
   tc('C-T02','关联入口与分页','可用多个中心。',['检查每行只在操作栏显示一个关联教师（N），无单独数量列。','分别点关联教师（20）、关联教师（0）和详情内关联教师。','新增或解除关系成功后回列表检查N；取消不改变N。','选择每页20。'],['非空与0均进入对应中心弹窗，URL仍#centers。','N随当前中心关系增减更新，其他中心不变；查询重置不改变关系总数。','每页值更改生效且回第1页。'])
  ]),
  ...['create','edit'].map(mode=>base(`center-${mode}`,`${mode==='create'?'新增':'编辑'}学习中心`,'维护小程序展示的中心资料，地址通过地图选点，保存才提交。',`学习中心列表→${mode==='create'?'新增学习中心':'当前行编辑'}。`,['C-02','C-03','C-04','C-05'],[
@@ -279,7 +283,7 @@ export const specSections:SpecSection[]=[
  ],[
   'normalizeConfig克隆输入后清理旧status/enabled/startAt/endAt、模块scope/centerIds、非首页teacherIds、关系subjects/grades；不修改调用方原始对象。',
   '首页可配置模块名与顺序修正为固定值；瓷片区旧2项追加学习能力评估成为3项，移除副标题；保留原记录及修改记录，重复加载不追加；学科首个course/teachers可编辑，其他副本保留；schema1的跨科错误课程引用清空。',
-  '转换旧老师学科编码但不补造updatedAt/updatedBy；保留关联ID、推荐、顺序、老师资料和其他业务内容。',
+  '旧老师单选迁移至teacherSubjects编码数组并移除teacherSubject，已有数组去重/清理未知值，显式空数组不回退；不补造updatedAt/updatedBy；保留关联ID、推荐、顺序、老师资料和其他业务内容。',
   '老师学科筛选兼容math/chinese/english与3037/3036/3038；其他14字典编码精确匹配；不能把奥数合并数学或把物化生任意映射物理。',
   '同一浏览器同源共用localStorage；换浏览器/设备不会同步；revision当前仅本地自增，不构成服务端乐观锁。'
  ],['首次无存储→makeSeed；有存储→readStored→normalize→加载；保存→clone→校验→writeStored→替换内存。'],[
@@ -297,9 +301,9 @@ export const specSections:SpecSection[]=[
 export const contracts:Contract[]=[
  {name:'读取首页模块',method:'GET',path:'/admin/home-modules',input:'认证信息；不传centerId。',output:'固定5模块、条目、updatedAt/updatedBy、服务端version。',rules:'只返回本期可配置项；旧固定展示数据不开放编辑。'},
  {name:'保存首页模块',method:'PUT',path:'/admin/home-modules/{moduleId}',input:'options、既有items、期望version；不允许新增/删除条目或改变kind。',output:'该模块最新内容、服务端修改记录与version。',rules:'单模块事务，验证字段/图片引用/跳转；拒绝修改固定名及模块位置。'},
- {name:'读取学科列表',method:'GET',path:'/admin/subject-configs',input:'认证信息。',output:'5学科：courseId、teacherSubject、修改记录、version。',rules:'每科一份配置；无需前端读取旧模块副本。'},
- {name:'保存整科学科',method:'PUT',path:'/admin/subject-configs/{subjectId}',input:'courseId允许空、teacherSubject必填、version。',output:'整科新配置和修改记录。',rules:'课程当前学科且存在，老师字典合法；两字段同事务。'},
- {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/page/size，不传subject；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
+ {name:'读取学科列表',method:'GET',path:'/admin/subject-configs',input:'认证信息。',output:'5学科：courseId、teacherSubjects:string[]、修改记录、version。',rules:'每科一份配置；无需前端读取旧模块副本。'},
+ {name:'保存整科学科',method:'PUT',path:'/admin/subject-configs/{subjectId}',input:'courseId允许空、teacherSubjects必填非空编码数组、version。',output:'整科新配置和修改记录。',rules:'课程当前学科且存在，老师数组所有编码合法并去重；匹配任一项并按老师去重；两字段同事务。'},
+ {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/page/size，keyword仅名称/地区/地址，不查内部ID，不传subject；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
  {name:'删除中心',method:'DELETE / POST',path:'/admin/centers/{centerId} 或 /admin/centers/batch-delete',input:'一个或一组中心ID及版本。',output:'删除数量。',rules:'事务内只检查教师关联，任一中心有关联教师则整批失败；成功清理旧课程/默认中心ID引用，其他资料不变。'},
  {name:'地图适配器',method:'GET',path:'供应商API或业务地图代理（待定）',input:'搜索词；或WGS84坐标。',output:'地点名、完整地址、省市区、坐标体系、lat/lng。',rules:'搜索最多6项，显式请求，超时/限流/缓存；隐私及地图授权按最终供应商方案。'},
  {name:'读取关联及候选',method:'GET',path:'/admin/centers/{centerId}/teacher-links 或 /teacher-candidates',input:'候选keyword/subject/type/page/size；已关联page/size。',output:'Teacher摘要、scope只读、relation推荐/顺序、资格原因、总数。',rules:'内部teacherId作为数据键，不在界面当正式编号展示。授课范围从老师资料关联查询。'},
@@ -315,10 +319,10 @@ export const appendices:SpecAppendix[]=[
   ['Center','id/name/province/city/district/address/manager/phone/hours/description:string；lat/lng/sort:number','中心表单最终保存；地图确认只改草稿；旧landmark/subjects保留兼容。'],
   ['PageModule','id/kind/name，options，items，首页updatedAt/updatedBy','首页单模块保存；固定名/顺序不可用户修改。'],
   ['ContentItem','id/name/subtitle/image/linkType/target/courseId，sort','条目确定只进模块草稿；最终父模块提交。'],
-  ['学科配置','PageConfig.id，course.options.courseId，teachers.options.teacherSubject，updatedAt/updatedBy','两字段同事务，记录整科修改信息。'],
+  ['学科配置','PageConfig.id，course.options.courseId，teachers.options.teacherSubjects:string[]，updatedAt/updatedBy','两字段同事务，记录整科修改信息。'],
   ['Course','id/name/subject/price/unit，centerIds等只读业务资料','由已有课程服务提供；旧中心引用不阻止删除，中心删除成功时移除相应ID。']
  ]}},
- {title:'推荐的接口请求示例与失败响应',paragraphs:['以下JSON是建议的生产DTO，路径见接口表；本地原型不发这些请求。服务端生成修改人/时间，客户端不能通过伪造updatedBy获得审计身份。业务错误建议统一code/message/fieldErrors，批量失败同时返回失败teacherId列表但不得部分写入。'],code:'// 保存学科\n{"courseId":"ai-math","teacherSubject":"3037","version":8}\n// 批量关联：不传老师范围\n{"teacherIds":["teacher-1","teacher-2"],"requestId":"client-generated-id"}\n// 只调整当前关系\n{"recommended":true,"version":3}\n// 失败响应建议\n{"code":"CONFLICT","message":"配置已被其他人修改，请刷新后重试","fieldErrors":{}}'},
+ {title:'推荐的接口请求示例与失败响应',paragraphs:['以下JSON是建议的生产DTO，路径见接口表；本地原型不发这些请求。服务端生成修改人/时间，客户端不能通过伪造updatedBy获得审计身份。业务错误建议统一code/message/fieldErrors，批量失败同时返回失败teacherId列表但不得部分写入。'],code:'// 保存学科\n{"courseId":"","teacherSubjects":["3039","3040","3041"],"version":8}\n// 批量关联：不传老师范围\n{"teacherIds":["teacher-1","teacher-2"],"requestId":"client-generated-id"}\n// 只调整当前关系\n{"recommended":true,"version":3}\n// 失败响应建议\n{"code":"CONFLICT","message":"配置已被其他人修改，请刷新后重试","fieldErrors":{}}'},
  {title:'失败类别和测试数据准备',paragraphs:['单元测试以makeSeed创建独立数据，不要修改用户现有浏览器配置用于破坏性测试。业务浏览器验收产生的临时关系应恢复；删除/迁移/容量故障在隔离测试环境执行。','本地种子：4中心，默认关联数量20/19/19/0；60位老师（58位已有各中心关系、1待认证、1未绑定）；3课程；5首页可配置模块条目5/3/2/4/4；5学科。用户已有配置可不同，不能每次初始化重置成种子。'],table:{headers:['测试集合','准备方式','验收关注点'],rows:[
   ['正常/空/边界','空课程、空营业时间、未上传图片、顺序0、上传恰好2MiB、30/60/120/300/400长度边界','按具体字段是否必填判断，不强加未约定规则。'],
   ['引用/重复','同名中心、重复中心老师关系、跨科课程、未知字典、有关联教师的中心，以及仅被旧课程/默认定位使用的无教师中心','写入前服务端与前端共同校验，不能只依赖候选禁用。'],
