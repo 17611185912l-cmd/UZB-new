@@ -8,7 +8,7 @@ import ContextGuide from '../components/context-guide.vue'
 import type {Field,Value} from '../components/record-editor.vue'
 import {canEdit,commit,state} from '../store'
 import {confirmAction,execute} from '../actions'
-import {clone,subjects,labelOf,bindingIssue,centerDeleteReason,deleteCenters} from '../model'
+import {clone,bindingIssue,centerDeleteReason,deleteCenter} from '../model'
 import {newCenter} from '../data'
 import type {Center} from '../types'
 const associationOpen=ref(false),associationCenter=ref('')
@@ -33,7 +33,7 @@ function edit(row?:Center){
 async function save(value:Record<string,Value>){
  value.name=String(value.name).trim()
  if(state.config.centers.some(c=>c.id!==editing.value&&(c.id===value.id||c.name===value.name))){ElMessage.error('编码或名称已存在，请修改后保存');return}
- const ok=await execute(()=>commit(`${editing.value?'编辑':'新增'}学习中心：${value.name}`,config=>{
+ const ok=await execute(()=>commit(config=>{
   const next=value as unknown as Center,index=config.centers.findIndex(c=>c.id===editing.value)
   if(index<0)config.centers.unshift(next);else config.centers[index]=next
   const issue=config.bindings.map(b=>bindingIssue(config,b)).find(Boolean);if(issue)throw Error(`关联教师资料异常：${issue}`)
@@ -45,9 +45,8 @@ const usedReason=(id:string)=>centerDeleteReason(state.config,id)
 async function remove(center:Center){
  const reason=usedReason(center.id);if(reason){ElMessage.warning(reason);return}
  if(!await confirmAction(`将删除学习中心「${center.name}」。`,'删除学习中心','center-delete'))return
- if(await execute(()=>commit(`删除学习中心：${center.name}`,config=>deleteCenters(config,[center.id]))))page.value=1
+ if(await execute(()=>commit(config=>deleteCenter(config,center.id))))page.value=1
 }
-function display(value:Value|undefined){return Array.isArray(value)?value.map(v=>labelOf(v,subjects)).join('、'):String(value??'—')}
 function detailValue(key:string){if(key==='region')return viewRow.value?[viewRow.value.province,viewRow.value.city,viewRow.value.district].filter(Boolean).join(' / '):undefined;return viewRow.value?(viewRow.value as unknown as Record<string,Value>)[key]:undefined}
 </script>
 <template><div class="resource-page">
@@ -59,6 +58,6 @@ function detailValue(key:string){if(key==='region')return viewRow.value?[viewRow
 <el-pagination v-model:current-page="page" v-model:page-size="size" :total="filtered.length" :page-sizes="[10,20,50]" layout="total, sizes, prev, pager, next" @size-change="page=1"/>
 </section>
 <record-editor v-model="editOpen" :title="`${editing?'编辑':'新增'}学习中心`" :guide-context="editing?'center-edit':'center-create'" :guide-detail="editing?String(record.name):'新增学习中心'" :record="record" :fields="fields" @save="save"/>
-<el-dialog v-model="view" title="学习中心详情" width="680px" class="admin-dialog" append-to-body align-center :close-on-click-modal="false" :close-on-press-escape="false"><context-guide context="center-detail" :detail="viewRow?.name"/><el-descriptions :column="1" border><el-descriptions-item v-for="f in fields" :key="f.key" :label="f.label">{{display(detailValue(f.key))}}</el-descriptions-item></el-descriptions><template #footer><el-space><el-button @click="view=false">关闭</el-button><el-button type="primary" @click="view=false;associate(viewRow!.id)">关联教师</el-button></el-space></template></el-dialog>
+<el-dialog v-model="view" title="学习中心详情" width="680px" class="admin-dialog" append-to-body align-center :close-on-click-modal="false" :close-on-press-escape="false"><context-guide context="center-detail" :detail="viewRow?.name"/><el-descriptions :column="1" border><el-descriptions-item v-for="f in fields" :key="f.key" :label="f.label">{{detailValue(f.key)??'—'}}</el-descriptions-item></el-descriptions><template #footer><el-space><el-button @click="view=false">关闭</el-button><el-button type="primary" @click="view=false;associate(viewRow!.id)">关联教师</el-button></el-space></template></el-dialog>
 <center-teachers-dialog v-if="associationCenter" v-model="associationOpen" :center-id="associationCenter"/>
 </div></template>

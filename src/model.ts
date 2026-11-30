@@ -1,4 +1,4 @@
-import type { Binding, ConfigState, ContentItem, ModuleKind, ModuleOptions, PageConfig, PageKey, PageModule, Teacher } from './types'
+import type { Binding, ConfigState, ContentItem, ModuleKind, ModuleOptions, PageConfig, PageKey, PageModule } from './types'
 export const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value)) as T
 export const subjects = [{value:'math',label:'数学'},{value:'chinese',label:'语文'},{value:'english',label:'英语'},{value:'science',label:'物化生'},{value:'humanities',label:'政史地'}]
 // Teacher subject dictionary codes and labels supplied in the reference image.
@@ -71,29 +71,26 @@ export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:Page
  page.updatedAt=savedAt
  page.updatedBy=operator
 }
-export function savePageModule(state:ConfigState,pageId:PageKey,module:PageModule,operator:string,savedAt=new Date().toISOString()):void {
- const page=state.pages.find(p=>p.id===pageId)
- if(!page)throw Error('配置页面不存在')
+export function saveHomeModule(state:ConfigState,module:PageModule,operator:string,savedAt=new Date().toISOString()):void {
+ const page=state.pages.find(page=>page.id==='home')
+ const index=page?.modules.findIndex(current=>current.id===module.id&&current.kind===module.kind)??-1
+ if(!page||index<0||homeModuleSort[module.kind]===undefined)throw Error('首页模块已不存在，请重新打开后保存')
  const saved=clone(module)
- if(pageId==='home'){if(saved.kind==='features')normalizeFeatures(saved);saved.updatedAt=savedAt;saved.updatedBy=operator}
- const index=page.modules.findIndex(m=>m.id===saved.id)
- if(index<0)page.modules.push(saved);else page.modules[index]=saved
+ if(saved.kind==='features')normalizeFeatures(saved)
+ saved.updatedAt=savedAt;saved.updatedBy=operator
+ page.modules[index]=saved
 }
-export function filterOptions(state:ConfigState,group:'subject'|'grade'|'teacherType'){return state.dictionaries.filter(d=>d.group===group).sort((a,b)=>a.sort-b.sort).map(d=>({value:d.id,label:d.name}))}
 export function centerDeleteReason(state:ConfigState,centerId:string):string {
  return state.bindings.some(binding=>binding.centerId===centerId)?'该中心已关联教师，请先解除关联后再删除。':''
 }
-export function deleteCenters(state:ConfigState,centerIds:string[]):void {
- const ids=new Set(centerIds)
- for(const id of ids){
-  if(!state.centers.some(center=>center.id===id))throw Error('学习中心已不存在，请刷新后重试')
-  const reason=centerDeleteReason(state,id)
-  if(reason)throw Error(reason)
- }
- state.centers=state.centers.filter(center=>!ids.has(center.id))
+export function deleteCenter(state:ConfigState,centerId:string):void {
+ if(!state.centers.some(center=>center.id===centerId))throw Error('学习中心已不存在，请刷新后重试')
+ const reason=centerDeleteReason(state,centerId)
+ if(reason)throw Error(reason)
+ state.centers=state.centers.filter(center=>center.id!==centerId)
  // Retired references must not block deletion or point at a removed center.
- for(const course of state.courses)course.centerIds=course.centerIds.filter(id=>!ids.has(id))
- if(ids.has(state.location.defaultCenterId))state.location.defaultCenterId=''
+ for(const course of state.courses)course.centerIds=course.centerIds.filter(id=>id!==centerId)
+ if(state.location.defaultCenterId===centerId)state.location.defaultCenterId=''
 }
 export function bindingIssue(state:ConfigState,b:Binding):string {
  const center=state.centers.find(c=>c.id===b.centerId),teacher=state.teachers.find(t=>t.id===b.teacherId)
@@ -108,16 +105,6 @@ export function eligibility(state:ConfigState,b:Binding):string {
  if(!teacher.verified)return '教师尚未实名认证'
  return ''
 }
-export function visibleTeachers(state:ConfigState,centerId:string,subject:string|string[],type='',grade='',recommended=false,sort='manual'):Teacher[]{
- if(Array.isArray(subject)&&!subject.length)return []
- const selectedSubjects=Array.isArray(subject)?subject:subject?[subject]:[]
- const subjectMatches=(values:string[])=>selectedSubjects.some(selected=>values.some(value=>value===selected||!!teacherSubjectCode(selected)&&teacherSubjectCode(value)===teacherSubjectCode(selected)))
- const bindings=state.bindings.filter(b=>(!centerId||b.centerId===centerId)&&(!recommended||b.recommended)&&!eligibility(state,b)).sort((a,b)=>a.sort-b.sort)
- const ids=new Set<string>();const result:Teacher[]=[]
- for(const binding of bindings){const teacher=state.teachers.find(t=>t.id===binding.teacherId)!;if(ids.has(teacher.id)||type&&teacher.type!==type||selectedSubjects.length&&!subjectMatches(teacher.subjects)||grade&&!teacher.grades.includes(grade))continue;ids.add(teacher.id);result.push(teacher)}
- if(sort==='experience')result.sort((a,b)=>b.experience-a.experience)
- return result
-}
 export function teacherSubjectsOf(page:PageConfig):string[] {
  return subjectCodes(subjectValues(configModules(page).find(m=>m.kind==='teachers')?.options,page.id))
 }
@@ -126,24 +113,6 @@ function withoutTeacherIds<T extends object>(options:T):T {
  delete result.teacherIds
  return result
 }
-export function validateState(state:ConfigState):string[]{
- const issues:string[]=[]
- for(const p of state.pages)for(const m of p.modules){
-  const prefix=`${p.name} / ${m.name}`
-  if(m.kind==='course'&&m.options.courseId&&!state.courses.some(c=>c.id===m.options.courseId))issues.push(`${prefix}：请关联课程`)
-  for(const i of m.items){
-   if(!i.name.trim())issues.push(`${prefix}：内容标题不能为空`)
-   if(i.linkType!=='none'&&!i.target.trim())issues.push(`${prefix} / ${i.name}：缺少跳转目标`)
-   if(i.linkType==='url'&&!/^https?:\/\//.test(i.target))issues.push(`${prefix} / ${i.name}：网页链接须以 http(s) 开头`)
-   if(i.linkType==='subject'&&!state.pages.some(page=>page.id===i.target))issues.push(`${prefix} / ${i.name}：目标学科页不存在`)
-   if(i.linkType==='course'&&!state.courses.some(c=>c.id===i.target))issues.push(`${prefix} / ${i.name}：目标课程不存在`)
-  }
- }
- for(const b of state.bindings){const issue=bindingIssue(state,b);if(issue)issues.push(`教师绑定 ${b.id}：${issue}`)}
- return issues
-}
-export const pageSubject=(key:PageKey)=>key==='home'?'':key
-
 // Earlier local records may still contain activation and scheduling fields.
 // Remove those fields while retaining configured content and relationships.
 export function normalizeConfig(value:ConfigState):ConfigState {

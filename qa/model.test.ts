@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {makeSeed,newCenter} from '../src/data.ts'
-import {bindingIssue,eligibility,visibleTeachers,validateState,clone,configModules,savePageModule,saveSubjectModules,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenters} from '../src/model.ts'
+import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectModules,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter} from '../src/model.ts'
 import {readStored,writeStored} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
 import {applyRegionSelection,regionOptions,regionOptionsWithCurrent,regionPath} from '../src/regions.ts'
@@ -10,7 +10,7 @@ test('seed isolates records and covers the full home and subject modules',()=>{
  const a=makeSeed(),b=makeSeed();assert.equal(a.teachers.length,60);assert.equal(b.teachers.length,60)
  a.teachers[0]!.name='changed';assert.notEqual(b.teachers[0]!.name,'changed')
  assert.equal(a.pages.length,6);assert.equal(a.pages[0]!.modules.length,8)
- assert.ok(a.pages.slice(1).every(p=>p.modules.length===4));assert.deepEqual(validateState(b),[])
+ assert.ok(a.pages.slice(1).every(p=>p.modules.length===4))
 })
 test('home module order and names are fixed across saves and reloads; subject settings remain editable',()=>{
  const config=makeSeed(),home=config.pages.find(p=>p.id==='home')!,subject=config.pages.find(p=>p.id==='math')!
@@ -35,25 +35,27 @@ test('home module order and names are fixed across saves and reloads; subject se
  assert.deepEqual(stored.config.pages.find(p=>p.id==='math'),subjectBefore)
  assert.equal(configModules(subjectBefore).at(-1)!.kind,'course')
 })
-test('center binding changes only the selected center and deduplicates all-center teacher list',()=>{
+test('center bindings remain independent and unlinking preserves the teacher and other centers',()=>{
  const d=makeSeed(),source=d.bindings.find(b=>b.centerId==='lianhu')!,added={...clone(source),id:'multi-center',centerId:'xiaozhai'}
- const before=visibleTeachers(d,'xiaozhai','math').length,all=visibleTeachers(d,'','math').length
+ const before=clone(d),count=d.bindings.filter(b=>b.centerId==='xiaozhai').length
  assert.equal(bindingIssue(d,added),'');d.bindings.push(added)
- assert.equal(visibleTeachers(d,'xiaozhai','math').length,before+1);assert.equal(visibleTeachers(d,'','math').length,all)
- d.bindings=d.bindings.filter(b=>b.id!==added.id);assert.ok(visibleTeachers(d,'lianhu','math').some(t=>t.id===source.teacherId))
+ assert.equal(d.bindings.filter(b=>b.centerId==='xiaozhai').length,count+1)
+ assert.deepEqual(d.teachers,before.teachers)
+ d.bindings=d.bindings.filter(b=>b.id!==added.id)
+ assert.deepEqual(d.bindings,before.bindings)
 })
-test('center deletion only blocks teacher associations and rejects a whole batch before changing data',()=>{
+test('single center deletion rechecks teacher associations without changing data on failure',()=>{
  const config=makeSeed(),before=clone(config)
  assert.equal(centerDeleteReason(config,'preparing'),'')
  assert.equal(centerDeleteReason(config,'xiaozhai'),'该中心已关联教师，请先解除关联后再删除。')
- assert.throws(()=>deleteCenters(config,['preparing','xiaozhai']),/该中心已关联教师/)
+ assert.throws(()=>deleteCenter(config,'xiaozhai'),/该中心已关联教师/)
  assert.deepEqual(config,before)
  // Simulate an association added after a confirmation dialog was opened.
  config.bindings.push({...clone(config.bindings[0]!),id:'late-center-binding',centerId:'preparing'})
  const afterBinding=clone(config)
- assert.throws(()=>deleteCenters(config,['preparing']),/该中心已关联教师/)
+ assert.throws(()=>deleteCenter(config,'preparing'),/该中心已关联教师/)
  assert.deepEqual(config,afterBinding)
- assert.throws(()=>deleteCenters(config,['missing-center']),/已不存在/)
+ assert.throws(()=>deleteCenter(config,'missing-center'),/已不存在/)
  assert.deepEqual(config,afterBinding)
 })
 test('deleting an unbound center ignores old course/default references and removes only those stale references',()=>{
@@ -62,15 +64,15 @@ test('deleting an unbound center ignores old course/default references and remov
  assert.ok(config.courses.some(course=>course.centerIds.includes(centerId)))
  const before=clone(config)
  assert.equal(centerDeleteReason(config,centerId),'')
- deleteCenters(config,[centerId,'preparing'])
- assert.deepEqual(config.centers,before.centers.filter(center=>![centerId,'preparing'].includes(center.id)))
+ deleteCenter(config,centerId)
+ assert.deepEqual(config.centers,before.centers.filter(center=>center.id!==centerId))
  assert.equal(config.location.defaultCenterId,'')
  assert.deepEqual(config.location,{...before.location,defaultCenterId:''})
  assert.deepEqual(config.courses,before.courses.map(course=>({...course,centerIds:course.centerIds.filter(id=>id!==centerId)})))
  assert.deepEqual(config.teachers,before.teachers);assert.deepEqual(config.bindings,before.bindings)
  assert.deepEqual(config.pages,before.pages);assert.deepEqual(config.materials,before.materials);assert.deepEqual(config.dictionaries,before.dictionaries)
  const saved=readStored(writeStored({config,revision:4}))
- assert.deepEqual(saved.config,config);assert.deepEqual(validateState(saved.config),[])
+ assert.deepEqual(saved.config,config)
 })
 test('invalid and duplicate relations are rejected; real-name verification remains required',()=>{
  const d=makeSeed(),b=d.bindings[0]!
@@ -79,15 +81,8 @@ test('invalid and duplicate relations are rejected; real-name verification remai
  const originalSubjects=[...teacher.subjects]
  teacher.subjects=[];assert.match(bindingIssue(d,b),/老师资料/)
  teacher.subjects=originalSubjects
- teacher.verified=false;assert.match(eligibility(d,b),/实名/);assert.ok(!visibleTeachers(d,'xiaozhai','math').some(t=>t.id===teacher.id))
- teacher.verified=true;assert.equal(eligibility(d,b),'');assert.ok(visibleTeachers(d,b.centerId,'math').some(t=>t.id===teacher.id))
-})
-test('subject and grade filters use teacher profiles while recommendation stays on each center relation',()=>{
- const d=makeSeed();const b=d.bindings.find(b=>b.teacherId==='yuan')!;d.teachers.find(t=>t.id===b.teacherId)!.grades=['j1'];b.recommended=false
- assert.ok(!visibleTeachers(d,b.centerId,'math','','p1').some(t=>t.id==='yuan'))
- assert.ok(visibleTeachers(d,b.centerId,'math','backbone','j1').some(t=>t.id==='yuan'))
- assert.ok(!visibleTeachers(d,b.centerId,'math','','j1',true).some(t=>t.id==='yuan'))
- assert.deepEqual(visibleTeachers(d,b.centerId,'english'),[])
+ teacher.verified=false;assert.match(eligibility(d,b),/实名/)
+ teacher.verified=true;assert.equal(eligibility(d,b),'')
 })
 test('legacy relation scope copies are removed on load and save without changing teacher profiles or relation metadata',()=>{
  const config=makeSeed(),expected=clone(config)
@@ -98,7 +93,6 @@ test('legacy relation scope copies are removed on load and save without changing
  assert.deepEqual(config.teachers,expected.teachers)
  assert.ok('subjects' in config.bindings[0]!);assert.ok('grades' in config.bindings[0]!)
  assert.ok(restored.config.bindings.every(binding=>!('subjects' in binding)&&!('grades' in binding)))
- assert.deepEqual(visibleTeachers(restored.config,'xiaozhai','math').map(t=>t.id),visibleTeachers(expected,'xiaozhai','math').map(t=>t.id))
  assert.deepEqual(readStored(writeStored(restored)),restored)
 })
 test('teacher scope updates apply to every linked center while recommendation, order and unlinking remain independent',()=>{
@@ -110,24 +104,15 @@ test('teacher scope updates apply to every linked center while recommendation, o
  // Legacy center subjects do not define or constrain the teacher's scope.
  config.centers.find(c=>c.id==='xiaozhai')!.subjects=[]
  assert.equal(bindingIssue(config,source),'');assert.equal(bindingIssue(config,added),'')
- for(const centerId of [source.centerId,added.centerId]){
-  assert.ok(visibleTeachers(config,centerId,'3038','','s2').some(t=>t.id===teacher.id))
-  assert.ok(!visibleTeachers(config,centerId,'math').some(t=>t.id===teacher.id))
-  assert.ok(!visibleTeachers(config,centerId,'english','','p1').some(t=>t.id===teacher.id))
- }
- assert.ok(visibleTeachers(config,source.centerId,'english','','s2',true).some(t=>t.id===teacher.id))
- assert.ok(!visibleTeachers(config,added.centerId,'english','','s2',true).some(t=>t.id===teacher.id))
+ assert.equal(eligibility(config,source),'');assert.equal(eligibility(config,added),'')
+ assert.equal(source.recommended,true);assert.equal(added.recommended,false)
  assert.deepEqual(config.bindings,beforeRelations)
  const restored=readStored(writeStored({config,revision:8})).config
  assert.deepEqual(restored.teachers,config.teachers);assert.deepEqual(restored.bindings,beforeRelations)
  restored.bindings=restored.bindings.filter(b=>b.id!==added.id)
- assert.ok(visibleTeachers(restored,source.centerId,'english','','s2').some(t=>t.id===teacher.id))
+ assert.equal(eligibility(restored,source),'')
  assert.deepEqual(restored.teachers,config.teachers)
  assert.deepEqual(restored.bindings,beforeRelations.filter(b=>b.id!==added.id))
-})
-test('broken subject links are detected',()=>{
- const d=makeSeed(),m=d.pages[0]!.modules[1]!
- m.items[0]!.target='missing-subject';assert.ok(validateState(d).some(i=>i.includes('目标学科页不存在')))
 })
 test('legacy center targeting is removed from all pages without changing content or center relationships',()=>{
  const d=makeSeed(),expected=clone(d)
@@ -138,7 +123,6 @@ test('legacy center targeting is removed from all pages without changing content
  expected.pages[0]!.modules[2]!.items[0]!.name='已配置的卡片内容'
  const restored=readStored(JSON.stringify({config:d,revision:4}))
  assert.deepEqual(restored,{config:expected,revision:4})
- assert.deepEqual(validateState(restored.config),[])
  assert.deepEqual(readStored(writeStored(restored)),restored)
  assert.deepEqual(d.bindings,expected.bindings)
  assert.ok('scope' in d.pages[0]!.modules[0]!)
@@ -151,7 +135,7 @@ test('legacy configuration migrates without activation or scheduling gates',()=>
  Object.assign(d.teachers.find(t=>t.id===b.teacherId)!,{status:'disabled'})
  const migrated=readStored(JSON.stringify({draft:d,versions:[{snapshot:makeSeed()}],audit:[],revision:12}))
  assert.equal(migrated.config.schema,2);assert.equal(migrated.revision,12)
- assert.ok(visibleTeachers(migrated.config,b.centerId,'math').some(t=>t.id===b.teacherId))
+ assert.equal(eligibility(migrated.config,b),'')
  assert.equal(migrated.config.pages[0]!.modules[1]!.items[0]!.name,m.items[0]!.name)
  const stored=JSON.parse(writeStored(migrated))
  assert.deepEqual(Object.keys(stored).sort(),['config','revision'])
@@ -176,7 +160,7 @@ test('porcelain cards have three entries without subtitles and assessment uses a
  edited.items.reverse();edited.items.forEach((item,index)=>item.sort=(index+1)*10)
  edited.items[0]!.subtitle='stale field must not return'
  assert.deepEqual(config,before)
- savePageModule(config,'home',edited,'测试运营','2026-11-30T08:00:00.000Z')
+ saveHomeModule(config,edited,'测试运营','2026-11-30T08:00:00.000Z')
  const stored=readStored(writeStored({config,revision:3})),saved=stored.config.pages.find(p=>p.id==='home')!.modules.find(m=>m.kind==='features')!
  assert.equal(saved.items.length,3);assert.equal(saved.items[0]!.name,'学习能力评估')
  assert.equal(saved.items[0]!.target,'https://example.com/custom-assessment')
@@ -211,7 +195,7 @@ test('saving a home module records its editor and time with its images, preservi
  const source=clone(home.modules.find(m=>m.kind==='subjects')!),edited=clone(source)
  const untouched=clone(home.modules.filter(m=>m.id!==edited.id))
  edited.items[0]!.image='data:image/svg+xml;base64,PHN2Zy8+'
- savePageModule(config,'home',edited,'运营管理员','2026-11-29T01:02:03.000Z')
+ saveHomeModule(config,edited,'运营管理员','2026-11-29T01:02:03.000Z')
  const saved=home.modules.find(m=>m.id===edited.id)!
  assert.equal(saved.updatedAt,'2026-11-29T01:02:03.000Z');assert.equal(saved.updatedBy,'运营管理员')
  assert.equal(saved.items[0]!.image,edited.items[0]!.image)
@@ -219,12 +203,16 @@ test('saving a home module records its editor and time with its images, preservi
  assert.deepEqual(home.modules.filter(m=>m.id!==edited.id),untouched)
  const restored=readStored(writeStored({config,revision:2})).config
  assert.deepEqual(restored.pages.find(p=>p.id==='home')!.modules.find(m=>m.id===edited.id),saved)
- savePageModule(restored,'home',saved,'另一位管理员','2026-11-29T02:03:04.000Z')
+ saveHomeModule(restored,saved,'另一位管理员','2026-11-29T02:03:04.000Z')
  const latest=restored.pages.find(p=>p.id==='home')!.modules.find(m=>m.id===edited.id)!
  assert.equal(latest.updatedAt,'2026-11-29T02:03:04.000Z');assert.equal(latest.updatedBy,'另一位管理员')
  assert.deepEqual(latest.items,saved.items)
  const subject=clone(config.pages.find(p=>p.id==='math')!.modules[0]!)
- savePageModule(config,'math',subject,'运营管理员','2026-11-29T02:03:04.000Z')
+ const before=clone(config)
+ for(const unsupported of [subject,{...edited,id:'missing-module'},home.modules.find(m=>m.kind==='location')!]){
+  assert.throws(()=>saveHomeModule(config,unsupported,'运营管理员'),/首页模块已不存在/)
+  assert.deepEqual(config,before)
+ }
  assert.deepEqual(config.pages.find(p=>p.id==='math')!.modules[0],subject)
 })
 
@@ -331,33 +319,9 @@ test('reading old teacher lists removes restrictions without fabricating modific
   assert.deepEqual(teacherSubjectsOf(saved),['3037'])
   assert.ok(!('teacherIds' in saved.modules.find(m=>m.kind==='teachers')!.options))
   assert.equal(saved.updatedAt,undefined);assert.equal(saved.updatedBy,undefined)
-  assert.deepEqual(visibleTeachers(restored.config,'',teacherSubjectsOf(saved)).map(t=>t.id),visibleTeachers(config,'','math').map(t=>t.id))
   assert.deepEqual(readStored(writeStored(restored)),restored)
  }
 })
-
-test('teacher subject results automatically include new matching teachers and still follow center eligibility',()=>{
- const config=makeSeed(),page=config.pages.find(p=>p.id==='math')!
- assert.equal(visibleTeachers(config,'',teacherSubjectsOf(page)).length,58)
- const template=config.teachers.find(t=>t.id==='yuan')!
- config.teachers.push({...clone(template),id:'new-math',name:'新数学老师'})
- config.teachers.find(t=>t.id==='new-math')!.grades=['j1']
- config.bindings.push({id:'new-math-binding',teacherId:'new-math',centerId:'xiaozhai',sort:1000,recommended:false})
- assert.ok(visibleTeachers(config,'xiaozhai',teacherSubjectsOf(page)).some(t=>t.id==='new-math'))
- assert.ok(!visibleTeachers(config,'lianhu',teacherSubjectsOf(page)).some(t=>t.id==='new-math'))
- assert.ok(!visibleTeachers(config,'xiaozhai',teacherSubjectsOf(page),'','p1').some(t=>t.id==='new-math'))
- assert.ok(!visibleTeachers(config,'xiaozhai',teacherSubjectsOf(page),'','j1',true).some(t=>t.id==='new-math'))
- config.teachers.find(t=>t.id==='new-math')!.verified=false
- assert.ok(!visibleTeachers(config,'xiaozhai',teacherSubjectsOf(page)).some(t=>t.id==='new-math'))
- const draft=clone(configModules(page));draft.find(m=>m.kind==='teachers')!.options.teacherSubjects=['3036']
- saveSubjectModules(config,'math',draft,'运营管理员')
- assert.deepEqual(visibleTeachers(config,'',teacherSubjectsOf(page)),[])
- config.teachers.push({...clone(template),id:'new-chinese',name:'新语文老师',subjects:['chinese']})
- config.bindings.push({id:'new-chinese-binding',teacherId:'new-chinese',centerId:'xiaozhai',sort:1000,recommended:false})
- assert.deepEqual(visibleTeachers(config,'xiaozhai',teacherSubjectsOf(page)).map(t=>t.id),['new-chinese'])
- assert.deepEqual(page.modules.find(m=>m.kind==='teachers')!.options.teacherSubjects,['3036'])
-})
-
 
 test('multiple teacher subjects save atomically, deduplicate codes and survive reloads',()=>{
  const config=makeSeed(),page=config.pages.find(p=>p.id==='science')!,before=clone(config)
@@ -397,25 +361,6 @@ test('legacy single choices migrate without changing history and explicit arrays
  assert.deepEqual(readStored(writeStored({config:restored,revision:4})).config,restored)
 })
 
-test('multi-subject matching is a union and preserves center, eligibility, recommendation and grade rules',()=>{
- const config=makeSeed(),template=config.teachers.find(t=>t.id==='yuan')!
- config.teachers.push({...clone(template),id:'multi',subjects:['3039','3040'],grades:['j1']},
-  {...clone(template),id:'chemistry',subjects:['3040'],grades:['j1']},
-  {...clone(template),id:'unverified',subjects:['3039'],verified:false})
- config.bindings.push({id:'multi-a',centerId:'xiaozhai',teacherId:'multi',recommended:true,sort:1},
-  {id:'multi-b',centerId:'lianhu',teacherId:'multi',recommended:false,sort:2},
-  {id:'chemistry-a',centerId:'xiaozhai',teacherId:'chemistry',recommended:false,sort:3},
-  {id:'unverified-a',centerId:'xiaozhai',teacherId:'unverified',recommended:true,sort:4})
- const selected=['3039','3040']
- assert.deepEqual(visibleTeachers(config,'',selected).map(t=>t.id),['multi','chemistry'])
- assert.deepEqual(visibleTeachers(config,'xiaozhai',selected,'','j1',true).map(t=>t.id),['multi'])
- assert.deepEqual(visibleTeachers(config,'lianhu',selected).map(t=>t.id),['multi'])
- assert.deepEqual(visibleTeachers(config,'lianhu',selected,'','',true),[])
- assert.deepEqual(visibleTeachers(config,'xiaozhai',selected,'','p1'),[])
- assert.deepEqual(visibleTeachers(config,'xiaozhai',[],template.type),[])
- assert.deepEqual(visibleTeachers(config,'xiaozhai',['3039','3037']).map(t=>t.id),['multi',...visibleTeachers(config,'xiaozhai','3037').map(t=>t.id)])
-})
-
 test('teacher subject dictionary uses the supplied codes and all 14 choices can be saved and reloaded',()=>{
  const expected=[['3126','英语单词'],['3063','奥数'],['3047','音乐'],['3046','美术'],['3045','编程'],['3044','政治'],['3043','地理'],['3042','历史'],['3041','生物'],['3040','化学'],['3039','物理'],['3038','英语'],['3037','数学'],['3036','语文']]
  assert.deepEqual(teacherSubjects.map(s=>[s.value,s.label]),expected)
@@ -451,23 +396,6 @@ test('legacy individual subjects migrate to codes while combined subjects requir
  }
  assert.deepEqual(restored.teachers,before.teachers);assert.deepEqual(restored.bindings,before.bindings)
  assert.deepEqual(restored.centers,before.centers)
-})
-
-test('dictionary filters match exact teacher subjects without merging unrelated subjects',()=>{
- const config=makeSeed()
- assert.deepEqual(visibleTeachers(config,'','3037').map(t=>t.id),visibleTeachers(config,'','math').map(t=>t.id))
- const template=config.teachers.find(t=>t.id==='yuan')!
- for(const code of ['3039','3040','3063']){
-  config.teachers.push({...clone(template),id:code,name:code,subjects:[code]})
-  config.bindings.push({id:`binding-${code}`,teacherId:code,centerId:'xiaozhai',sort:200,recommended:false})
- }
- assert.deepEqual(visibleTeachers(config,'xiaozhai','3039').map(t=>t.id),['3039'])
- assert.deepEqual(visibleTeachers(config,'xiaozhai','3040').map(t=>t.id),['3040'])
- assert.deepEqual(visibleTeachers(config,'xiaozhai','3063').map(t=>t.id),['3063'])
- assert.ok(!visibleTeachers(config,'xiaozhai','3037').some(t=>['3039','3040','3063'].includes(t.id)))
- assert.deepEqual(visibleTeachers(config,'lianhu','3039'),[])
- config.teachers.find(t=>t.id==='3039')!.verified=false
- assert.deepEqual(visibleTeachers(config,'xiaozhai','3039'),[])
 })
 
 test('map address confirmation updates address and hidden coordinates together, preserving center relationships and reloads',()=>{

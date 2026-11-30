@@ -57,7 +57,6 @@ button, input, textarea { font-family: inherit; }
 .page-shell>div { width: 100%; min-width: 0; }
 .data-panel, .query-panel { background: #fff; border-radius: 6px; border: 0; }
 .data-panel { padding: 8px; }
-.module-panel { min-height: calc(100vh - 82px); }
 .table-toolbar { min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; font-size: 14px; }
 .table-toolbar h1 { font-size: 16px; line-height: 24px; font-weight: 600; color: #323639; margin: 0; white-space: nowrap; }
 .table-toolbar .el-space { flex-wrap: wrap; justify-content: flex-end; }
@@ -88,8 +87,6 @@ button, input, textarea { font-family: inherit; }
 .el-table__inner-wrapper::before { display: none; }
 .module-identity { text-align: left; }
 .cell-sub { display: block; color: #909399; font-size: 12px; line-height: 18px; margin-top: 3px; }
-.el-table .module-identity .cell-sub { color: #909399; }
-.el-table .el-dropdown { margin-left: 12px; vertical-align: middle; }
 .el-tag { height: 21px; padding: 0 6px; border-radius: 3px; font-size: 12px; font-weight: 400; }
 .el-tag--primary.el-tag--light { color: #006be6; background: #eff6ff; border-color: #e1edfc; }
 .el-tag--success { color: #50b785; background: #effaf5; border-color: #e8f7ef; }
@@ -103,7 +100,6 @@ button, input, textarea { font-family: inherit; }
 .el-pager li { border-radius: 4px; min-width: 28px; height: 28px; line-height: 28px; font-size: 13px; font-weight: 400; }
 .el-pager li.is-active { color: #fff; background: #006be6; }
 .el-pagination .btn-prev, .el-pagination .btn-next { border-radius: 4px; }
-.module-panel>.el-tabs { padding: 0 8px; }
 .el-tabs { --el-tabs-header-height: 40px; }
 .el-tabs__header { margin-bottom: 16px; }
 .el-tabs__item { font-size: 14px; color: #52525b; font-weight: 400; }
@@ -124,7 +120,6 @@ button, input, textarea { font-family: inherit; }
 .record-form .el-cascader { width: 100%; }
 .admin-dialog .el-textarea__inner { font-size: 14px; }
 .module-dialog .el-dialog__body { padding: 12px 24px 20px; }
-.module-dialog .el-tabs__header { margin-bottom: 24px; }
 .module-dialog .table-toolbar { padding-top: 0; min-height: 44px; }
 .subject-config-dialog .el-dialog__body { padding-top: 4px; padding-bottom: 0; }
 .association-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 16px; line-height: 24px; padding-right: 28px; }
@@ -171,9 +166,7 @@ button, input, textarea { font-family: inherit; }
 .item-thumbnail { width: 48px; height: 48px; display: inline-flex; vertical-align: middle; border: 1px solid #e4e4e7; border-radius: 4px; background: #fafafa; }
 .item-thumbnail-placeholder { display: inline-flex; align-items: center; justify-content: center; width: 100%; height: 100%; color: #909399; font-size: 12px; }
 .media-controls { display: flex; flex-direction: column; gap: 10px; min-width: 0; flex: 1; }
-.media-input .el-input { width: 100%; }
 .el-empty__description p { color: #909399; font-size: 14px; }
-.mt { margin-top: 20px; }
 .mb { margin-bottom: 16px; }
 @media (max-width: 1350px) {
   .query-panel { gap: 0 20px; padding: 18px 16px 2px; }

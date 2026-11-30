@@ -43,7 +43,7 @@ function startAdd(){reset();add.value=true}
 async function saveBindings(){
  if(!candidateIds.value.length||busy.value||!canEdit.value)return
  const ids=[...candidateIds.value],centerId=props.centerId
- const ok=await execute(()=>commit(`为${center.value?.name}关联 ${ids.length} 位教师`,draft=>{
+ const ok=await execute(()=>commit(draft=>{
   const current=draft.centers.find(c=>c.id===centerId)
   if(!current)throw Error('学习中心已不存在')
   const lastSort=Math.max(0,...draft.bindings.filter(b=>b.centerId===centerId).map(b=>b.sort))
@@ -61,7 +61,7 @@ async function saveBindings(){
  if(ok){add.value=false;page.value=1;candidateIds.value=[]}
 }
 async function updateBinding(binding:Binding,patch:Partial<Pick<Binding,'recommended'|'sort'>>){
- const ok=await execute(()=>commit(`调整教师关联 ${binding.id}`,draft=>{
+ const ok=await execute(()=>commit(draft=>{
   const current=draft.bindings.find(b=>b.id===binding.id&&b.centerId===props.centerId)
   if(!current)throw Error('关联关系已不存在，请重新打开')
   const next={...current,...patch},issue=bindingIssue(draft,next)
@@ -76,7 +76,7 @@ function changeSort(binding:Binding,value:number|undefined){
 }
 async function remove(binding:Binding){
  if(!await confirmAction(`解除“${teacherOf(binding.teacherId).name}”与“${center.value?.name}”的关联？教师资料及其他学习中心的关联保留。`,'解除关联','teacher-unlink'))return
- await execute(()=>commit(`解除中心教师关联 ${binding.id}`,draft=>{draft.bindings=draft.bindings.filter(b=>b.id!==binding.id||b.centerId!==props.centerId)}),'已解除关联')
+ await execute(()=>commit(draft=>{draft.bindings=draft.bindings.filter(b=>b.id!==binding.id||b.centerId!==props.centerId)}),'已解除关联')
 }
 </script>
 

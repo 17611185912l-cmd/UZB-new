@@ -2,7 +2,7 @@
 import {computed,ref} from 'vue'
 import type {PageConfig,PageModule} from '../types'
 import {state,commit,canEdit,operatorName} from '../store'
-import {configModules,savePageModule,saveSubjectModules} from '../model'
+import {configModules,saveHomeModule,saveSubjectModules} from '../model'
 import {execute} from '../actions'
 import ModuleEditor from '../components/module-editor.vue'
 import ContextGuide from '../components/context-guide.vue'
@@ -21,12 +21,12 @@ function courseName(subject:PageConfig){
  return state.config.courses.find(c=>c.id===courseId)?.name||'未关联课程'
 }
 async function save(module:PageModule){
- if(await execute(()=>commit(`配置首页 / ${module.name}`,d=>savePageModule(d,'home',module,operatorName.value))))editOpen.value=false
+ if(await execute(()=>commit(d=>saveHomeModule(d,module,operatorName.value))))editOpen.value=false
 }
 async function saveSubject(modules:PageModule[]){
  const subject=activeSubject.value
  if(!subject)return
- if(await execute(()=>commit(`配置${subject.name}学科内页`,d=>saveSubjectModules(d,subject.id,modules,operatorName.value))))subjectOpen.value=false
+ if(await execute(()=>commit(d=>saveSubjectModules(d,subject.id,modules,operatorName.value))))subjectOpen.value=false
 }
 const modifiedTimeFormat=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})
 function modifiedTime(value?:string){if(!value)return '—';const date=new Date(value);return Number.isNaN(date.getTime())?'—':modifiedTimeFormat.format(date).replace(/\//g,'-')}
@@ -53,7 +53,7 @@ function modifiedTime(value?:string){if(!value)return '—';const date=new Date(
     <template #empty><el-empty description="没有匹配模块"/></template>
    </el-table>
   </section>
-  <module-editor v-model="editOpen" :module="activeModule" :allow-module-sort="false" single-page home-mode @save="save"/>
+  <module-editor v-model="editOpen" :module="activeModule" @save="save"/>
   <subject-config-editor v-model="subjectOpen" :page="activeSubject" @save="saveSubject"/>
  </div>
 </template>

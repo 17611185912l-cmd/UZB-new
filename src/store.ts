@@ -16,7 +16,7 @@ export async function load(){
   if(raw){const saved=readStored(raw);localStorage.setItem(KEY,writeStored(saved));Object.assign(state,saved)}
  }catch(e){loadError.value=e instanceof Error?e.message:'配置加载失败'}finally{busy.value=false}
 }
-export async function commit(_action:string,mutate:(config:ConfigState)=>void){
+export async function commit(mutate:(config:ConfigState)=>void){
  if(!canEdit.value)throw Error('当前账号仅有查看权限')
  if(busy.value)throw Error('正在保存，请稍后再试')
  busy.value=true
