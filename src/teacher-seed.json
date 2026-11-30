@@ -1,0 +1,1632 @@
+{
+  "teachers": [
+    {
+      "id": "yuan",
+      "name": "袁教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "内蒙古齐齐哈尔中医药大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "兼顾基础补强与思维拓展，帮助学生建立完整的数学思维体系。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "situ",
+      "name": "司徒教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西安交通大学",
+      "experience": 10,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "兼顾基础补强与思维拓展，帮助学生建立完整的数学思维体系。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "wang-lianhu",
+      "name": "王教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "清华大学",
+      "experience": 3,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "兼顾基础补强与思维拓展，帮助学生建立完整的数学思维体系。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "wang-xiaozhai",
+      "name": "王教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "清华大学",
+      "experience": 3,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "兼顾基础补强与思维拓展，帮助学生建立完整的数学思维体系。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-backbone-1",
+      "name": "陈教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-backbone-2",
+      "name": "李教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-backbone-3",
+      "name": "张教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西安文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-professional-1",
+      "name": "刘教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "咸阳师范学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-professional-2",
+      "name": "赵教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "宝鸡文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-primary-professional-3",
+      "name": "周教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "延安大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-backbone-1",
+      "name": "吴教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西北大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-backbone-2",
+      "name": "徐教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西安文理学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-backbone-3",
+      "name": "孙教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "咸阳师范学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-professional-1",
+      "name": "朱教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "宝鸡文理学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-professional-2",
+      "name": "胡教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "延安大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-junior-professional-3",
+      "name": "郭教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "陕西师范大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-backbone-1",
+      "name": "何教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西安文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-backbone-2",
+      "name": "高教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "咸阳师范学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-backbone-3",
+      "name": "林教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "宝鸡文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-professional-1",
+      "name": "罗教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "延安大学",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-professional-2",
+      "name": "郑教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-xiaozhai-senior-professional-3",
+      "name": "梁教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-backbone-1",
+      "name": "谢教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-backbone-2",
+      "name": "宋教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-backbone-3",
+      "name": "唐教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西安文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-professional-1",
+      "name": "许教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "咸阳师范学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-professional-2",
+      "name": "韩教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "宝鸡文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-primary-professional-3",
+      "name": "冯教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "延安大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-backbone-1",
+      "name": "邓教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西北大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-backbone-2",
+      "name": "曹教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西安文理学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-backbone-3",
+      "name": "彭教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "咸阳师范学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-professional-1",
+      "name": "曾教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "宝鸡文理学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-professional-2",
+      "name": "萧教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "延安大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-junior-professional-3",
+      "name": "田教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "陕西师范大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-backbone-1",
+      "name": "董教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西安文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-backbone-2",
+      "name": "潘教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "咸阳师范学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-backbone-3",
+      "name": "于教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "宝鸡文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-professional-1",
+      "name": "蒋教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "延安大学",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-professional-2",
+      "name": "蔡教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-lianhu-senior-professional-3",
+      "name": "余教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-backbone-1",
+      "name": "杜教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-backbone-2",
+      "name": "叶教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-backbone-3",
+      "name": "程教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西安文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-professional-1",
+      "name": "苏教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "咸阳师范学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "从数感与计算基础入手，结合生活情境讲解，培养读题和独立思考的习惯。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-professional-2",
+      "name": "魏教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "宝鸡文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "重视图形理解与应用题分析，用分步练习帮助学生梳理解题方法。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-primary-professional-3",
+      "name": "吕教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "延安大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6"
+      ],
+      "bio": "围绕易错点开展针对性练习，兼顾学习兴趣、计算准确率与表达能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-backbone-1",
+      "name": "丁教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西北大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-backbone-2",
+      "name": "任教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "西安文理学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-backbone-3",
+      "name": "沈教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "咸阳师范学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-professional-1",
+      "name": "姚教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "宝鸡文理学院",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "梳理代数与几何知识，重视解题过程和错题复盘，帮助建立完整知识框架。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-professional-2",
+      "name": "卢教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "延安大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "从基础概念到综合应用分层练习，着重培养逻辑推理与规范书写。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-junior-professional-3",
+      "name": "姜教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "陕西师范大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "j1",
+        "j2",
+        "j3"
+      ],
+      "bio": "结合章节重点开展专项训练，用典型例题讲清思路与常见易错点。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-backbone-1",
+      "name": "崔教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "西安文理学院",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-backbone-2",
+      "name": "钟教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "咸阳师范学院",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-backbone-3",
+      "name": "谭教员",
+      "type": "backbone",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "宝鸡文理学院",
+      "experience": 9,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-professional-1",
+      "name": "陆教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-1.svg",
+      "school": "延安大学",
+      "experience": 6,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "围绕函数、数列与解析几何梳理方法，重视基础巩固与综合题思路分析。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-professional-2",
+      "name": "汪教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-2.svg",
+      "school": "陕西师范大学",
+      "experience": 7,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "按知识模块开展分层训练，结合错题分析帮助学生建立复习计划。",
+      "verified": true,
+      "status": "enabled"
+    },
+    {
+      "id": "demo-gaoxin-senior-professional-3",
+      "name": "范教员",
+      "type": "professional",
+      "avatar": "/assets/subject-portrait-3.svg",
+      "school": "西北大学",
+      "experience": 8,
+      "subjects": [
+        "math"
+      ],
+      "grades": [
+        "s1",
+        "s2",
+        "s3"
+      ],
+      "bio": "注重数学思想和解题策略，以典型问题串联知识，提升审题与推理能力。",
+      "verified": true,
+      "status": "enabled"
+    }
+  ],
+  "bindings": [
+    {
+      "id": "bind-1",
+      "centerId": "xiaozhai",
+      "teacherId": "yuan",
+      "recommended": true,
+      "sort": 10,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-2",
+      "centerId": "gaoxin",
+      "teacherId": "situ",
+      "recommended": true,
+      "sort": 20,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-3",
+      "centerId": "lianhu",
+      "teacherId": "wang-lianhu",
+      "recommended": true,
+      "sort": 30,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-4",
+      "centerId": "xiaozhai",
+      "teacherId": "wang-xiaozhai",
+      "recommended": true,
+      "sort": 40,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-5",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-backbone-1",
+      "recommended": true,
+      "sort": 50,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-6",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-backbone-2",
+      "recommended": true,
+      "sort": 60,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-7",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-backbone-3",
+      "recommended": true,
+      "sort": 70,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-8",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-professional-1",
+      "recommended": true,
+      "sort": 80,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-9",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-professional-2",
+      "recommended": true,
+      "sort": 90,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-10",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-primary-professional-3",
+      "recommended": true,
+      "sort": 100,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-11",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-backbone-1",
+      "recommended": false,
+      "sort": 110,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-12",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-backbone-2",
+      "recommended": false,
+      "sort": 120,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-13",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-backbone-3",
+      "recommended": true,
+      "sort": 130,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-14",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-professional-1",
+      "recommended": false,
+      "sort": 140,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-15",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-professional-2",
+      "recommended": false,
+      "sort": 150,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-16",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-junior-professional-3",
+      "recommended": true,
+      "sort": 160,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-17",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-backbone-1",
+      "recommended": false,
+      "sort": 170,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-18",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-backbone-2",
+      "recommended": false,
+      "sort": 180,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-19",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-backbone-3",
+      "recommended": true,
+      "sort": 190,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-20",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-professional-1",
+      "recommended": false,
+      "sort": 200,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-21",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-professional-2",
+      "recommended": false,
+      "sort": 210,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-22",
+      "centerId": "xiaozhai",
+      "teacherId": "demo-xiaozhai-senior-professional-3",
+      "recommended": true,
+      "sort": 220,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-23",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-backbone-1",
+      "recommended": false,
+      "sort": 230,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-24",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-backbone-2",
+      "recommended": false,
+      "sort": 240,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-25",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-backbone-3",
+      "recommended": true,
+      "sort": 250,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-26",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-professional-1",
+      "recommended": false,
+      "sort": 260,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-27",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-professional-2",
+      "recommended": false,
+      "sort": 270,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-28",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-primary-professional-3",
+      "recommended": true,
+      "sort": 280,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-29",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-backbone-1",
+      "recommended": false,
+      "sort": 290,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-30",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-backbone-2",
+      "recommended": false,
+      "sort": 300,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-31",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-backbone-3",
+      "recommended": true,
+      "sort": 310,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-32",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-professional-1",
+      "recommended": false,
+      "sort": 320,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-33",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-professional-2",
+      "recommended": false,
+      "sort": 330,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-34",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-junior-professional-3",
+      "recommended": true,
+      "sort": 340,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-35",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-backbone-1",
+      "recommended": false,
+      "sort": 350,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-36",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-backbone-2",
+      "recommended": false,
+      "sort": 360,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-37",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-backbone-3",
+      "recommended": true,
+      "sort": 370,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-38",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-professional-1",
+      "recommended": false,
+      "sort": 380,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-39",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-professional-2",
+      "recommended": false,
+      "sort": 390,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-40",
+      "centerId": "lianhu",
+      "teacherId": "demo-lianhu-senior-professional-3",
+      "recommended": true,
+      "sort": 400,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-41",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-backbone-1",
+      "recommended": false,
+      "sort": 410,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-42",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-backbone-2",
+      "recommended": false,
+      "sort": 420,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-43",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-backbone-3",
+      "recommended": true,
+      "sort": 430,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-44",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-professional-1",
+      "recommended": false,
+      "sort": 440,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-45",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-professional-2",
+      "recommended": false,
+      "sort": 450,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-46",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-primary-professional-3",
+      "recommended": true,
+      "sort": 460,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-47",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-backbone-1",
+      "recommended": false,
+      "sort": 470,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-48",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-backbone-2",
+      "recommended": false,
+      "sort": 480,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-49",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-backbone-3",
+      "recommended": true,
+      "sort": 490,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-50",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-professional-1",
+      "recommended": false,
+      "sort": 500,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-51",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-professional-2",
+      "recommended": false,
+      "sort": 510,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-52",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-junior-professional-3",
+      "recommended": true,
+      "sort": 520,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-53",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-backbone-1",
+      "recommended": false,
+      "sort": 530,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-54",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-backbone-2",
+      "recommended": false,
+      "sort": 540,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-55",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-backbone-3",
+      "recommended": true,
+      "sort": 550,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-56",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-professional-1",
+      "recommended": false,
+      "sort": 560,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-57",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-professional-2",
+      "recommended": false,
+      "sort": 570,
+      "status": "enabled"
+    },
+    {
+      "id": "bind-58",
+      "centerId": "gaoxin",
+      "teacherId": "demo-gaoxin-senior-professional-3",
+      "recommended": true,
+      "sort": 580,
+      "status": "enabled"
+    }
+  ]
+}
