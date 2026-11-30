@@ -13,7 +13,7 @@ import {newCenter} from '../data'
 import type {Center} from '../types'
 const associationOpen=ref(false),associationCenter=ref('')
 function associate(id:string){associationCenter.value=id;associationOpen.value=true}
-const filters=ref({keyword:''}),applied=ref({...filters.value}),page=ref(1),size=ref(10),selected=ref<string[]>([])
+const filters=ref({keyword:''}),applied=ref({...filters.value}),page=ref(1),size=ref(10)
 const editOpen=ref(false),view=ref(false),record=ref<Record<string,Value>>({}),viewRow=ref<Center>(),editing=ref('')
 const fields:Field[]=[
  {key:'name',label:'名称',required:true,tip:'用于小程序显示'},{key:'region',label:'省市区',kind:'region',required:true},
@@ -23,7 +23,7 @@ const fields:Field[]=[
 ]
 const filtered=computed(()=>state.config.centers.filter(c=>(!applied.value.keyword||`${c.name}${c.province}${c.city}${c.district}${c.address}`.includes(applied.value.keyword))))
 const rows=computed(()=>filtered.value.slice((page.value-1)*size.value,page.value*size.value))
-function query(){applied.value={...filters.value};page.value=1;selected.value=[]}
+function query(){applied.value={...filters.value};page.value=1}
 function reset(){filters.value={keyword:''};query()}
 function edit(row?:Center){
  editing.value=row?.id||''
@@ -42,10 +42,10 @@ async function save(value:Record<string,Value>){
 }
 const bindingCount=(id:string)=>state.config.bindings.filter(b=>b.centerId===id).length
 const usedReason=(id:string)=>centerDeleteReason(state.config,id)
-async function remove(ids:string[]){
- const reason=ids.map(usedReason).find(Boolean);if(reason){ElMessage.warning(reason);return}
- if(!await confirmAction(`将删除所选 ${ids.length} 个学习中心。`,'删除学习中心','center-delete'))return
- if(await execute(()=>commit(`删除学习中心 ${ids.length} 条`,config=>deleteCenters(config,ids)))){selected.value=[];page.value=1}
+async function remove(center:Center){
+ const reason=usedReason(center.id);if(reason){ElMessage.warning(reason);return}
+ if(!await confirmAction(`将删除学习中心「${center.name}」。`,'删除学习中心','center-delete'))return
+ if(await execute(()=>commit(`删除学习中心：${center.name}`,config=>deleteCenters(config,[center.id]))))page.value=1
 }
 function display(value:Value|undefined){return Array.isArray(value)?value.map(v=>labelOf(v,subjects)).join('、'):String(value??'—')}
 function detailValue(key:string){if(key==='region')return viewRow.value?[viewRow.value.province,viewRow.value.city,viewRow.value.district].filter(Boolean).join(' / '):undefined;return viewRow.value?(viewRow.value as unknown as Record<string,Value>)[key]:undefined}
@@ -54,8 +54,8 @@ function detailValue(key:string){if(key==='region')return viewRow.value?[viewRow
 <context-guide context="center-list"/>
 
 <el-form inline class="query-panel" @submit.prevent="query"><el-form-item label="关键词"><el-input v-model="filters.keyword" clearable placeholder="名称 / 地址" @keyup.enter="query"/></el-form-item><el-form-item class="query-actions"><el-button :icon="Refresh" @click="reset">重置</el-button><el-button type="primary" :icon="Search" @click="query">查询</el-button></el-form-item></el-form>
-<section class="data-panel resource-panel"><div class="table-toolbar"><h1>学习中心管理</h1><el-space :size="12"><el-text v-if="selected.length" type="info">已选择 {{selected.length}} 条</el-text><el-button :disabled="!selected.length||!canEdit" type="danger" plain @click="remove(selected)">批量删除</el-button><el-button type="primary" :icon="Plus" :disabled="!canEdit" @click="edit()">新增学习中心</el-button></el-space></div>
-<el-table height="100%" :key="state.revision" :data="rows" row-key="id" @selection-change="(items:Center[])=>selected=items.map(c=>c.id)"><el-table-column type="selection" width="45"/><el-table-column label="名称" min-width="200"><template #default="{row}"><div class="identity"><div><b>{{row.name}}</b></div></div></template></el-table-column><el-table-column label="所在地区 / 地址" min-width="220" show-overflow-tooltip><template #default="{row}">{{row.province}} · {{row.city}} · {{row.district}}<small class="cell-sub">{{row.address}}</small></template></el-table-column><el-table-column prop="phone" label="联系电话" width="140"/><el-table-column prop="sort" label="顺序" width="70"/><el-table-column label="操作" align="center" header-align="center" fixed="right" width="260"><template #default="{row}"><el-button link type="primary" @click="viewRow=row;view=true">查看</el-button><el-button link type="primary" :disabled="!canEdit" @click="edit(row)">编辑</el-button><el-button link type="primary" @click="associate(row.id)">关联教师（{{bindingCount(row.id)}}）</el-button><el-tooltip :content="usedReason(row.id)||'删除学习中心'"><el-button link type="danger" :disabled="!canEdit||!!usedReason(row.id)" @click="remove([row.id])">删除</el-button></el-tooltip></template></el-table-column><template #empty><el-empty description="暂无符合条件的学习中心"><el-button @click="reset">重置查询</el-button></el-empty></template></el-table>
+<section class="data-panel resource-panel"><div class="table-toolbar"><h1>学习中心管理</h1><el-space :size="12"><el-button type="primary" :icon="Plus" :disabled="!canEdit" @click="edit()">新增学习中心</el-button></el-space></div>
+<el-table height="100%" :key="state.revision" :data="rows" row-key="id"><el-table-column label="名称" min-width="200"><template #default="{row}"><div class="identity"><div><b>{{row.name}}</b></div></div></template></el-table-column><el-table-column label="所在地区 / 地址" min-width="220" show-overflow-tooltip><template #default="{row}">{{row.province}} · {{row.city}} · {{row.district}}<small class="cell-sub">{{row.address}}</small></template></el-table-column><el-table-column prop="phone" label="联系电话" width="140"/><el-table-column prop="sort" label="顺序" width="70"/><el-table-column label="操作" align="center" header-align="center" fixed="right" width="260"><template #default="{row}"><el-button link type="primary" @click="viewRow=row;view=true">查看</el-button><el-button link type="primary" :disabled="!canEdit" @click="edit(row)">编辑</el-button><el-button link type="primary" @click="associate(row.id)">关联教师（{{bindingCount(row.id)}}）</el-button><el-tooltip :content="usedReason(row.id)||'删除学习中心'"><el-button link type="danger" :disabled="!canEdit||!!usedReason(row.id)" @click="remove(row)">删除</el-button></el-tooltip></template></el-table-column><template #empty><el-empty description="暂无符合条件的学习中心"><el-button @click="reset">重置查询</el-button></el-empty></template></el-table>
 <el-pagination v-model:current-page="page" v-model:page-size="size" :total="filtered.length" :page-sizes="[10,20,50]" layout="total, sizes, prev, pager, next" @size-change="page=1"/>
 </section>
 <record-editor v-model="editOpen" :title="`${editing?'编辑':'新增'}学习中心`" :guide-context="editing?'center-edit':'center-create'" :guide-detail="editing?String(record.name):'新增学习中心'" :record="record" :fields="fields" @save="save"/>
