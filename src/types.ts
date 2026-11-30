@@ -5,7 +5,7 @@ export interface Teacher {id:string;name:string;type:TeacherType;avatar:string;s
 export interface Binding {id:string;centerId:string;teacherId:string;recommended:boolean;sort:number}
 export interface Course {id:string;name:string;subject:string;subtitle:string;image:string;price:number;originalPrice:number;unit:string;minutes:number;mode:string;grades:string[];centerIds:string[];tags:string[];actionText:string;target:string}
 export type LinkType = 'none'|'subject'|'course'|'page'|'url'|'miniapp'
-export interface ContentItem {id:string;name:string;subtitle:string;image:string;icon:string;color:string;textColor:string;badge:string;linkType:LinkType;target:string;courseId:string;sort:number}
+export interface ContentItem {id:string;name:string;subtitle?:string;image:string;icon:string;color:string;textColor:string;badge:string;linkType:LinkType;target:string;courseId:string;sort:number}
 export interface ModuleOptions {title:string;subtitle:string;actionText:string;target:string;showAll:boolean;sticky:boolean;followHome:boolean;sortBy:string;limit:number;courseId:string;teacherSubject?:string;background:string;textColor:string;showAvatar:boolean;showExperience:boolean;showSchool:boolean;showType:boolean;showSubjects:boolean;showBio:boolean;emptyTitle:string;emptyText:string}
 export type ModuleKind='location'|'subjects'|'features'|'trials'|'teacherTabs'|'teachers'|'follow'|'navigation'|'course'|'benefits'|'filters'
 export interface PageModule {id:string;kind:ModuleKind;name:string;description:string;sort:number;options:ModuleOptions;items:ContentItem[];updatedAt?:string;updatedBy?:string}

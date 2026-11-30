@@ -16,7 +16,7 @@ const draft=ref<PageModule>(),tab=ref('basic'),form=ref<FormInstance>(),editItem
 watch(()=>props.modelValue,v=>{if(v&&props.module){draft.value=clone(props.module);tab.value='basic'}})
 const contentKinds=['subjects','features','trials','teacherTabs','follow','navigation','benefits','filters']
 const hasItems=computed(()=>draft.value&&contentKinds.includes(draft.value.kind))
-const hasSubtitle=computed(()=>draft.value&&['features','trials'].includes(draft.value.kind))
+const hasSubtitle=computed(()=>draft.value&&draft.value.kind==='trials')
 const hasItemImage=computed(()=>draft.value&&['subjects','features','trials','navigation','follow'].includes(draft.value.kind))
 const flags=[{key:'showAvatar' as const,label:'教师头像'},{key:'showExperience' as const,label:'教龄底条'},{key:'showSchool' as const,label:'毕业院校'},{key:'showType' as const,label:'教师类型'},{key:'showSubjects' as const,label:'授课标签'},{key:'showBio' as const,label:'教学介绍'}]
 const icons=['Reading','Notebook','ChatDotRound','Collection','School','Monitor','House','Calendar','User','Location','Star','Phone']

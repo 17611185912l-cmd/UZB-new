@@ -104,8 +104,8 @@ test('legacy center targeting is removed from all pages without changing content
  for(const page of d.pages)for(const [index,module] of page.modules.entries()){
   Object.assign(module,{scope:'selected',centerIds:index%2?['missing-center']:[]})
  }
- d.pages[0]!.modules[2]!.items[0]!.subtitle='已配置的卡片内容'
- expected.pages[0]!.modules[2]!.items[0]!.subtitle='已配置的卡片内容'
+ d.pages[0]!.modules[2]!.items[0]!.name='已配置的卡片内容'
+ expected.pages[0]!.modules[2]!.items[0]!.name='已配置的卡片内容'
  const restored=readStored(JSON.stringify({config:d,revision:4}))
  assert.deepEqual(restored,{config:expected,revision:4})
  assert.deepEqual(validateState(restored.config),[])
@@ -129,11 +129,51 @@ test('legacy configuration migrates without activation or scheduling gates',()=>
 })
 test('saved effective configuration is read directly on reload',()=>{
  const stored={config:makeSeed(),revision:1},module=stored.config.pages[0]!.modules.find(m=>m.kind==='features')!
- module.items[0]!.subtitle='保存后直接生效'
+ module.items[0]!.name='保存后直接生效'
  const restored=readStored(writeStored(stored))
- assert.equal(restored.config.pages[0]!.modules.find(m=>m.kind==='features')!.items[0]!.subtitle,'保存后直接生效')
+ assert.equal(restored.config.pages[0]!.modules.find(m=>m.kind==='features')!.items[0]!.name,'保存后直接生效')
  assert.deepEqual(restored,stored)
  assert.throws(()=>readStored(JSON.stringify({config:{schema:9}})),/版本不兼容/)
+})
+test('porcelain cards have three entries without subtitles and assessment uses an editable demo web link',()=>{
+ const config=makeSeed(),home=config.pages.find(p=>p.id==='home')!,features=home.modules.find(m=>m.kind==='features')!
+ assert.deepEqual(features.items.map(item=>item.name),['单词速记软件','高考志愿','学习能力评估'])
+ assert.ok(features.items.every(item=>!('subtitle' in item)))
+ assert.equal(features.items[2]!.linkType,'url')
+ assert.equal(features.items[2]!.target,'https://example.com/learning-assessment')
+ const before=clone(config),edited=clone(features)
+ edited.items[2]!.target='https://example.com/custom-assessment'
+ edited.items.reverse();edited.items.forEach((item,index)=>item.sort=(index+1)*10)
+ edited.items[0]!.subtitle='stale field must not return'
+ assert.deepEqual(config,before)
+ savePageModule(config,'home',edited,'测试运营','2026-11-30T08:00:00.000Z')
+ const stored=readStored(writeStored({config,revision:3})),saved=stored.config.pages.find(p=>p.id==='home')!.modules.find(m=>m.kind==='features')!
+ assert.equal(saved.items.length,3);assert.equal(saved.items[0]!.name,'学习能力评估')
+ assert.equal(saved.items[0]!.target,'https://example.com/custom-assessment')
+ assert.ok(saved.items.every(item=>!('subtitle' in item)))
+ assert.equal(saved.updatedBy,'测试运营');assert.equal(saved.updatedAt,'2026-11-30T08:00:00.000Z')
+ assert.deepEqual(stored.config.teachers,before.teachers);assert.deepEqual(stored.config.bindings,before.bindings)
+ assert.deepEqual(stored.config.pages.filter(p=>p.id!=='home'),before.pages.filter(p=>p.id!=='home'))
+ assert.deepEqual(stored.config.pages[0]!.modules.filter(m=>m.kind!=='features'),before.pages[0]!.modules.filter(m=>m.kind!=='features'))
+})
+test('legacy two-card porcelain config adds only the assessment and strips subtitles without resetting user data',()=>{
+ const config=makeSeed(),features=config.pages[0]!.modules.find(m=>m.kind==='features')!
+ features.items=features.items.slice(0,2).reverse()
+ features.items[0]!.name='自定义高考志愿';features.items[0]!.image='data:image/png;base64,fixture'
+ features.items[0]!.linkType='url';features.items[0]!.target='https://example.com/custom-volunteer';features.items[0]!.sort=90
+ features.items[0]!.subtitle='已移除的副标题';features.items[1]!.subtitle='另一个旧副标题'
+ features.updatedAt='2026-11-29T01:02:03.000Z';features.updatedBy='历史账号'
+ const before=clone(config),existing=clone(features.items).map(item=>{delete item.subtitle;return item})
+ const migrated=readStored(JSON.stringify({config,revision:8})),saved=migrated.config.pages[0]!.modules.find(m=>m.kind==='features')!
+ assert.equal(saved.items.length,3);assert.deepEqual(saved.items.slice(0,2),existing)
+ assert.equal(saved.items[2]!.name,'学习能力评估');assert.equal(saved.items[2]!.sort,100)
+ assert.equal(saved.items[2]!.linkType,'url');assert.equal(saved.items[2]!.target,'https://example.com/learning-assessment')
+ assert.equal(new Set(saved.items.map(item=>item.id)).size,3)
+ assert.equal(saved.updatedAt,features.updatedAt);assert.equal(saved.updatedBy,features.updatedBy);assert.equal(migrated.revision,8)
+ assert.deepEqual(readStored(writeStored(migrated)),migrated)
+ assert.deepEqual(config,before)
+ assert.deepEqual(migrated.config.pages[0]!.modules.filter(m=>m.kind!=='features'),before.pages[0]!.modules.filter(m=>m.kind!=='features'))
+ assert.deepEqual(migrated.config.centers,before.centers);assert.deepEqual(migrated.config.teachers,before.teachers);assert.deepEqual(migrated.config.bindings,before.bindings)
 })
 test('saving a home module records its editor and time with its images, preserving other modules and reloads',()=>{
  const config=makeSeed(),home=config.pages.find(p=>p.id==='home')!

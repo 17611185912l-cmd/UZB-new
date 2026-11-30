@@ -1,4 +1,4 @@
-import type { Binding, ConfigState, ModuleKind, PageConfig, PageKey, PageModule, Teacher } from './types'
+import type { Binding, ConfigState, ContentItem, ModuleKind, PageConfig, PageKey, PageModule, Teacher } from './types'
 export const clone = <T>(value:T):T => JSON.parse(JSON.stringify(value)) as T
 export const subjects = [{value:'math',label:'数学'},{value:'chinese',label:'语文'},{value:'english',label:'英语'},{value:'science',label:'物化生'},{value:'humanities',label:'政史地'}]
 // Teacher subject dictionary codes and labels supplied in the reference image.
@@ -19,6 +19,16 @@ export const types = [{value:'backbone',label:'骨干教员'},{value:'profession
 export const labelOf = (value:string, options:{value:string;label:string}[])=>options.find(o=>o.value===value)?.label||value
 const homeModuleSort:Partial<Record<ModuleKind,number>>={subjects:20,features:30,trials:40,teacherTabs:50,navigation:80}
 const homeModuleNames:Partial<Record<ModuleKind,string>>={subjects:'金刚位',features:'瓷片区',trials:'体验试听',teacherTabs:'教师分类',navigation:'底部导航'}
+export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',linkType:'url',target:'https://example.com/learning-assessment',courseId:'',sort})
+function normalizeFeatures(module:PageModule):void {
+ module.items.forEach(item=>delete item.subtitle)
+ // Only upgrade the known two-slot schema. Preserve every existing record and its order.
+ if(module.items.length===2){
+  let id=`${module.id}-learning-assessment`
+  while(module.items.some(item=>item.id===id))id+='-new'
+  module.items.push(learningAssessmentItem(id,Math.max(0,...module.items.map(item=>item.sort))+10))
+ }
+}
 export function configModules(page:PageConfig):PageModule[]{
  if(page.id==='home')return page.modules.filter(m=>homeModuleSort[m.kind]!==undefined).sort((a,b)=>homeModuleSort[a.kind]!-homeModuleSort[b.kind]!)
  // Keep the first existing record of each supported kind as the editable config.
@@ -54,7 +64,7 @@ export function savePageModule(state:ConfigState,pageId:PageKey,module:PageModul
  const page=state.pages.find(p=>p.id===pageId)
  if(!page)throw Error('配置页面不存在')
  const saved=clone(module)
- if(pageId==='home'){saved.updatedAt=savedAt;saved.updatedBy=operator}
+ if(pageId==='home'){if(saved.kind==='features')normalizeFeatures(saved);saved.updatedAt=savedAt;saved.updatedBy=operator}
  const index=page.modules.findIndex(m=>m.id===saved.id)
  if(index<0)page.modules.push(saved);else page.modules[index]=saved
 }
@@ -141,7 +151,9 @@ export function normalizeConfig(value:ConfigState):ConfigState {
    module.options=withoutTeacherIds(module.options)
    if(module.options.teacherSubject!==undefined)module.options.teacherSubject=teacherSubjectCode(module.options.teacherSubject)
   }
-  return {...module,items:m.items.map(clean)}
+  module.items=m.items.map(clean)
+  if(p.id==='home'&&module.kind==='features')normalizeFeatures(module)
+  return module
  })}))
  if(legacy)for(const page of config.pages.filter(p=>p.id!=='home'))for(const module of page.modules.filter(m=>m.kind==='course')){
   const course=config.courses.find(c=>c.id===module.options.courseId)

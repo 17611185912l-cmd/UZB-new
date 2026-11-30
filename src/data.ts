@@ -1,5 +1,5 @@
 import teacherSeed from './teacher-seed.json' with { type: 'json' }
-import { grades, subjects, types, normalizeConfig } from './model.ts'
+import { grades, subjects, types, normalizeConfig, learningAssessmentItem } from './model.ts'
 import type {ConfigState,ContentItem,ModuleKind,ModuleOptions,PageKey,PageModule,Teacher,Binding,Center} from './types'
 export const uid=(prefix='item')=>`${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`
 export const newCenter=():Center=>({id:uid('center'),name:'',province:'陕西省',city:'西安市',district:'',address:'',landmark:'',lat:0,lng:0,phone:'',manager:'',hours:'',description:'',sort:50,subjects:subjects.map(subject=>subject.value)})
@@ -9,7 +9,7 @@ export const moduleOf=(kind:ModuleKind,name:string,description:string,sort:numbe
 const homeModules=()=>[
  moduleOf('location','定位与学习中心','顶部定位文案、学习中心标签与选择入口',10,[],{title:'选择学习中心',subtitle:'当前位置',actionText:'手动选择地区'}),
  moduleOf('subjects','金刚位','五个学科的名称、图标、展示与跳转',20,subjects.map((s,i)=>item(s.label,{icon:['Reading','Notebook','ChatDotRound','Experiment','Collection'][i],target:s.value,linkType:s.value==='math'?'subject':'none',color:['#fff3e3','#fff0e8','#e9f2ff','#edf5ff','#e9f8f5'][i]}))),
- moduleOf('features','瓷片区','单词速记软件与高考志愿入口',30,[item('单词速记软件',{subtitle:'AI单词速记与练习',color:'#ffe8d0',textColor:'#8a5a35',icon:'Notebook'}),item('高考志愿',{subtitle:'院校专业早规划',color:'#e0f1ff',textColor:'#43708f',icon:'School'})]),
+ moduleOf('features','瓷片区','单词速记软件、高考志愿与学习能力评估入口',30,[item('单词速记软件',{color:'#ffe8d0',textColor:'#8a5a35',icon:'Notebook'}),item('高考志愿',{color:'#e0f1ff',textColor:'#43708f',icon:'School'}),learningAssessmentItem(uid('feature'))]),
  moduleOf('trials','体验试听','两张试听卡片、关联课程与入口文案',40,[item('全科体验试听',{subtitle:'专业教员 · 一对一指导',courseId:'trial-math',color:'#fff3e4',icon:'Reading'}),item('优AI体验课',{subtitle:'智能拓展 · 教练伴学',courseId:'ai-math',color:'#eaf3ff',icon:'Monitor'})],{title:'体验试听'}),
  moduleOf('teacherTabs','教师分类','推荐、骨干、专业、AI单词速记及全部入口',50,[item('推荐',{target:'recommended'}),item('骨干教员',{target:'backbone'}),item('专业教员',{target:'professional'}),item('AI单词速记',{target:'vocabulary'})],{actionText:'全部',showAll:true}),
  moduleOf('teachers','推荐教师列表','按中心绑定关系筛选与排序教师',60,[],{title:'推荐教员',sortBy:'manual',limit:10}),
