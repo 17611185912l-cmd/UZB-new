@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement,Contract,SpecAppendix} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.2',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.3',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
 export const requirements:Requirement[]=[
@@ -28,13 +28,13 @@ export const requirements:Requirement[]=[
  {id:'S-04',group:'学科',title:'14项老师学科字典',acceptance:'按确认的14项顺序单选、可搜索，保存字典编码字符串；不选择具体老师。',section:'subject-edit'},
  {id:'S-05',group:'学科',title:'旧学科数据兼容',acceptance:'math/chinese/english迁移3037/3036/3038；组合科留空待选；移除旧teacherIds，不补造历史修改记录。',section:'subject-edit'},
  {id:'S-06',group:'学科',title:'按老师资料动态筛选',acceptance:'老师学科/年级读取老师资料，关联与认证有效才参与结果；同老师多中心查询去重，推荐及顺序按关系。',section:'teacher-links'},
- {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'关键词、学科条件在查询时生效；重置清条件与选择；每页10/20/50；数量按当前关联实时计算。',section:'center-list'},
+ {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'关键词、学科条件在查询时生效；重置清条件与选择；每页10/20/50；操作栏“关联教师（N）”显示实时数量，无单独数量列。',section:'center-list'},
  {id:'C-02',group:'中心',title:'新增及编辑字段',acceptance:'名称、省市区、地址、负责人、电话必填；营业时间选填；推荐顺序、简介可维护；无地标、经纬度、服务学科输入。',section:'center-create'},
  {id:'C-03',group:'中心',title:'名称用途及唯一性',acceptance:'名称下显示用于小程序显示；保存去首尾空格，名称及内部编码唯一，重复则阻止。',section:'center-edit'},
  {id:'C-04',group:'中心',title:'省市区三级联动',acceptance:'本地34省级区域，搜索、三级选择、旧开发区兼容；换区清旧地址坐标，同区不清。',section:'center-create'},
  {id:'C-05',group:'中心',title:'地图选点及回填',acceptance:'搜索结果、点击地图、拖标记可选点；回填地址、地区、隐藏坐标；最终保存中心才持久化。',section:'map'},
  {id:'C-06',group:'中心',title:'地图失败和取消',acceptance:'无地址不能确认；空搜索提示、无结果、超时、底图失败有反馈；取消地图不覆盖父表单。',section:'map'},
- {id:'C-07',group:'中心',title:'详情与教师关联入口',acceptance:'详情只读展示当前字段；详情按钮、列表数量和关联教师按钮均进入该中心关联弹窗。',section:'center-detail'},
+ {id:'C-07',group:'中心',title:'详情与教师关联入口',acceptance:'详情只读展示当前字段；列表只保留“关联教师（N）”一个入口，详情内关联教师按钮进入同一中心弹窗。',section:'center-detail'},
  {id:'C-08',group:'中心',title:'删除和引用保护',acceptance:'被教师、课程或默认定位引用不可删除；批量任一被引用整批阻止；有效删除须确认。',section:'center-delete'},
  {id:'T-01',group:'教师关联',title:'中心内关联列表',acceptance:'无独立页面；已关联数量、老师、老师范围、推荐、顺序、可见性、解除关联在一个弹窗。',section:'teacher-links'},
  {id:'T-02',group:'教师关联',title:'授课范围归老师',acceptance:'学科/年级只读老师资料；关系不含范围副本，中心无范围编辑；老师资料变化后各中心读取同一份。',section:'teacher-links'},
@@ -156,18 +156,19 @@ export const specSections:SpecSection[]=[
   f('学科','filters.subject','5项下拉，可清空','否','当前中心列表仍匹配旧Center.subjects字段。不是老师授课范围，也不影响老师关联资格；生产口径见待定事项。'),
   f('名称 / 编码','name/id','列表只读','—','中心内部ID与姓名双行展示；新增自动生成，不可手输。'),
   f('所在地区 / 地址','province/city/district/address','双行只读','—','省·市·区及详细地址，溢出提示。'),
-  f('联系电话','phone','只读','—','原值显示。'),f('关联教师','bindingCount','数量链接','—','统计该中心全部关联记录，不等于可展示人数；点击打开该中心关联弹窗。'),
+  f('联系电话','phone','只读','—','原值显示。'),f('关联教师（N）','bindingCount / 操作','操作栏按钮','—','合并数量和操作：如关联教师（20）、关联教师（0）。统计该中心全部关联记录，不等于可展示人数；点击打开本中心关联弹窗，不再单列数量。'),
   f('顺序','sort','只读','—','中心推荐顺序，含义为距离相同场景次序；当前列表不自动按sort重新排序。'),
   f('分页','page/size','分页器','—','默认第1页，每页10；可选10/20/50，变更每页数量回第1页。')
  ],[
   '填写筛选条件后须点击查询或关键词回车才应用；查询回第1页并清当前批量选择。重置清条件后查询。',
+  '列表操作栏为查看、编辑、关联教师（N）、删除；不再有独立关联教师数量列或第二个教师入口。关联/解除成功后N自动更新，0也可点击打开空列表再新增。',
   '新增成功插入列表首位；编辑原位更新；当前原型列表采用已有数组顺序，不按中心sort自动重排。',
   '复选支持当前页选择，全选仅当前页；批量删除为当前所选中心。查询或提交成功刷新会清选择，不承诺中心跨页选择。',
   '删除引用检查含教师关联、课程centerIds、默认中心；任一引用存在则按钮禁用并解释原因，批量同样校验。',
   '无符合条件的中心时显示空态和重置查询，不展示空白无反馈区域。'
- ],['查询/重置→中心列表；查看→详情；编辑/新增→中心表单；关联按钮或数量→该中心老师列表；删除→引用检查→确认。'],[
+ ],['查询/重置→中心列表；查看→详情；编辑/新增→中心表单；关联教师（N）→该中心老师列表；删除→引用检查→确认。'],[
   tc('C-T01','查询与重置','有4条种子中心。',['输入莲湖但不点查询。','点击查询。','点重置。'],['未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空。']),
-  tc('C-T02','关联入口与分页','可用多个中心。',['分别点教师数量、行内关联、详情内关联。','选择每页20。'],['每次上下文固定为点击的中心，URL仍#centers。','每页值更改生效且回第1页。'])
+  tc('C-T02','关联入口与分页','可用多个中心。',['检查每行只在操作栏显示一个关联教师（N），无单独数量列。','分别点关联教师（20）、关联教师（0）和详情内关联教师。','新增或解除关系成功后回列表检查N；取消不改变N。','选择每页20。'],['非空与0均进入对应中心弹窗，URL仍#centers。','N随当前中心关系增减更新，其他中心不变；查询重置不改变关系总数。','每页值更改生效且回第1页。'])
  ]),
  ...['create','edit'].map(mode=>base(`center-${mode}`,`${mode==='create'?'新增':'编辑'}学习中心`,'维护小程序展示的中心资料，地址通过地图选点，保存才提交。',`学习中心列表→${mode==='create'?'新增学习中心':'当前行编辑'}。`,['C-02','C-03','C-04','C-05'],[
   f('名称','name','文本maxlength=120','是','说明用于小程序显示；空/纯空格禁止，保存trim；与其他中心name及id做唯一性检查。'),
@@ -223,7 +224,7 @@ export const specSections:SpecSection[]=[
   tc('C-T04','引用保护与整批阻止','小寨有默认中心/课程/教师引用，曲江无引用。',['选小寨和曲江批量删除。','单独点曲江删除再取消。'],['整批不删除，有引用原因。','取消后曲江仍在。']),
   tc('C-T05','可删除成功','在隔离测试数据中新增无引用中心。',['选该中心，删除并确认。','刷新。'],['记录消失、总数减1；其他中心和老师不变。','刷新仍已删除。'])
  ]),
- base('teacher-links','中心 · 已关联教师','当前中心的老师关系维护；范围只读老师资料，推荐和顺序立即保存。','中心行内关联教师、数量或详情关联入口。',['T-01','T-02','T-03','S-06'],[
+ base('teacher-links','中心 · 已关联教师','当前中心的老师关系维护；范围只读老师资料，推荐和顺序立即保存。','中心操作栏关联教师（N）或详情关联入口。',['T-01','T-02','T-03','S-06'],[
   f('教师','Teacher.name/avatar/type/experience','本地头像＋姓名＋类型/经验','只读','来自老师全局资料，不可在此改名或上传头像。'),
   f('老师授课范围','Teacher.subjects/grades','学科和年级两行','只读','不读取Binding副本，不提供范围编辑。'),
   f('推荐','Binding.recommended','开关','布尔','按当前中心即时保存；同老师在其他中心可不同。'),
