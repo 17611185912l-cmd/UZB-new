@@ -69,6 +69,21 @@ export function savePageModule(state:ConfigState,pageId:PageKey,module:PageModul
  if(index<0)page.modules.push(saved);else page.modules[index]=saved
 }
 export function filterOptions(state:ConfigState,group:'subject'|'grade'|'teacherType'){return state.dictionaries.filter(d=>d.group===group).sort((a,b)=>a.sort-b.sort).map(d=>({value:d.id,label:d.name}))}
+export function centerDeleteReason(state:ConfigState,centerId:string):string {
+ return state.bindings.some(binding=>binding.centerId===centerId)?'该中心已关联教师，请先解除关联后再删除。':''
+}
+export function deleteCenters(state:ConfigState,centerIds:string[]):void {
+ const ids=new Set(centerIds)
+ for(const id of ids){
+  if(!state.centers.some(center=>center.id===id))throw Error('学习中心已不存在，请刷新后重试')
+  const reason=centerDeleteReason(state,id)
+  if(reason)throw Error(reason)
+ }
+ state.centers=state.centers.filter(center=>!ids.has(center.id))
+ // Retired references must not block deletion or point at a removed center.
+ for(const course of state.courses)course.centerIds=course.centerIds.filter(id=>!ids.has(id))
+ if(ids.has(state.location.defaultCenterId))state.location.defaultCenterId=''
+}
 export function bindingIssue(state:ConfigState,b:Binding):string {
  const center=state.centers.find(c=>c.id===b.centerId),teacher=state.teachers.find(t=>t.id===b.teacherId)
  if(!center||!teacher)return '中心或教师已不存在'

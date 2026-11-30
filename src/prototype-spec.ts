@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement,Contract,SpecAppendix} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.3',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.4',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
 export const requirements:Requirement[]=[
@@ -35,7 +35,7 @@ export const requirements:Requirement[]=[
  {id:'C-05',group:'中心',title:'地图选点及回填',acceptance:'搜索结果、点击地图、拖标记可选点；回填地址、地区、隐藏坐标；最终保存中心才持久化。',section:'map'},
  {id:'C-06',group:'中心',title:'地图失败和取消',acceptance:'无地址不能确认；空搜索提示、无结果、超时、底图失败有反馈；取消地图不覆盖父表单。',section:'map'},
  {id:'C-07',group:'中心',title:'详情与教师关联入口',acceptance:'详情只读展示当前字段；列表只保留“关联教师（N）”一个入口，详情内关联教师按钮进入同一中心弹窗。',section:'center-detail'},
- {id:'C-08',group:'中心',title:'删除和引用保护',acceptance:'被教师、课程或默认定位引用不可删除；批量任一被引用整批阻止；有效删除须确认。',section:'center-delete'},
+ {id:'C-08',group:'中心',title:'删除及教师关联保护',acceptance:'仅有关联教师的中心不可删除；批量任一有关联教师整批阻止；课程/默认定位不限制，删除须确认。',section:'center-delete'},
  {id:'T-01',group:'教师关联',title:'中心内关联列表',acceptance:'无独立页面；已关联数量、老师、老师范围、推荐、顺序、可见性、解除关联在一个弹窗。',section:'teacher-links'},
  {id:'T-02',group:'教师关联',title:'授课范围归老师',acceptance:'学科/年级只读老师资料；关系不含范围副本，中心无范围编辑；老师资料变化后各中心读取同一份。',section:'teacher-links'},
  {id:'T-03',group:'教师关联',title:'推荐与顺序即时保存',acceptance:'推荐开关、非负整数顺序按单条关系即时提交；失败还原控件，其他中心不受影响。',section:'teacher-links'},
@@ -164,7 +164,7 @@ export const specSections:SpecSection[]=[
   '列表操作栏为查看、编辑、关联教师（N）、删除；不再有独立关联教师数量列或第二个教师入口。关联/解除成功后N自动更新，0也可点击打开空列表再新增。',
   '新增成功插入列表首位；编辑原位更新；当前原型列表采用已有数组顺序，不按中心sort自动重排。',
   '复选支持当前页选择，全选仅当前页；批量删除为当前所选中心。查询或提交成功刷新会清选择，不承诺中心跨页选择。',
-  '删除引用检查含教师关联、课程centerIds、默认中心；任一引用存在则按钮禁用并解释原因，批量同样校验。',
+  '删除只检查当前中心是否有关联教师：有则禁用并提示该中心已关联教师，请先解除关联后再删除。课程或默认定位不限制删除，批量同样校验老师关系。',
   '无符合条件的中心时显示空态和重置查询，不展示空白无反馈区域。'
  ],['查询/重置→中心列表；查看→详情；编辑/新增→中心表单；关联教师（N）→该中心老师列表；删除→引用检查→确认。'],[
   tc('C-T01','查询与重置','有4条种子中心。',['输入莲湖但不点查询。','点击查询。','点重置。'],['未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空。']),
@@ -215,14 +215,14 @@ export const specSections:SpecSection[]=[
   tc('M-T02','地图异常与无点位','新中心地址为空，测试环境可断网。',['打开地图不选点。','空搜索，然后搜索不存在地点。','断网点图/检索，恢复后重试。'],['无点位不能确认；空搜索/无结果均有说明。','失败不覆盖已存中心，重试可用；不触发定位授权。']),
   tc('M-T03','坐标与地区一致','地图服务返回附近POI与实际点击坐标不同。',['点击一个地图点。','确认并检查适配器提交值。','更换地区。'],['保存的是实际点击坐标；地区按识别结果回填，缺失不沿用旧值。','换区清地址坐标。'])
  ],['当前地图为WGS84在线演示；正式国内地图供应商、坐标转换、鉴权、配额与可用性由接入方案确定。未覆盖真实小程序地图导航。']),
- base('center-delete','确认删除学习中心','先校验引用再确认删除，一次批量操作整体处理。','列表删除或批量删除。',['C-08','G-03','G-04'],[],[
-  '存在该中心教师关系、课程centerIds引用、或等于location.defaultCenterId任一条件时禁止删除，提示已被教师、课程或默认定位使用，解除引用后可删除。',
-  '批量先遍历所有所选中心；只要有1个受引用，不进入确认、不删除任何中心。',
-  '无引用时确认提示将删除所选N个学习中心；取消/右上角关闭不删除，外部及Esc不关闭。',
-  '成功删除选中ID集合，清选择并回第1页；写失败列表与存储不变。正式后端必须在事务中再次检查引用。'
- ],['点击删除→检查引用→有引用中止／无引用弹确认→确定→删除并刷新；取消→返回列表。'],[
-  tc('C-T04','引用保护与整批阻止','小寨有默认中心/课程/教师引用，曲江无引用。',['选小寨和曲江批量删除。','单独点曲江删除再取消。'],['整批不删除，有引用原因。','取消后曲江仍在。']),
-  tc('C-T05','可删除成功','在隔离测试数据中新增无引用中心。',['选该中心，删除并确认。','刷新。'],['记录消失、总数减1；其他中心和老师不变。','刷新仍已删除。'])
+ base('center-delete','确认删除学习中心','先校验教师关联再确认删除，一次批量操作整体处理。','列表删除或批量删除。',['C-08','G-03','G-04'],[],[
+  '只要存在该中心教师关联就禁止删除，提示该中心已关联教师，请先解除关联后再删除。是否有课程引用、是否为默认中心均不作为删除限制。',
+  '批量先遍历所有所选中心；只要有1个仍关联教师，不进入确认、不删除任何中心；提交事务中再检查，防止确认期间新增关系。',
+  '无教师关联时确认提示将删除所选N个学习中心；取消/右上角关闭不删除，外部及Esc不关闭。',
+  '成功删除选中ID集合，清选择并回第1页；同时从旧课程centerIds移除已删中心ID，若删除旧默认中心则defaultCenterId置空，不擅自指定其他中心。课程其他资料、老师和其他中心关系保留；写失败列表与存储不变。正式后端须在事务中复核教师关联。'
+ ],['点击删除→检查教师关联→有关联中止／无关联弹确认→确定→复核关联后删除并刷新；取消→返回列表。'],[
+  tc('C-T04','教师保护与整批阻止','小寨有关联教师，曲江没有关联教师。',['检查小寨删除提示。','选小寨和曲江批量删除。','单独点曲江删除再取消。'],['提示该中心已关联教师，请先解除关联后再删除。','整批不删除；取消后曲江仍在。']),
+  tc('C-T05','课程与默认中心不阻止删除','隔离测试环境中，一个中心仅有课程和默认定位引用，没有关联教师。',['点击该中心删除并确认。','刷新检查中心、课程和默认记录。'],['中心成功删除；旧课程列表中该中心ID移除，旧默认中心值清空，不指定替代中心。','课程其他字段、其他中心与老师资料不变，刷新仍保留结果。'])
  ]),
  base('teacher-links','中心 · 已关联教师','当前中心的老师关系维护；范围只读老师资料，推荐和顺序立即保存。','中心操作栏关联教师（N）或详情关联入口。',['T-01','T-02','T-03','S-06'],[
   f('教师','Teacher.name/avatar/type/experience','本地头像＋姓名＋类型/经验','只读','来自老师全局资料，不可在此改名或上传头像。'),
@@ -300,7 +300,7 @@ export const contracts:Contract[]=[
  {name:'读取学科列表',method:'GET',path:'/admin/subject-configs',input:'认证信息。',output:'5学科：courseId、teacherSubject、修改记录、version。',rules:'每科一份配置；无需前端读取旧模块副本。'},
  {name:'保存整科学科',method:'PUT',path:'/admin/subject-configs/{subjectId}',input:'courseId允许空、teacherSubject必填、version。',output:'整科新配置和修改记录。',rules:'课程当前学科且存在，老师字典合法；两字段同事务。'},
  {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/subject/page/size；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
- {name:'删除中心',method:'DELETE / POST',path:'/admin/centers/{centerId} 或 /admin/centers/batch-delete',input:'一个或一组中心ID及版本。',output:'删除数量。',rules:'事务内再次检查教师/课程/默认引用，任一不可删则整批失败。'},
+ {name:'删除中心',method:'DELETE / POST',path:'/admin/centers/{centerId} 或 /admin/centers/batch-delete',input:'一个或一组中心ID及版本。',output:'删除数量。',rules:'事务内只检查教师关联，任一中心有关联教师则整批失败；成功清理旧课程/默认中心ID引用，其他资料不变。'},
  {name:'地图适配器',method:'GET',path:'供应商API或业务地图代理（待定）',input:'搜索词；或WGS84坐标。',output:'地点名、完整地址、省市区、坐标体系、lat/lng。',rules:'搜索最多6项，显式请求，超时/限流/缓存；隐私及地图授权按最终供应商方案。'},
  {name:'读取关联及候选',method:'GET',path:'/admin/centers/{centerId}/teacher-links 或 /teacher-candidates',input:'候选keyword/subject/type/page/size；已关联page/size。',output:'Teacher摘要、scope只读、relation推荐/顺序、资格原因、总数。',rules:'内部teacherId作为数据键，不在界面当正式编号展示。授课范围从老师资料关联查询。'},
  {name:'批量关联老师',method:'POST',path:'/admin/centers/{centerId}/teacher-links',input:'teacherIds数组、幂等标识（接入时确定）；不传subjects/grades。',output:'新增关系及当前中心最新总数。',rules:'(centerId,teacherId)唯一、全批复核资格、事务追加顺序、防重复请求。'},
@@ -316,12 +316,12 @@ export const appendices:SpecAppendix[]=[
   ['PageModule','id/kind/name，options，items，首页updatedAt/updatedBy','首页单模块保存；固定名/顺序不可用户修改。'],
   ['ContentItem','id/name/subtitle/image/linkType/target/courseId，sort','条目确定只进模块草稿；最终父模块提交。'],
   ['学科配置','PageConfig.id，course.options.courseId，teachers.options.teacherSubject，updatedAt/updatedBy','两字段同事务，记录整科修改信息。'],
-  ['Course','id/name/subject/price/unit，centerIds等只读业务资料','由已有课程服务提供；中心引用参与删除保护。']
+  ['Course','id/name/subject/price/unit，centerIds等只读业务资料','由已有课程服务提供；旧中心引用不阻止删除，中心删除成功时移除相应ID。']
  ]}},
  {title:'推荐的接口请求示例与失败响应',paragraphs:['以下JSON是建议的生产DTO，路径见接口表；本地原型不发这些请求。服务端生成修改人/时间，客户端不能通过伪造updatedBy获得审计身份。业务错误建议统一code/message/fieldErrors，批量失败同时返回失败teacherId列表但不得部分写入。'],code:'// 保存学科\n{"courseId":"ai-math","teacherSubject":"3037","version":8}\n// 批量关联：不传老师范围\n{"teacherIds":["teacher-1","teacher-2"],"requestId":"client-generated-id"}\n// 只调整当前关系\n{"recommended":true,"version":3}\n// 失败响应建议\n{"code":"CONFLICT","message":"配置已被其他人修改，请刷新后重试","fieldErrors":{}}'},
  {title:'失败类别和测试数据准备',paragraphs:['单元测试以makeSeed创建独立数据，不要修改用户现有浏览器配置用于破坏性测试。业务浏览器验收产生的临时关系应恢复；删除/迁移/容量故障在隔离测试环境执行。','本地种子：4中心，默认关联数量20/19/19/0；60位老师（58位已有各中心关系、1待认证、1未绑定）；3课程；5首页可配置模块条目5/3/2/4/4；5学科。用户已有配置可不同，不能每次初始化重置成种子。'],table:{headers:['测试集合','准备方式','验收关注点'],rows:[
   ['正常/空/边界','空课程、空营业时间、未上传图片、顺序0、上传恰好2MiB、30/60/120/300/400长度边界','按具体字段是否必填判断，不强加未约定规则。'],
-  ['引用/重复','同名中心、重复中心老师关系、跨科课程、未知字典、被课程/默认/老师使用的中心','写入前服务端与前端共同校验，不能只依赖候选禁用。'],
+  ['引用/重复','同名中心、重复中心老师关系、跨科课程、未知字典、有关联教师的中心，以及仅被旧课程/默认定位使用的无教师中心','写入前服务端与前端共同校验，不能只依赖候选禁用。'],
   ['取消/隔离','条目→模块、地图→中心、候选→关联三层链；同老师双中心','父子提交边界、老师全局资料不被关系操作覆盖。'],
   ['故障/权限','存储抛错、加载JSON损坏、只读测试账号、地图超时/断网、资格提交前变化','失败保留旧数据，允许重试，批量原子性。'],
   ['响应式/无障碍','1280×900及现有1177×1345；键盘操作、标签、内容滚动、说明展开状态','不横向撑开文档，页脚可达，内嵌说明不遮挡业务表单。']

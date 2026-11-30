@@ -8,7 +8,7 @@ import ContextGuide from '../components/context-guide.vue'
 import type {Field,Value} from '../components/record-editor.vue'
 import {canEdit,commit,state} from '../store'
 import {confirmAction,execute} from '../actions'
-import {clone,subjects,labelOf,bindingIssue} from '../model'
+import {clone,subjects,labelOf,bindingIssue,centerDeleteReason,deleteCenters} from '../model'
 import {newCenter} from '../data'
 import type {Center} from '../types'
 const associationOpen=ref(false),associationCenter=ref('')
@@ -41,11 +41,11 @@ async function save(value:Record<string,Value>){
  if(ok)editOpen.value=false
 }
 const bindingCount=(id:string)=>state.config.bindings.filter(b=>b.centerId===id).length
-function usedReason(id:string){return bindingCount(id)||state.config.courses.some(c=>c.centerIds.includes(id))||state.config.location.defaultCenterId===id?'已被教师、课程或默认定位使用，解除引用后可删除':''}
+const usedReason=(id:string)=>centerDeleteReason(state.config,id)
 async function remove(ids:string[]){
  const reason=ids.map(usedReason).find(Boolean);if(reason){ElMessage.warning(reason);return}
  if(!await confirmAction(`将删除所选 ${ids.length} 个学习中心。`,'删除学习中心','center-delete'))return
- if(await execute(()=>commit(`删除学习中心 ${ids.length} 条`,config=>{config.centers=config.centers.filter(c=>!ids.includes(c.id))}))){selected.value=[];page.value=1}
+ if(await execute(()=>commit(`删除学习中心 ${ids.length} 条`,config=>deleteCenters(config,ids)))){selected.value=[];page.value=1}
 }
 function display(value:Value|undefined){return Array.isArray(value)?value.map(v=>labelOf(v,subjects)).join('、'):String(value??'—')}
 function detailValue(key:string){if(key==='region')return viewRow.value?[viewRow.value.province,viewRow.value.city,viewRow.value.district].filter(Boolean).join(' / '):undefined;return viewRow.value?(viewRow.value as unknown as Record<string,Value>)[key]:undefined}

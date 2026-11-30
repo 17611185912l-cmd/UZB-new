@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {makeSeed,newCenter} from '../src/data.ts'
-import {bindingIssue,eligibility,visibleTeachers,validateState,clone,configModules,savePageModule,saveSubjectModules,teacherSubjectOf,teacherSubjects} from '../src/model.ts'
+import {bindingIssue,eligibility,visibleTeachers,validateState,clone,configModules,savePageModule,saveSubjectModules,teacherSubjectOf,teacherSubjects,centerDeleteReason,deleteCenters} from '../src/model.ts'
 import {readStored,writeStored} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
 import {applyRegionSelection,regionOptions,regionOptionsWithCurrent,regionPath} from '../src/regions.ts'
@@ -41,6 +41,36 @@ test('center binding changes only the selected center and deduplicates all-cente
  assert.equal(bindingIssue(d,added),'');d.bindings.push(added)
  assert.equal(visibleTeachers(d,'xiaozhai','math').length,before+1);assert.equal(visibleTeachers(d,'','math').length,all)
  d.bindings=d.bindings.filter(b=>b.id!==added.id);assert.ok(visibleTeachers(d,'lianhu','math').some(t=>t.id===source.teacherId))
+})
+test('center deletion only blocks teacher associations and rejects a whole batch before changing data',()=>{
+ const config=makeSeed(),before=clone(config)
+ assert.equal(centerDeleteReason(config,'preparing'),'')
+ assert.equal(centerDeleteReason(config,'xiaozhai'),'该中心已关联教师，请先解除关联后再删除。')
+ assert.throws(()=>deleteCenters(config,['preparing','xiaozhai']),/该中心已关联教师/)
+ assert.deepEqual(config,before)
+ // Simulate an association added after a confirmation dialog was opened.
+ config.bindings.push({...clone(config.bindings[0]!),id:'late-center-binding',centerId:'preparing'})
+ const afterBinding=clone(config)
+ assert.throws(()=>deleteCenters(config,['preparing']),/该中心已关联教师/)
+ assert.deepEqual(config,afterBinding)
+ assert.throws(()=>deleteCenters(config,['missing-center']),/已不存在/)
+ assert.deepEqual(config,afterBinding)
+})
+test('deleting an unbound center ignores old course/default references and removes only those stale references',()=>{
+ const config=makeSeed(),centerId=config.location.defaultCenterId
+ config.bindings=config.bindings.filter(binding=>binding.centerId!==centerId)
+ assert.ok(config.courses.some(course=>course.centerIds.includes(centerId)))
+ const before=clone(config)
+ assert.equal(centerDeleteReason(config,centerId),'')
+ deleteCenters(config,[centerId,'preparing'])
+ assert.deepEqual(config.centers,before.centers.filter(center=>![centerId,'preparing'].includes(center.id)))
+ assert.equal(config.location.defaultCenterId,'')
+ assert.deepEqual(config.location,{...before.location,defaultCenterId:''})
+ assert.deepEqual(config.courses,before.courses.map(course=>({...course,centerIds:course.centerIds.filter(id=>id!==centerId)})))
+ assert.deepEqual(config.teachers,before.teachers);assert.deepEqual(config.bindings,before.bindings)
+ assert.deepEqual(config.pages,before.pages);assert.deepEqual(config.materials,before.materials);assert.deepEqual(config.dictionaries,before.dictionaries)
+ const saved=readStored(writeStored({config,revision:4}))
+ assert.deepEqual(saved.config,config);assert.deepEqual(validateState(saved.config),[])
 })
 test('invalid and duplicate relations are rejected; real-name verification remains required',()=>{
  const d=makeSeed(),b=d.bindings[0]!
