@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement,Contract,SpecAppendix} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.4',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.5',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
 export const requirements:Requirement[]=[
@@ -28,7 +28,7 @@ export const requirements:Requirement[]=[
  {id:'S-04',group:'学科',title:'14项老师学科字典',acceptance:'按确认的14项顺序单选、可搜索，保存字典编码字符串；不选择具体老师。',section:'subject-edit'},
  {id:'S-05',group:'学科',title:'旧学科数据兼容',acceptance:'math/chinese/english迁移3037/3036/3038；组合科留空待选；移除旧teacherIds，不补造历史修改记录。',section:'subject-edit'},
  {id:'S-06',group:'学科',title:'按老师资料动态筛选',acceptance:'老师学科/年级读取老师资料，关联与认证有效才参与结果；同老师多中心查询去重，推荐及顺序按关系。',section:'teacher-links'},
- {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'关键词、学科条件在查询时生效；重置清条件与选择；每页10/20/50；操作栏“关联教师（N）”显示实时数量，无单独数量列。',section:'center-list'},
+ {id:'C-01',group:'中心',title:'中心列表查询及分页',acceptance:'仅保留关键词查询，不设学科筛选；查询时生效；重置清条件与选择；每页10/20/50；操作栏“关联教师（N）”显示实时数量，无单独数量列。',section:'center-list'},
  {id:'C-02',group:'中心',title:'新增及编辑字段',acceptance:'名称、省市区、地址、负责人、电话必填；营业时间选填；推荐顺序、简介可维护；无地标、经纬度、服务学科输入。',section:'center-create'},
  {id:'C-03',group:'中心',title:'名称用途及唯一性',acceptance:'名称下显示用于小程序显示；保存去首尾空格，名称及内部编码唯一，重复则阻止。',section:'center-edit'},
  {id:'C-04',group:'中心',title:'省市区三级联动',acceptance:'本地34省级区域，搜索、三级选择、旧开发区兼容；换区清旧地址坐标，同区不清。',section:'center-create'},
@@ -153,21 +153,21 @@ export const specSections:SpecSection[]=[
  ]),
  base('center-list','学习中心管理列表','查询中心、查看详情、新增/编辑/删除，并从本行关联老师。','学习中心管理菜单。',['C-01','C-07','C-08'],[
   f('关键词','filters.keyword','文本，可清空','否','匹配名称、内部中心编码、省市区和地址的连续子串；原型大小写敏感，不自动trim。'),
-  f('学科','filters.subject','5项下拉，可清空','否','当前中心列表仍匹配旧Center.subjects字段。不是老师授课范围，也不影响老师关联资格；生产口径见待定事项。'),
   f('名称 / 编码','name/id','列表只读','—','中心内部ID与姓名双行展示；新增自动生成，不可手输。'),
   f('所在地区 / 地址','province/city/district/address','双行只读','—','省·市·区及详细地址，溢出提示。'),
   f('联系电话','phone','只读','—','原值显示。'),f('关联教师（N）','bindingCount / 操作','操作栏按钮','—','合并数量和操作：如关联教师（20）、关联教师（0）。统计该中心全部关联记录，不等于可展示人数；点击打开本中心关联弹窗，不再单列数量。'),
   f('顺序','sort','只读','—','中心推荐顺序，含义为距离相同场景次序；当前列表不自动按sort重新排序。'),
   f('分页','page/size','分页器','—','默认第1页，每页10；可选10/20/50，变更每页数量回第1页。')
  ],[
-  '填写筛选条件后须点击查询或关键词回车才应用；查询回第1页并清当前批量选择。重置清条件后查询。',
+  '中心列表仅有关键词查询，不显示学科筛选，不按旧Center.subjects过滤；教师候选弹窗的学科筛选保留。',
+  '填写关键词后须点击查询或回车才应用；查询回第1页并清当前批量选择。重置清关键词后查询。',
   '列表操作栏为查看、编辑、关联教师（N）、删除；不再有独立关联教师数量列或第二个教师入口。关联/解除成功后N自动更新，0也可点击打开空列表再新增。',
   '新增成功插入列表首位；编辑原位更新；当前原型列表采用已有数组顺序，不按中心sort自动重排。',
   '复选支持当前页选择，全选仅当前页；批量删除为当前所选中心。查询或提交成功刷新会清选择，不承诺中心跨页选择。',
   '删除只检查当前中心是否有关联教师：有则禁用并提示该中心已关联教师，请先解除关联后再删除。课程或默认定位不限制删除，批量同样校验老师关系。',
   '无符合条件的中心时显示空态和重置查询，不展示空白无反馈区域。'
  ],['查询/重置→中心列表；查看→详情；编辑/新增→中心表单；关联教师（N）→该中心老师列表；删除→引用检查→确认。'],[
-  tc('C-T01','查询与重置','有4条种子中心。',['输入莲湖但不点查询。','点击查询。','点重置。'],['未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空。']),
+  tc('C-T01','查询与重置','有4条种子中心。',['检查查询区域只有关键词，没有学科标签或下拉。','输入莲湖但不点查询。','点击查询。','点重置。'],['无学科筛选，旧中心学科不限制列表。','未查询时列表不变；查询后仅莲湖1条，回第1页。','重置后恢复4条且选择清空。']),
   tc('C-T02','关联入口与分页','可用多个中心。',['检查每行只在操作栏显示一个关联教师（N），无单独数量列。','分别点关联教师（20）、关联教师（0）和详情内关联教师。','新增或解除关系成功后回列表检查N；取消不改变N。','选择每页20。'],['非空与0均进入对应中心弹窗，URL仍#centers。','N随当前中心关系增减更新，其他中心不变；查询重置不改变关系总数。','每页值更改生效且回第1页。'])
  ]),
  ...['create','edit'].map(mode=>base(`center-${mode}`,`${mode==='create'?'新增':'编辑'}学习中心`,'维护小程序展示的中心资料，地址通过地图选点，保存才提交。',`学习中心列表→${mode==='create'?'新增学习中心':'当前行编辑'}。`,['C-02','C-03','C-04','C-05'],[
@@ -299,7 +299,7 @@ export const contracts:Contract[]=[
  {name:'保存首页模块',method:'PUT',path:'/admin/home-modules/{moduleId}',input:'options、既有items、期望version；不允许新增/删除条目或改变kind。',output:'该模块最新内容、服务端修改记录与version。',rules:'单模块事务，验证字段/图片引用/跳转；拒绝修改固定名及模块位置。'},
  {name:'读取学科列表',method:'GET',path:'/admin/subject-configs',input:'认证信息。',output:'5学科：courseId、teacherSubject、修改记录、version。',rules:'每科一份配置；无需前端读取旧模块副本。'},
  {name:'保存整科学科',method:'PUT',path:'/admin/subject-configs/{subjectId}',input:'courseId允许空、teacherSubject必填、version。',output:'整科新配置和修改记录。',rules:'课程当前学科且存在，老师字典合法；两字段同事务。'},
- {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/subject/page/size；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
+ {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/page/size，不传subject；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
  {name:'删除中心',method:'DELETE / POST',path:'/admin/centers/{centerId} 或 /admin/centers/batch-delete',input:'一个或一组中心ID及版本。',output:'删除数量。',rules:'事务内只检查教师关联，任一中心有关联教师则整批失败；成功清理旧课程/默认中心ID引用，其他资料不变。'},
  {name:'地图适配器',method:'GET',path:'供应商API或业务地图代理（待定）',input:'搜索词；或WGS84坐标。',output:'地点名、完整地址、省市区、坐标体系、lat/lng。',rules:'搜索最多6项，显式请求，超时/限流/缓存；隐私及地图授权按最终供应商方案。'},
  {name:'读取关联及候选',method:'GET',path:'/admin/centers/{centerId}/teacher-links 或 /teacher-candidates',input:'候选keyword/subject/type/page/size；已关联page/size。',output:'Teacher摘要、scope只读、relation推荐/顺序、资格原因、总数。',rules:'内部teacherId作为数据键，不在界面当正式编号展示。授课范围从老师资料关联查询。'},
@@ -329,7 +329,6 @@ export const appendices:SpecAppendix[]=[
  {title:'正式接入前待定清单（不冒充现有能力）',paragraphs:['以下是通过核对代码发现的空缺/歧义。保持本轮业务行为，不顺带修业务；需产品、开发与测试共同确认后更新需求及用例。'],table:{headers:['编号','当前事实/问题','接入前处理建议'],rows:[
   ['P-01','没有正式接口、真实操作人、服务端时间、前台读取或并发版本控制。','对齐上述DTO及鉴权/事务/乐观锁；确定前台缓存刷新与可见时效后补联调验收。'],
   ['P-02','学科配置老师字典14项编码，候选筛选和旧老师资料仍使用5页面键；候选精确includes，老师范围显示对未映射编码可能直接展示编码。','统一Teacher.subjects、候选选项和展示字典；保留旧math/chinese/english映射，其他字典精确匹配。'],
-  ['P-03','中心列表学科筛选仍基于Center.subjects旧字段，而该字段表单已移除且不影响老师资格。','确认保留为中心业务筛选、改按已关联老师学科派生，或移除该筛选；本轮不擅自改变。'],
   ['P-04','条目标题required未配置whitespace；HTTP正则仅验证前缀；miniapp/page目标无格式校验。','确认纯空格、页面白名单、appId:path格式与域名策略，按确认规则补前后端校验。'],
   ['P-05','体验试听courseId与跳转为course时的target可指向不同课程；不跳转仍保留旧target。','确认关联课程和跳转是否联动、切换类型是否清目标，以及无跳转时旧目标处理策略。'],
   ['P-06','图片只存data URL，无尺寸/比例/裁剪/清空/服务器生命周期；上传读取失败未单列处理。','确认各模块视觉规格和文件服务，服务端校验MIME/体积；SVG处理及未保存资源回收另定。'],
@@ -338,5 +337,5 @@ export const appendices:SpecAppendix[]=[
   ['P-09','当前没有单独的教师编号或同名老师辅助业务标识；候选不显示内部ID。','若生产需要区分同名老师，应由老师服务提供经确认的业务字段，不用演示ID冒充正式编号。'],
   ['P-10','原型有只读变量但没有登录或权限切换入口；没有点击式故障注入。','测试环境提供只读账号、服务异常/资格竞态桩；不能把本地无法操作的场景写成已通过。']
  ]}},
- {title:'开发及测试执行顺序',paragraphs:['开发：1.确认P-01至P-10；2.实体与字典、关系唯一约束；3.只读查询及权限；4.模块/整科/中心/关系事务；5.文件与地图服务；6.前台消费及版本；7.按需求ID回归。','测试：先以本说明的需求清单生成需求覆盖矩阵；每个用例保留需求ID、场景ID、前置数据、步骤、预期、优先级、实测结果及缺陷链接。本文场景是可扩展的基线，不等于全部自动化已执行。','验证命令：npm test（业务模型）；npm run docs:generate（更新MD及可下载副本）；npm run docs:check（结构/引用/生成同步）；npm run build（先做文档同步检查，再类型检查及构建）。','内嵌说明按业务上下文使用同一个section ID；新增页面/弹窗应绑定专属上下文，新增需求及字段时更新同源说明。工具不可能从任意未来业务代码自动推断产品意图，必须随变更同步维护。']}
+ {title:'开发及测试执行顺序',paragraphs:['开发：1.确认尚未解决的接入事项（P-03已通过移除中心学科筛选解决）；2.实体与字典、关系唯一约束；3.只读查询及权限；4.模块/整科/中心/关系事务；5.文件与地图服务；6.前台消费及版本；7.按需求ID回归。','测试：先以本说明的需求清单生成需求覆盖矩阵；每个用例保留需求ID、场景ID、前置数据、步骤、预期、优先级、实测结果及缺陷链接。本文场景是可扩展的基线，不等于全部自动化已执行。','验证命令：npm test（业务模型）；npm run docs:generate（更新MD及可下载副本）；npm run docs:check（结构/引用/生成同步）；npm run build（先做文档同步检查，再类型检查及构建）。','内嵌说明按业务上下文使用同一个section ID；新增页面/弹窗应绑定专属上下文，新增需求及字段时更新同源说明。工具不可能从任意未来业务代码自动推断产品意图，必须随变更同步维护。']}
 ]
