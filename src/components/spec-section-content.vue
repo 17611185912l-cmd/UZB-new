@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type {SpecSection} from '../spec-types'
-defineProps<{section:SpecSection;detail?:string}>()
+import {documentationNotice} from '../prototype-spec'
+withDefaults(defineProps<{section:SpecSection;detail?:string;showNotice?:boolean}>(),{showNotice:true})
 </script>
 <template>
- <article class="spec-content">
+ <article class="spec-content" data-prototype-documentation="true" data-exclude-from-product="true">
+  <p v-if="showNotice" class="documentation-notice" role="note">{{documentationNotice}}</p>
   <p v-if="detail" class="spec-current">当前对象：{{detail}}</p>
   <p>{{section.summary}}</p><p class="spec-entry">入口：{{section.entry}}</p>
   <p class="spec-refs">关联需求：{{section.requirements.join('、')}}</p>

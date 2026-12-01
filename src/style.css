@@ -217,10 +217,11 @@ button, input, textarea { font-family: inherit; }
 .spec-catalog-dialog .el-dialog__body { padding-top: 0; padding-bottom: 0; }
 .spec-catalog-count { font-size: 12px; color: #71717a; }
 .catalog-scroll { max-height: min(490px, calc(100dvh - 330px)); min-height: 160px; overflow: auto; padding-right: 8px; }
-.spec-content pre { font: 12px/1.7 ui-monospace, monospace; white-space: pre-wrap; background: #f4f4f5; padding: 12px; border-radius: 4px; }
 .confirmation-body { max-width: 100%; min-width: 0; }
 .confirmation-body .context-guide { padding: 0 8px; }
 .confirmation-body .guide-scroll { max-height: min(300px, calc(100dvh - 280px)); }
 .confirmation-body .guide-label { font-size: 12px; }
 .confirmation-body>p { margin: 0; }
 .module-page>.context-guide+.module-panel { min-height: calc(100vh - 136px); }
+
+.documentation-notice { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid #99c4f5; background: #f1f7fe; color: #475569; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }

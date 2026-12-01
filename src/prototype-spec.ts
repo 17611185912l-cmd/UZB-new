@@ -1,6 +1,7 @@
-import type {SpecField,SpecCase,SpecSection,Requirement,Contract,SpecAppendix} from './spec-types'
+import type {SpecField,SpecCase,SpecSection,Requirement} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-11-30.9',date:'2026-11-30',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。尚无正式业务接口，尚未接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.1',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
+export const documentationNotice='本区域仅为原型的开发、测试及 AI 交接备注，不属于业务功能。正式系统不要实现说明入口、折叠说明、需求目录或文档下载等说明工具；仅将下文业务规则作为开发与验收依据。接口沿用现有项目，本说明不重新定义。'
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
 export const requirements:Requirement[]=[
@@ -10,7 +11,6 @@ export const requirements:Requirement[]=[
  {id:'G-04',group:'通用',title:'保存及失败原子性',acceptance:'保存成功写入一份生效配置；失败保留原数据和输入，不能出现半批数据；保存中阻止重复业务提交。',section:'runtime'},
  {id:'G-05',group:'通用',title:'权限、加载、空态和错误',acceptance:'只读禁止写入；加载失败可重试，空态有对应反馈；成功与失败使用语义化提示。',section:'runtime'},
  {id:'G-06',group:'通用',title:'表格对齐与桌面布局',acceptance:'普通表头/字段左对齐，操作居中；1280px不发生文档横向溢出，宽表在表格内滚动，弹窗页脚可达。',section:'runtime'},
- {id:'G-07',group:'通用',title:'当前状态说明和独立文档同步',acceptance:'列表、配置、编辑、选点、候选和确认框显示各自说明；单一说明源生成MD，可检查失同步。',section:'overview'},
  {id:'H-01',group:'首页',title:'固定五模块与顺序',acceptance:'金刚位→瓷片区→体验试听→教师分类→底部导航；无模块排序/更多/新增/删除。',section:'home-list'},
  {id:'H-02',group:'首页',title:'列表修改记录',acceptance:'列为模块、修改时间、修改人、操作；成功保存只更新该模块，取消/失败不更新，旧记录显示—。',section:'home-list'},
  {id:'H-03',group:'首页',title:'同页编辑模块和内容',acceptance:'基本项与内容在一个弹窗，不设配置Tab；模块固定名称不可编辑；最后统一保存并生效。',section:'home-subjects'},
@@ -44,7 +44,6 @@ export const requirements:Requirement[]=[
  {id:'T-06',group:'教师关联',title:'批量关联事务',acceptance:'确认时复核全部资格，任一失败整批不写；默认不推荐，按当前中心最大顺序+10递增追加；唯一中心/老师对。',section:'teacher-candidates'},
  {id:'T-07',group:'教师关联',title:'解除关联隔离',acceptance:'确认后只移除当前中心与该老师的关系，不改老师资料、其他中心关系；取消原样保留。',section:'teacher-unlink'},
  {id:'D-01',group:'数据边界',title:'本地存储与迁移',acceptance:'单份生效配置；兼容旧draft、启停排期字段及范围副本迁移；迁移保留老师和关系标识及修改记录。',section:'data'},
- {id:'D-02',group:'数据边界',title:'正式集成边界明确',acceptance:'不将本地保存表述为前台已联动；真实账号、上传服务、服务器时间、并发与地图服务在接口落地清单列明。',section:'integration'}
 ]
 
 const base=(id:string,title:string,summary:string,entry:string,requirementIds:string[],fields:SpecField[],rules:string[],flows:string[],cases:SpecCase[],limits:string[]=[]):SpecSection=>({id,title,summary,entry,requirements:requirementIds,fields,rules,flows,cases,limits})
@@ -57,17 +56,15 @@ export const documentedHomeModules=[
  {id:'navigation',name:'底部导航',count:4,req:'H-08',subtitle:false,image:true,example:'首页'}
 ]
 export const specSections:SpecSection[]=[
- base('overview','范围、导航与需求列表','本管理端只负责三项导航。所有中心共用首页/学科配置，教师关联按中心独立。','顶栏“开发与测试说明”；各页面、弹窗内同名展开项。',['G-01','G-02','G-07'],[
+ base('overview','范围、导航与需求列表','本管理端只负责三项导航。所有中心共用首页/学科配置，教师关联按中心独立。','三个导航菜单；本说明区域仅供需求阅读，不属于正式界面。',['G-01','G-02'],[
   f('首页配置','#home','菜单','固定','配置5个可编辑模块。'),f('学科内页配置','#subjects','菜单','固定','配置5个学科，每个学科2个字段。'),f('学习中心管理','#centers','菜单','固定','中心CRUD、地图地址、在中心内关联老师。')
  ],[
   '本期不提供实时预览、草稿、发布、停用、排期、模块新增删除、中心专属首页或学科版本。',
   '定位与学习中心、首页推荐教师列表、公众号关注栏沿用固定展示规则，底层旧模块数据保留，不恢复配置入口。',
   '原型没有教师全局管理、课程管理或字典管理页面；教师/课程为现有资料来源。教师授课范围归老师维度，关联中心只读。',
-  '说明默认收起，列表与每层弹窗各自拥有入口；子层说明不能取代父层业务内容。需求列表可从顶栏独立打开，可按ID或关键词检索。',
-  'MD和内嵌说明来自src/prototype-spec.ts；代码或产品规则变更时更新该源并执行npm run docs:generate，npm run docs:check验证生成物一致。'
- ],['打开菜单→进入对应列表→展开当前说明。','打开业务弹窗→查看该弹窗说明→打开子弹窗时查看子流程说明→取消子窗回到父窗说明。'],[
-  tc('G-T01','导航及旧路由','开发服务可用。',['依次打开三个菜单。','访问#bindings和#unknown。'],['仅3项菜单，页面标题及说明一致。','#bindings归#centers；未知路由归#home。']),
-  tc('G-T02','说明跟随层级','首页金刚位弹窗可打开。',['展开金刚位说明。','打开第一条编辑并展开条目说明。','取消条目。'],['模块说明为金刚位规则，条目说明列出本条目可编辑字段。','子窗关闭只恢复父层，不提交数据。'])
+  '开发与验收沿用现有项目接口；本文只说明业务字段、规则和交互，不重新设计接口。'
+ ],['打开菜单→进入对应业务列表→通过行内操作进入相应业务弹窗。'],[
+  tc('G-T01','导航及旧路由','开发服务可用。',['依次打开三个菜单。','访问#bindings和#unknown。'],['仅3项业务菜单，页面标题对应当前功能。','#bindings归#centers；未知路由归#home。'])
  ]),
  base('runtime','通用状态、权限与保存','所有业务页共用加载、保存、只读、错误、显式关闭规范。','每个页面的当前说明；需求列表内“通用”组。',['G-03','G-04','G-05','G-06'],[
   f('只读权限','canEdit','写操作禁用','系统','本地默认为true；无界面切换账号。false时查看和查询可用，保存/删除/绑定/排序禁用。'),
@@ -83,7 +80,7 @@ export const specSections:SpecSection[]=[
   tc('G-T03','遮罩和Esc','任一业务弹窗已打开。',['修改未保存字段。','点击外部、按Esc。','点击取消后重开。'],['外部及Esc不关闭。','取消关闭；重开是保存前的值。']),
   tc('G-T05','规范化及失败不写入','隔离存储适配器可模拟业务异常及写入失败。',['在副本修改资料后抛出业务错误。','模拟localStorage写入失败。','恢复存储后正常保存并重新读取。'],['两种失败均不修改原配置/修改记录/revision，输入可重试。','成功后内存对象与重新读取的规范化对象相同，仅成功时revision加1。']),
   tc('G-T04','失败与防重复提交','通过测试存储适配器制造写入失败；只读账号需由测试环境提供。',['提交有效变更并快速重复提交。','模拟写入失败后重试。','以只读权限尝试写入。'],['同一时刻最多一笔生效提交；失败不增revision、不改旧数据，输入保留。','只读无写入；错误消除后可再次保存。'])
- ],['原型没有真实用户登录、角色分配、服务端鉴权、多人并发控制或可点击的故障模拟开关。不能仅靠灰色按钮作为生产权限保障。','编辑弹窗提交期间隐藏右上角关闭并禁用取消，防止误以为取消能撤销已提交的保存；地图检索仍可取消并中止请求。正式接口的超时/取消请求策略需接入时定义。']),
+ ],['原型没有真实用户登录、角色分配、服务端鉴权、多人并发控制或可点击的故障模拟开关。不能仅靠灰色按钮作为生产权限保障。','编辑弹窗提交期间隐藏右上角关闭并禁用取消，防止误以为取消能撤销已提交的保存；地图检索仍可取消并中止请求。正式接口的超时与取消处理沿用现有项目。']),
  base('home-list','首页配置列表','固定展示五个可编辑模块及其修改记录。','首页配置菜单。',['H-01','H-02','G-02'],[
   f('模块','PageModule.name/kind','只读','固定','金刚位subjects、瓷片区features、体验试听trials、教师分类teacherTabs、底部导航navigation；无名称编辑。'),...timeFields,
   f('配置/查看','操作','行内按钮','—','编辑权限显示配置，只读显示查看；打开当前模块单页弹窗。')
@@ -223,7 +220,7 @@ export const specSections:SpecSection[]=[
   tc('M-T02','地图异常与无点位','新中心地址为空，测试环境可断网。',['打开地图不选点。','空搜索，然后搜索不存在地点。','断网点图/检索，恢复后重试。'],['无点位不能确认；空搜索/无结果均有说明。','失败不覆盖已存中心，重试可用；不触发定位授权。']),
   tc('M-T04','缺失地区补齐','地图返回有效地址/坐标、省市而缺少区县。',['确认地图点位。','在父表单补齐同一省市的区县。','改选其他已识别省市。'],['补齐缺失部分保留所选地址和坐标，可继续保存。','更改已识别地区则清空点位，须重新选点。']),
   tc('M-T03','坐标与地区一致','地图服务返回附近POI与实际点击坐标不同。',['点击一个地图点。','确认并检查适配器提交值。','更换地区。'],['保存的是实际点击坐标；地区按识别结果回填，缺失不沿用旧值。','换区清地址坐标。'])
- ],['当前地图为WGS84在线演示；正式国内地图供应商、坐标转换、鉴权、配额与可用性由接入方案确定。未覆盖真实小程序地图导航。']),
+ ],['当前地图为WGS84在线演示；正式环境沿用现有项目的地图服务与坐标约定。未覆盖真实小程序地图导航。']),
  base('center-delete','确认删除学习中心','先校验教师关联，再确认删除当前行的一个学习中心。','中心列表→当前行删除。',['C-08','G-03','G-04'],[],[
   '只要存在该中心教师关联就禁止删除，提示该中心已关联教师，请先解除关联后再删除。是否有课程引用、是否为默认中心均不作为删除限制。',
   '行内删除只处理当前中心；有教师关联时按钮禁用，不进入确认；提交事务中再次检查，防止确认期间新增关系。',
@@ -255,7 +252,7 @@ export const specSections:SpecSection[]=[
  ],['当前标注“可展示”不表示前台已接通；真实前台获取、缓存刷新需正式集成验收。']),
  base('teacher-candidates','新增关联教师 · 候选选择','在当前中心候选表跨页勾选现有老师，确认时整批复核并追加关系。','已关联教师→新增关联教师。',['T-04','T-05','T-06'],[
   f('教师关键词','filters.keyword','文本，可清空','否','按姓名/院校连续子串匹配，查询trim；不按内部ID搜索，也不在姓名下显示内部ID。'),
-  f('学科','filters.subject','可清空下拉','否','当前候选筛选为5个页面学科键；与14项老师字典的生产统一口径见待定事项。'),
+  f('学科','filters.subject','可清空下拉','否','当前候选筛选为5个页面学科键；本期保留现有候选口径，不在此重新定义老师服务字典。'),
   f('类型','filters.type','可清空下拉','否','backbone骨干教员、professional专业教员。'),
   f('选择','candidateIds','复选框/跨页','至少1位','通过row-key=id与reserve-selection保留翻页选择；查询、重置清选择。'),
   f('关联状态','candidateReason','只读','—','按顺序判定：中心不存在→老师不存在→已关联→尚未实名认证→老师无范围→可关联。'),
@@ -295,58 +292,5 @@ export const specSections:SpecSection[]=[
   '同一浏览器同源共用localStorage；换浏览器/设备不会同步；revision当前仅本地自增，不构成服务端乐观锁。'
  ],['首次无存储→makeSeed；有存储→readStored→normalize→加载；保存→clone→校验→writeStored→替换内存。'],[
   tc('D-T01','旧数据迁移','备份旧存储，在隔离测试环境准备schema1、draft、关系范围副本。',['加载旧记录。','保存并重新读取。'],['已移除字段被清理，固定模块规范，老师学科正确转换。','老师、关系标识/推荐/顺序与历史修改记录保留；只写一份生效配置。'])
- ]),
- base('integration','正式接入边界与待定事项','当前是可操作的本地原型；生产服务需按明确的字段所有权和事务边界接入。','需求列表→正式集成；独立MD末尾。',['D-02'],[],[
-  '现有代码没有业务HTTP接口；下面接口表为落地建议，不是已上线接口或已确认的组织内部路由。',
-  '真实接口须提供鉴权、唯一约束、引用约束、批量事务、服务器修改时间/操作人及上传服务；前台需读取保存结果后另行验收。',
-  '测试用例中的只读账号、并发资格变化、服务端失败、文件服务异常需要测试环境或适配器支持；原型仅本地模型测试可覆盖其中一部分。'
- ],['评审待定事项→对齐接口和字典→实现与联调→按需求ID/用例ID回归→验证前台实际消费。'],[
-  tc('D-T02','正式集成联调门槛','具备后端及前台测试环境。',['运营账号保存配置。','前台拉取并展示。','第二账号并发修改同一对象。'],['真实持久化和终端展示可追踪同一版本。','并发不静默丢更新；策略按评审确定，不能用本地revision替代。'])
- ],['本说明不是“所有列出的生产接口已经实现”的声明；接口命名、并发策略、字典与地图供应商仍需联调确认。'])
-]
-
-export const contracts:Contract[]=[
- {name:'读取首页模块',method:'GET',path:'/admin/home-modules',input:'认证信息；不传centerId。',output:'固定5模块、条目、updatedAt/updatedBy、服务端version。',rules:'只返回本期可配置项；旧固定展示数据不开放编辑。'},
- {name:'保存首页模块',method:'PUT',path:'/admin/home-modules/{moduleId}',input:'options、既有items、期望version；不允许新增/删除条目或改变kind。',output:'该模块最新内容、服务端修改记录与version。',rules:'单模块事务，验证字段/图片引用/跳转；拒绝修改固定名及模块位置。'},
- {name:'读取学科列表',method:'GET',path:'/admin/subject-configs',input:'认证信息。',output:'5学科：courseId、teacherSubjects:string[]、修改记录、version。',rules:'每科一份配置；无需前端读取旧模块副本。'},
- {name:'保存整科学科',method:'PUT',path:'/admin/subject-configs/{subjectId}',input:'courseId允许空、teacherSubjects必填非空编码数组、version。',output:'整科新配置和修改记录。',rules:'课程当前学科且存在，老师数组所有编码合法并去重；匹配任一项并按老师去重；两字段同事务。'},
- {name:'查询/新增/修改中心',method:'GET / POST / PUT',path:'/admin/centers[/{centerId}]',input:'查询keyword/page/size，keyword仅名称/地区/地址，不查内部ID，不传subject；写名称、地区、地址、坐标、负责人、电话、营业时间、sort、简介。',output:'列表/中心详情及总数；写返回规范化名称及ID。',rules:'不接收教师范围；去空格及唯一约束在服务端复核；旧隐藏字段不能因未提交被清空。'},
- {name:'删除中心',method:'DELETE',path:'/admin/centers/{centerId}',input:'当前行一个中心ID及版本；本期无批量删除。',output:'该中心删除成功。',rules:'事务内复核当前中心教师关联，有关联则拒绝；成功清理该中心的旧课程/默认中心ID引用，其他资料不变。'},
- {name:'地图适配器',method:'GET',path:'供应商API或业务地图代理（待定）',input:'搜索词；或WGS84坐标。',output:'地点名、完整地址、省市区、坐标体系、lat/lng。',rules:'搜索最多6项，显式请求，超时/限流/缓存；隐私及地图授权按最终供应商方案。'},
- {name:'读取关联及候选',method:'GET',path:'/admin/centers/{centerId}/teacher-links 或 /teacher-candidates',input:'候选keyword/subject/type/page/size；已关联page/size。',output:'Teacher摘要、scope只读、relation推荐/顺序、资格原因、总数。',rules:'内部teacherId作为数据键，不在界面当正式编号展示。授课范围从老师资料关联查询。'},
- {name:'批量关联老师',method:'POST',path:'/admin/centers/{centerId}/teacher-links',input:'teacherIds数组、幂等标识（接入时确定）；不传subjects/grades。',output:'新增关系及当前中心最新总数。',rules:'(centerId,teacherId)唯一、全批复核资格、事务追加顺序、防重复请求。'},
- {name:'调整关系',method:'PATCH',path:'/admin/centers/{centerId}/teacher-links/{linkId}',input:'recommended或sort；期望version。',output:'最新关系。',rules:'仅改指定关系；拒绝写老师字段；失败前端还原。'},
- {name:'解除关系',method:'DELETE',path:'/admin/centers/{centerId}/teacher-links/{linkId}',input:'当前关系标识及版本。',output:'解除成功和最新数量。',rules:'只删指定中心关系，不删除老师。'},
- {name:'图片上传',method:'POST',path:'/admin/assets/images（建议）',input:'multipart文件；MIME及文件大小。',output:'稳定资源ID/URL及尺寸，禁止把本地blob临时地址当持久资源。',rules:'服务端复核白名单、≤2MiB；存储清理、SVG处理和安全策略由服务方案确认。'}
-]
-export const appendices:SpecAppendix[]=[
- {title:'对象所有权与保存粒度',paragraphs:['本表是开发实体边界。原型完整对象还有历史展示字段，正式API不应允许客户端整库覆盖；按对象及允许字段白名单提交。'],table:{headers:['对象','关键字段/类型','所有权/写入时机'],rows:[
-  ['Teacher','id:string，name/avatar/school/bio:string，type:backbone|professional，experience:number，subjects/grades:string[]，verified:boolean','本管理端只读；范围由老师资料服务维护。'],
-  ['Binding','id/centerId/teacherId:string，recommended:boolean，sort:非负整数','当前中心关系；新增/推荐/顺序/解除即时事务；无subjects/grades。'],
-  ['Center','id/name/province/city/district/address/manager/phone/hours/description:string；lat/lng/sort:number','中心表单最终保存；地图确认只改草稿；旧landmark/subjects保留兼容。'],
-  ['PageModule','id/kind/name，options，items，首页updatedAt/updatedBy','首页单模块保存；固定名/顺序不可用户修改。'],
-  ['ContentItem','id/name/subtitle/image/linkType/target/courseId，sort','条目确定只进模块草稿；最终父模块提交。'],
-  ['学科配置','PageConfig.id，course.options.courseId，teachers.options.teacherSubjects:string[]，updatedAt/updatedBy','两字段同事务，记录整科修改信息。'],
-  ['Course','id/name/subject/price/unit，centerIds等只读业务资料','由已有课程服务提供；旧中心引用不阻止删除，中心删除成功时移除相应ID。']
- ]}},
- {title:'推荐的接口请求示例与失败响应',paragraphs:['以下JSON是建议的生产DTO，路径见接口表；本地原型不发这些请求。服务端生成修改人/时间，客户端不能通过伪造updatedBy获得审计身份。业务错误建议统一code/message/fieldErrors，批量失败同时返回失败teacherId列表但不得部分写入。'],code:'// 保存学科\n{"courseId":"","teacherSubjects":["3039","3040","3041"],"version":8}\n// 批量关联：不传老师范围\n{"teacherIds":["teacher-1","teacher-2"],"requestId":"client-generated-id"}\n// 只调整当前关系\n{"recommended":true,"version":3}\n// 失败响应建议\n{"code":"CONFLICT","message":"配置已被其他人修改，请刷新后重试","fieldErrors":{}}'},
- {title:'失败类别和测试数据准备',paragraphs:['单元测试以makeSeed创建独立数据，不要修改用户现有浏览器配置用于破坏性测试。业务浏览器验收产生的临时关系应恢复；删除/迁移/容量故障在隔离测试环境执行。','本地种子：4中心，默认关联数量20/19/19/0；60位老师（58位已有各中心关系、1待认证、1未绑定）；3课程；5首页可配置模块条目5/3/2/4/4；5学科。用户已有配置可不同，不能每次初始化重置成种子。'],table:{headers:['测试集合','准备方式','验收关注点'],rows:[
-  ['正常/空/边界','空课程、空营业时间、未上传图片、顺序0、上传恰好2MiB、30/60/120/300/400长度边界','按具体字段是否必填判断，不强加未约定规则。'],
-  ['引用/重复','同名中心、重复中心老师关系、跨科课程、未知字典、有关联教师的中心，以及仅被旧课程/默认定位使用的无教师中心','写入前服务端与前端共同校验，不能只依赖候选禁用。'],
-  ['取消/隔离','条目→模块、地图→中心、候选→关联三层链；同老师双中心','父子提交边界、老师全局资料不被关系操作覆盖。'],
-  ['故障/权限','存储抛错、加载JSON损坏、只读测试账号、地图超时/断网、资格提交前变化','失败保留旧数据，允许重试，批量原子性。'],
-  ['响应式/无障碍','1280×900及现有1177×1345；键盘操作、标签、内容滚动、说明展开状态','不横向撑开文档，页脚可达，内嵌说明不遮挡业务表单。']
- ]}},
- {title:'正式接入前待定清单（不冒充现有能力）',paragraphs:['以下是通过核对代码发现的空缺/歧义。下列仅为尚未实现或需业务确认的接入事项；已修复的原型缺陷不继续列作待定。'],table:{headers:['编号','当前事实/问题','接入前处理建议'],rows:[
-  ['P-01','没有正式接口、真实操作人、服务端时间、前台读取或并发版本控制。','对齐上述DTO及鉴权/事务/乐观锁；确定前台缓存刷新与可见时效后补联调验收。'],
-  ['P-02','学科配置老师字典14项编码，候选筛选和旧老师资料仍使用5页面键；候选精确includes，老师范围显示对未映射编码可能直接展示编码。','统一Teacher.subjects、候选选项和展示字典；保留旧math/chinese/english映射，其他字典精确匹配。'],
-  ['P-04','网页已校验有效http(s)地址；小程序页面与appId:path仍只校验非空。','生产接入时确认页面白名单、appId:path格式和允许的外链域名，不将未确定策略当作本期校验。'],
-  ['P-05','体验试听关联课程与课程跳转目标是两个独立字段，可选不同课程。','若正式业务要求联动，需确认规则后另行修改；本期不自动互相覆盖。'],
-  ['P-06','图片只存data URL，无尺寸/比例/裁剪/清空/服务器生命周期。','确认各模块视觉规格和文件服务，服务端校验MIME/体积；SVG处理及未保存资源回收另定。'],
-  ['P-07','地图为OSM/Nominatim、WGS84；换国内供应商涉及坐标转换、网络、鉴权配额。','选择供应商并定义存储坐标体系、搜索限流/超时、缺失行政区补齐策略。'],
-  ['P-08','当前同值关系sort按现有数组顺序；中心列表保留数组顺序，正式服务尚无稳定次排序键。','明确正式接口幂等键、稳定次排序键及关系sort业务上限。'],
-  ['P-09','当前没有单独的教师编号或同名老师辅助业务标识；候选不显示内部ID。','若生产需要区分同名老师，应由老师服务提供经确认的业务字段，不用演示ID冒充正式编号。'],
-  ['P-10','原型有只读变量但没有登录或权限切换入口；没有点击式故障注入。','测试环境提供只读账号、服务异常/资格竞态桩；不能把本地无法操作的场景写成已通过。']
- ]}},
- {title:'开发及测试执行顺序',paragraphs:['开发：1.确认待定接入事项；2.实体与字典、关系唯一约束；3.只读查询及权限；4.模块/整科/中心/关系事务；5.文件与地图服务；6.前台消费及版本；7.按需求ID回归。','测试：先以本说明的需求清单生成需求覆盖矩阵；每个用例保留需求ID、场景ID、前置数据、步骤、预期、优先级、实测结果及缺陷链接。本文场景是可扩展的基线，不等于全部自动化已执行。','验证命令：npm test（业务模型）；npm run docs:generate（更新MD及可下载副本）；npm run docs:check（结构/引用/生成同步）；npm run code:check（入口可达性及共享导出引用）；npm run build（先做源码引用及文档同步检查，再含未使用局部/参数检查的类型检查及构建）。','内嵌说明按业务上下文使用同一个section ID；新增页面/弹窗应绑定专属上下文，新增需求及字段时更新同源说明。工具不可能从任意未来业务代码自动推断产品意图，必须随变更同步维护。']}
+ ])
 ]
