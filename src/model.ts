@@ -46,6 +46,7 @@ function addressItem(state:ConfigState,kind:ModuleKind,item:ContentItem):Content
   if(result.linkType==='course')result.target=state.courses.find(course=>course.id===result.target)?.target||result.target
  }
  delete result.linkType
+ if(kind==='trials')delete result.subtitle
  return result
 }
 export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',target:'https://example.com/learning-assessment',courseId:'',sort})

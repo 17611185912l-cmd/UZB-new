@@ -14,7 +14,6 @@ const props=defineProps<{modelValue:boolean;module:PageModule|null}>()
 const emit=defineEmits<{'update:modelValue':[value:boolean];save:[module:PageModule]}>()
 const draft=ref<PageModule>()
 const editItem=ref(false),itemDraft=ref<ContentItem>(),itemIndex=ref(0),itemForm=ref<FormInstance>()
-const hasSubtitle=computed(()=>draft.value?.kind==='trials')
 const hasItemImage=computed(()=>draft.value?.kind!=='teacherTabs')
 watch(()=>props.modelValue,open=>{if(open&&props.module){editItem.value=false;draft.value=clone(props.module)}})
 async function edit(index:number){
@@ -62,7 +61,6 @@ function save(){
     <div class="table-toolbar"><b>内容条目</b></div>
     <el-table :data="draft.items">
      <el-table-column prop="name" label="标题" min-width="160"/>
-     <el-table-column v-if="hasSubtitle" prop="subtitle" label="副标题" min-width="160" show-overflow-tooltip/>
      <el-table-column v-if="hasItemImage" label="图片" width="88"><template #default="{row}"><el-image v-if="row.image" :src="publicAssetUrl(row.image)" :alt="`${row.name}图片`" fit="contain" class="item-thumbnail"><template #error><span class="item-thumbnail-placeholder">加载失败</span></template></el-image><span v-else class="item-thumbnail"><span class="item-thumbnail-placeholder">未上传</span></span></template></el-table-column>
      <el-table-column label="排序" width="90"><template #default="{$index}"><el-tooltip content="上移"><el-button link :icon="ArrowUp" :disabled="$index===0||!canEdit||busy" @click="move($index,-1)"/></el-tooltip><el-tooltip content="下移"><el-button link :icon="ArrowDown" :disabled="$index===draft.items.length-1||!canEdit||busy" @click="move($index,1)"/></el-tooltip></template></el-table-column>
      <el-table-column label="操作" align="center" header-align="center" width="130"><template #default="{$index}"><el-button link type="primary" :disabled="!canEdit" @click="edit($index)">编辑</el-button></template></el-table-column>
@@ -75,7 +73,6 @@ function save(){
   <context-guide v-if="module" :context="`item-${module.kind}`" :detail="`${module.name} / ${module.items[itemIndex]?.name||'当前条目'}`"/>
   <el-form v-if="itemDraft" ref="itemForm" :model="itemDraft" label-position="top" :disabled="!canEdit||busy">
    <el-form-item label="标题" prop="name" :rules="[{required:true,whitespace:true,message:'请填写标题'}]"><el-input v-model="itemDraft.name" maxlength="30"/></el-form-item>
-   <el-form-item v-if="hasSubtitle" label="副标题"><el-input v-model="itemDraft.subtitle" maxlength="60"/></el-form-item>
    <el-form-item v-if="hasItemImage" label="图片"><media-input :key="itemDraft.id" v-model="itemDraft.image"/></el-form-item>
    <el-form-item v-if="draft?.kind==='trials'" label="关联课程"><course-association-field v-if="editItem" :key="itemDraft.id" v-model="itemDraft.courseId" :owner-name="`体验试听 / ${itemDraft.name||'当前条目'}`" guide-context="trial-course-picker"/></el-form-item>
    <el-form-item :label="draft?.kind==='teacherTabs'?'分类编码':'跳转地址'">

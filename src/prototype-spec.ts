@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.5',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.6',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
 export const documentationNotice='本区域仅为原型的开发、测试及 AI 交接备注，不属于业务功能。正式系统不要实现说明入口、折叠说明、需求目录或文档下载等说明工具；仅将下文业务规则作为开发与验收依据。接口沿用现有项目，本说明不重新定义。'
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
@@ -16,11 +16,11 @@ export const requirements:Requirement[]=[
  {id:'H-03',group:'首页',title:'同页编辑模块和内容',acceptance:'基本项与内容在一个弹窗，不设配置Tab；模块固定名称不可编辑；最后统一保存并生效。',section:'home-subjects'},
  {id:'H-04',group:'首页',title:'金刚位配置',acceptance:'编辑现有学科入口的标题、图片和跳转，保留现有5项，不新增/删除。',section:'home-subjects'},
  {id:'H-05',group:'首页',title:'瓷片区配置',acceptance:'编辑现有3条卡片：单词速记软件、高考志愿、学习能力评估；只维护标题、图片、跳转，无副标题。',section:'home-features'},
- {id:'H-06',group:'首页',title:'体验试听配置',acceptance:'维护前台标题及现有2卡片；卡片有标题、副标题、图片、关联课程及跳转；关联课程通过查询列表单选一门。',section:'home-trials'},
+ {id:'H-06',group:'首页',title:'体验试听配置',acceptance:'维护前台标题及现有2卡片；卡片有标题、图片、关联课程及跳转，不配置副标题；关联课程通过查询列表单选一门。',section:'home-trials'},
  {id:'H-07',group:'首页',title:'教师分类配置',acceptance:'维护按钮/更多文案、全部入口开关、现有4分类标题及编码；无图片及副标题。',section:'home-teacherTabs'},
  {id:'H-08',group:'首页',title:'底部导航配置',acceptance:'维护现有4项标题、图片和跳转；无副标题、模块名称编辑。',section:'home-navigation'},
  {id:'H-09',group:'首页',title:'条目草稿与排序',acceptance:'确定条目仅更新当前模块内草稿；上移/下移按10递增重编号；模块保存前取消不持久化。',section:'item-subjects'},
- {id:'H-10',group:'首页',title:'图片上传与缩略图',acceptance:'教师分类以外四模块上传PNG/JPG/WebP/SVG≤2MiB；缩略图在标题/副标题右侧、排序左侧。',section:'item-features'},
+ {id:'H-10',group:'首页',title:'图片上传与缩略图',acceptance:'教师分类以外四模块上传PNG/JPG/WebP/SVG≤2MiB；缩略图在标题右侧、排序左侧。',section:'item-features'},
  {id:'H-11',group:'首页',title:'仅配置跳转地址',acceptance:'四个跳转模块只用跳转地址文本输入，不选择跳转类型、学科或课程目标；地址选填，空值表示不跳转；http(s)地址检查有效性，保存去首尾空格。',section:'item-navigation'},
  {id:'S-01',group:'学科',title:'五学科列表',acceptance:'数学、语文、英语、物化生、政史地逐行展示；无学科Tab或模块子列表。',section:'subject-list'},
  {id:'S-02',group:'学科',title:'单窗两字段统一保存',acceptance:'只保留关联课程、老师学科；取消或失败不更新，成功保存整科并记录修改人/时间。',section:'subject-edit'},
@@ -49,11 +49,11 @@ export const requirements:Requirement[]=[
 const base=(id:string,title:string,summary:string,entry:string,requirementIds:string[],fields:SpecField[],rules:string[],flows:string[],cases:SpecCase[],limits:string[]=[]):SpecSection=>({id,title,summary,entry,requirements:requirementIds,fields,rules,flows,cases,limits})
 const timeFields=[f('修改时间','updatedAt','列表只读','系统生成','保存ISO时间，按Asia/Shanghai显示yyyy-MM-dd HH:mm:ss；缺失/无效显示—。'),f('修改人','updatedBy','列表只读','系统生成','使用当前演示账号；旧数据为空显示—。正式接入后由服务端鉴权账号写入。')]
 export const documentedHomeModules=[
- {id:'subjects',name:'金刚位',count:5,req:'H-04',subtitle:false,image:true,example:'数学'},
- {id:'features',name:'瓷片区',count:3,req:'H-05',subtitle:false,image:true,example:'单词速记软件'},
- {id:'trials',name:'体验试听',count:2,req:'H-06',subtitle:true,image:true,example:'全科体验试听'},
- {id:'teacherTabs',name:'教师分类',count:4,req:'H-07',subtitle:false,image:false,example:'推荐'},
- {id:'navigation',name:'底部导航',count:4,req:'H-08',subtitle:false,image:true,example:'首页'}
+ {id:'subjects',name:'金刚位',count:5,req:'H-04',image:true,example:'数学'},
+ {id:'features',name:'瓷片区',count:3,req:'H-05',image:true,example:'单词速记软件'},
+ {id:'trials',name:'体验试听',count:2,req:'H-06',image:true,example:'全科体验试听'},
+ {id:'teacherTabs',name:'教师分类',count:4,req:'H-07',image:false,example:'推荐'},
+ {id:'navigation',name:'底部导航',count:4,req:'H-08',image:true,example:'首页'}
 ]
 export const specSections:SpecSection[]=[
  base('overview','范围、导航与需求列表','本管理端只负责三项导航。所有中心共用首页/学科配置，教师关联按中心独立。','三个导航菜单；本说明区域仅供需求阅读，不属于正式界面。',['G-01','G-02'],[
@@ -93,23 +93,22 @@ export const specSections:SpecSection[]=[
   ...(m.id==='trials'?[f('前台标题','options.title','文本，可清空','否','默认体验试听；留空表示不需要前台标题；原型未设maxlength。')]:[]),
   ...(m.id==='teacherTabs'?[f('按钮 / 更多文案','options.actionText','文本','否','默认全部，原型未设maxlength。'),f('展示“全部”入口','options.showAll','开关','—','布尔值，默认true；关闭只改变该入口展示配置。')]:[]),
   f('标题','items[].name','列表只读，编辑进入子窗','条目内必填','现有条目标题；模块中不直接输入。'),
-  ...(m.subtitle?[f('副标题','items[].subtitle','列表只读','否','只在体验试听显示；瓷片区没有副标题。')]:[]),
-  ...(m.image?[f('图片','items[].image','48×48缩略图','否','contain不裁切；空值显示未上传，错误显示加载失败；列位于标题/副标题之后。')]:[]),
+  ...(m.image?[f('图片','items[].image','48×48缩略图','否','contain不裁切；空值显示未上传，错误显示加载失败；列位于标题之后。')]:[]),
   f('排序','items[].sort','上移/下移按钮','—','首项上移、末项下移禁用；重排后从10起每次+10，模块保存后生效。'),
   f('编辑','操作','行内按钮','—','打开当前条目副本，不新增、不删除。')
  ],[
   `${m.name}固定名称只在列表和标题展示，不能编辑模块名称；无模块排序，无配置Tab。`,
   `种子条目${m.count}条。读取已有配置，不自动重建条目或重置已配内容；本期不提供条目新增/删除。`,
   m.image?'图片仅上传图片，具体上传在条目编辑层；没有图标/配色/图片地址/素材库入口。':'教师分类不需要图片或副标题；分类标题与编码在条目层维护。',
+  ...(m.id==='trials'?['体验试听不显示副标题列或编辑字段；旧条目subtitle在读取和保存时移除，保留标题、图片、关联课程、跳转地址、排序和修改记录。课程列表中的名称及标题读取Course资料，不属于试听条目副标题。']:[]),
   ...(m.id==='features'?['瓷片区3项默认顺序为单词速记软件、高考志愿、学习能力评估；无副标题。学习能力评估的跳转地址暂用演示地址https://example.com/learning-assessment不是正式业务地址，可在条目编辑中替换。','旧浏览器两项配置追加学习能力评估，不覆盖已有标题、图片、链接、顺序或修改记录；副标题字段在读取和保存时移除；已有3项不再追加。']:[]),
   '上移/下移、确定条目仅改变当前模块草稿；关闭或取消模块放弃所有尚未保存的条目及排序。'
  ],[`打开${m.name}→检查列表→编辑${m.example}→确定条目→回模块列表核对→保存并生效。`],[
-  tc(`H-${m.id}-01`,'模块字段与条目数量',`${m.name}采用现有种子配置。`,['打开模块并检查列头、基本项和入口。'],[`条目${m.count}条，无新增/删除/模块名称/模块顺序/Tab。`,m.image?'有图片列，位置在标题/副标题右侧。':'没有图片列和副标题列。']),
+  tc(`H-${m.id}-01`,'模块字段与条目数量',`${m.name}采用现有种子配置。`,['打开模块并检查列头、基本项和入口。'],[`条目${m.count}条，无新增/删除/模块名称/模块顺序/Tab。`,m.image?'有图片列，位置在标题右侧。':'没有图片列和副标题列。']),
   tc(`H-${m.id}-02`,'排序及父层取消',m.id==='features'?'旧浏览器存2条瓷片配置，记录已有标题、图片、链接及修改记录。':'记录首两条原顺序。',[...(m.id==='features'?['加载旧配置，检查只追加一次学习能力评估且没有副标题。']:[]),'将第二项上移。','编辑首项并确定条目。','取消整个模块并重开。'],['未保存调整全部丢弃，原顺序与内容保留。','首末边界按钮禁用。',...(m.id==='features'?['旧2条原值及修改记录保留；第3条演示网页链接为https://example.com/learning-assessment；重复加载仍3条。']:[])])
  ])),
  ...documentedHomeModules.map(m=>base(`item-${m.id}`,`${m.name} · 内容条目编辑`,`只编辑已存在的${m.name}条目；确定后回到模块草稿，尚未最终保存。`,`首页→${m.name}配置→条目编辑。`,['H-09',...(m.image?['H-10']:[]),...(m.id!=='teacherTabs'?['H-11']:[])],[
   f('标题','ContentItem.name','文本maxlength=30','是','空值或纯空格禁止；最长30字。'),
-  ...(m.subtitle?[f('副标题','subtitle','文本maxlength=60','否','允许留空。')]:[]),
   ...(m.image?[f('图片','image','单一上传按钮及预览','否','PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。')]:[]),
   ...(m.id==='trials'?[f('关联课程','courseId','已关联列表＋新增/更换弹窗＋解除','否','每个试听条目单选一门现有课程，不限制学科；可按名称/标题、科目、类型查询及分页。确认只回填条目草稿，确定条目后仍须保存模块才生效。与跳转地址target独立，不自动联动。')]:[]),
   ...(m.id==='teacherTabs'?[f('分类编码','target','下拉单选','是','recommended推荐、backbone骨干、professional专业、vocabulary AI单词速记；必须选有效值，标题变化不自动改编码。')]:[
@@ -321,7 +320,7 @@ export const specSections:SpecSection[]=[
   '当前应用只包含三项导航及其可达弹窗；已移除未挂载的手机预览和通用模块旧分支。历史存储字段/固定展示模块保留用于无损兼容，不恢复编辑入口。',
   'normalizeConfig克隆输入后清理旧status/enabled/startAt/endAt、模块scope/centerIds、非首页teacherIds、关系subjects/grades；不修改调用方原始对象。',
   '首页可配置条目的linkType已移除，只存target地址文本；旧none清空未生效目标、旧课程引用转换为现有课程地址、旧学科键不猜测路由，教师分类编码保留。',
-  '首页可配置模块名与顺序修正为固定值；瓷片区旧2项追加学习能力评估成为3项，移除副标题；保留原记录及修改记录，重复加载不追加；学科首个course/teachers可编辑，其他副本保留；schema1的跨科错误课程引用清空。',
+  '首页可配置模块名与顺序修正为固定值；瓷片区旧2项追加学习能力评估成为3项，瓷片区及体验试听条目移除副标题；保留原记录及修改记录，重复加载不追加；学科首个course/teachers可编辑，其他副本保留；schema1的跨科错误课程引用清空。',
   '旧老师单选迁移至teacherSubjects编码数组并移除teacherSubject，已有数组去重/清理未知值，显式空数组不回退；不补造updatedAt/updatedBy；保留关联ID、推荐、顺序、老师资料和其他业务内容。',
   '保存配置及旧值迁移兼容math/chinese/english与3037/3036/3038；其他字典编码保留其独立含义。前台接入按编码精确匹配，不能把奥数合并数学或把物化生任意映射物理。',
   '同一浏览器同源共用localStorage；换浏览器/设备不会同步；revision当前仅本地自增，不构成服务端乐观锁。'

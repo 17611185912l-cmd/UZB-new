@@ -189,6 +189,33 @@ test('legacy two-card porcelain config adds only the assessment and strips subti
  assert.deepEqual(migrated.config.pages[0]!.modules.filter(m=>m.kind!=='features'),before.pages[0]!.modules.filter(m=>m.kind!=='features'))
  assert.deepEqual(migrated.config.centers,before.centers);assert.deepEqual(migrated.config.teachers,before.teachers);assert.deepEqual(migrated.config.bindings,before.bindings)
 })
+test('trial subtitles are removed on load and save while retaining course data and other configured fields',()=>{
+ const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,trials=home.modules.find(module=>module.kind==='trials')!
+ assert.ok(trials.items.every(item=>!('subtitle' in item)))
+ trials.items.forEach((item,index)=>{
+  item.subtitle=`旧试听副标题${index}`
+  item.image=`data:image/png;base64,fixture${index}`
+  item.target=`/pages/trial/index?slot=${index}`
+ })
+ trials.updatedAt='2026-11-29T01:02:03.000Z';trials.updatedBy='历史运营'
+ const before=clone(config),expected=clone(trials)
+ expected.items.forEach(item=>delete item.subtitle)
+ const migrated=readStored(JSON.stringify({config,revision:12}))
+ const saved=migrated.config.pages.find(page=>page.id==='home')!.modules.find(module=>module.id===trials.id)!
+ assert.deepEqual(saved,expected);assert.equal(migrated.revision,12)
+ assert.deepEqual(migrated.config.courses,before.courses)
+ assert.deepEqual(migrated.config.pages[0]!.modules.filter(module=>module.kind!=='trials'),before.pages[0]!.modules.filter(module=>module.kind!=='trials'))
+ assert.deepEqual(migrated.config.pages.filter(page=>page.id!=='home'),before.pages.filter(page=>page.id!=='home'))
+ assert.deepEqual(migrated.config.teachers,before.teachers);assert.deepEqual(migrated.config.bindings,before.bindings)
+ assert.deepEqual(readStored(writeStored(migrated)),migrated);assert.deepEqual(config,before)
+ const draft=clone(saved);draft.items[0]!.subtitle='旧客户端重新带入的副标题'
+ saveHomeModule(migrated.config,draft,'测试运营','2026-12-01T09:00:00.000Z')
+ const updated=migrated.config.pages[0]!.modules.find(module=>module.id===trials.id)!
+ assert.ok(updated.items.every(item=>!('subtitle' in item)))
+ assert.deepEqual(updated.items,expected.items);assert.deepEqual(migrated.config.courses,before.courses)
+ assert.equal(draft.items[0]!.subtitle,'旧客户端重新带入的副标题')
+})
+
 test('saving a home module records its editor and time with its images, preserving other modules and reloads',()=>{
  const config=makeSeed(),home=config.pages.find(p=>p.id==='home')!
  assert.ok(home.modules.every(m=>m.updatedAt===undefined&&m.updatedBy===undefined))

@@ -10,7 +10,7 @@ const homeModules=()=>[
  moduleOf('location','定位与学习中心','顶部定位文案、学习中心标签与选择入口',10,[],{title:'选择学习中心',subtitle:'当前位置',actionText:'手动选择地区'}),
  moduleOf('subjects','金刚位','五个学科的名称、图标、展示与跳转',20,subjects.map((s,i)=>item(s.label,{icon:['Reading','Notebook','ChatDotRound','Experiment','Collection'][i],target:'',color:['#fff3e3','#fff0e8','#e9f2ff','#edf5ff','#e9f8f5'][i]}))),
  moduleOf('features','瓷片区','单词速记软件、高考志愿与学习能力评估入口',30,[item('单词速记软件',{color:'#ffe8d0',textColor:'#8a5a35',icon:'Notebook'}),item('高考志愿',{color:'#e0f1ff',textColor:'#43708f',icon:'School'}),learningAssessmentItem(uid('feature'))]),
- moduleOf('trials','体验试听','两张试听卡片、关联课程与入口文案',40,[item('全科体验试听',{subtitle:'专业教员 · 一对一指导',courseId:'trial-math',color:'#fff3e4',icon:'Reading'}),item('优AI体验课',{subtitle:'智能拓展 · 教练伴学',courseId:'ai-math',color:'#eaf3ff',icon:'Monitor'})],{title:'体验试听'}),
+ moduleOf('trials','体验试听','两张试听卡片、关联课程与入口文案',40,[item('全科体验试听',{courseId:'trial-math',color:'#fff3e4',icon:'Reading'}),item('优AI体验课',{courseId:'ai-math',color:'#eaf3ff',icon:'Monitor'})],{title:'体验试听'}),
  moduleOf('teacherTabs','教师分类','推荐、骨干、专业、AI单词速记及全部入口',50,[item('推荐',{target:'recommended'}),item('骨干教员',{target:'backbone'}),item('专业教员',{target:'professional'}),item('AI单词速记',{target:'vocabulary'})],{actionText:'全部',showAll:true}),
  moduleOf('teachers','推荐教师列表','按中心绑定关系筛选与排序教师',60,[],{title:'推荐教员',sortBy:'manual',limit:10}),
  moduleOf('follow','公众号关注栏','关注提示、按钮文案、二维码与链接',70,[item('关注优坐标公众号',{subtitle:'获取更多学习资讯',icon:'ChatDotRound'})],{title:'关注优坐标公众号',actionText:'立即关注',background:'#f4f7ff'}),
