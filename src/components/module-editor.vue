@@ -39,7 +39,6 @@ function move(index:number,direction:number){
  ;[items[index],items[index+direction]]=[items[index+direction],items[index]]
  items.forEach((item,index)=>item.sort=(index+1)*10)
 }
-function changeLinkType(){if(itemDraft.value)itemDraft.value.target=''}
 function save(){
  if(!canEdit.value||busy.value||!draft.value)return
  emit('save',clone(draft.value))
@@ -79,12 +78,9 @@ function save(){
    <el-form-item v-if="hasSubtitle" label="副标题"><el-input v-model="itemDraft.subtitle" maxlength="60"/></el-form-item>
    <el-form-item v-if="hasItemImage" label="图片"><media-input :key="itemDraft.id" v-model="itemDraft.image"/></el-form-item>
    <el-form-item v-if="draft?.kind==='trials'" label="关联课程"><course-association-field v-if="editItem" :key="itemDraft.id" v-model="itemDraft.courseId" :owner-name="`体验试听 / ${itemDraft.name||'当前条目'}`" guide-context="trial-course-picker"/></el-form-item>
-   <el-form-item v-if="draft?.kind!=='teacherTabs'" label="跳转类型"><el-select v-model="itemDraft.linkType" @change="changeLinkType"><el-option v-for="option in [{value:'none',label:'不跳转'},{value:'subject',label:'学科内页'},{value:'course',label:'课程详情'},{value:'page',label:'小程序页面'},{value:'url',label:'网页链接'},{value:'miniapp',label:'其他小程序'}]" :key="option.value" :value="option.value" :label="option.label"/></el-select></el-form-item>
    <el-form-item :label="draft?.kind==='teacherTabs'?'分类编码':'跳转地址'">
     <el-select v-if="draft?.kind==='teacherTabs'" v-model="itemDraft.target"><el-option label="推荐" value="recommended"/><el-option label="骨干教员" value="backbone"/><el-option label="专业教员" value="professional"/><el-option label="AI单词速记" value="vocabulary"/></el-select>
-    <el-select v-else-if="itemDraft.linkType==='subject'" v-model="itemDraft.target"><el-option v-for="page in state.config.pages.filter(page=>page.id!=='home')" :key="page.id" :value="page.id" :label="page.name"/></el-select>
-    <el-select v-else-if="itemDraft.linkType==='course'" v-model="itemDraft.target"><el-option v-for="course in state.config.courses" :key="course.id" :value="course.id" :label="course.name"/></el-select>
-    <el-input v-else v-model="itemDraft.target" placeholder="页面路径、网址，或 appId:path"/>
+    <el-input v-else v-model="itemDraft.target" clearable placeholder="请输入跳转地址，留空不跳转"/>
    </el-form-item>
   </el-form>
   <template #footer><el-space><el-button :disabled="busy" @click="editItem=false">取消</el-button><el-button type="primary" @click="saveItem">确定条目</el-button></el-space></template>

@@ -31,18 +31,24 @@ export function homeItemIssue(state:ConfigState,kind:ModuleKind,item:ContentItem
  if(!item.name?.trim())return '请填写标题'
  if(kind==='teacherTabs')return ['recommended','backbone','professional','vocabulary'].includes(item.target)?'':'请选择分类编码'
  if(kind==='trials'&&item.courseId&&!state.courses.some(course=>course.id===item.courseId))return '关联课程不存在，请重新选择'
- if(item.linkType==='none')return ''
- if(!['subject','course','page','url','miniapp'].includes(item.linkType))return '请选择跳转类型'
- if(!item.target?.trim())return '请填写跳转地址'
- if(item.linkType==='subject'&&!state.pages.some(page=>page.id!=='home'&&page.id===item.target))return '请选择有效的目标学科'
- if(item.linkType==='course'&&!state.courses.some(course=>course.id===item.target))return '请选择有效的目标课程'
- if(item.linkType==='url'){
-  try{const url=new URL(item.target);if(!['http:','https:'].includes(url.protocol)||!url.hostname)throw Error()}
+ if(typeof item.target!=='string')return '请填写有效的跳转地址'
+ if(/^https?:/i.test(item.target.trim())){
+  try{const url=new URL(item.target.trim());if(!url.hostname)throw Error()}
   catch{return '请输入有效的 http(s) 网页链接'}
  }
  return ''
 }
-export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',linkType:'url',target:'https://example.com/learning-assessment',courseId:'',sort})
+function addressItem(state:ConfigState,kind:ModuleKind,item:ContentItem):ContentItem {
+ const result={...item} as ContentItem & {linkType?:unknown}
+ // Retain configured destinations, while keeping old no-navigation entries inactive.
+ if(kind!=='teacherTabs'){
+  if(result.linkType==='none')result.target=''
+  if(result.linkType==='course')result.target=state.courses.find(course=>course.id===result.target)?.target||result.target
+ }
+ delete result.linkType
+ return result
+}
+export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',target:'https://example.com/learning-assessment',courseId:'',sort})
 function normalizeFeatures(module:PageModule):void {
  module.items.forEach(item=>delete item.subtitle)
  // Only upgrade the known two-slot schema. Preserve every existing record and its order.
@@ -92,9 +98,11 @@ export function saveHomeModule(state:ConfigState,module:PageModule,operator:stri
  const index=page?.modules.findIndex(current=>current.id===module.id&&current.kind===module.kind)??-1
  if(!page||index<0||homeModuleSort[module.kind]===undefined)throw Error('首页模块已不存在，请重新打开后保存')
  const saved=clone(module)
+ saved.items=saved.items.map(item=>addressItem(state,saved.kind,item))
  const current=page.modules[index]!
  if(saved.items.length!==current.items.length||new Set(saved.items.map(item=>item.id)).size!==current.items.length||current.items.some(item=>!saved.items.some(value=>value.id===item.id)))throw Error('本期不支持新增或删除内容条目，请重新打开后保存')
  for(const item of saved.items){const issue=homeItemIssue(state,saved.kind,item);if(issue)throw Error(`${item.name||'内容条目'}：${issue}`)}
+ if(saved.kind!=='teacherTabs')saved.items.forEach(item=>item.target=item.target.trim())
  saved.name=homeModuleNames[saved.kind]!
  saved.sort=homeModuleSort[saved.kind]!
  if(saved.kind==='features')normalizeFeatures(saved)
@@ -198,7 +206,7 @@ export function normalizeConfig(value:ConfigState):ConfigState {
    module.options.teacherSubjects=subjectCodes(subjectValues(module.options,p.id))
    delete module.options.teacherSubject
   }
-  module.items=m.items.map(clean)
+  module.items=m.items.map(item=>p.id==='home'&&homeModuleSort[module.kind]!==undefined?addressItem(config,module.kind,clean(item)):clean(item))
   if(p.id==='home'&&module.kind==='features')normalizeFeatures(module)
   return module
  })}))

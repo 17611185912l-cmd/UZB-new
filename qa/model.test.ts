@@ -153,7 +153,7 @@ test('porcelain cards have three entries without subtitles and assessment uses a
  const config=makeSeed(),home=config.pages.find(p=>p.id==='home')!,features=home.modules.find(m=>m.kind==='features')!
  assert.deepEqual(features.items.map(item=>item.name),['单词速记软件','高考志愿','学习能力评估'])
  assert.ok(features.items.every(item=>!('subtitle' in item)))
- assert.equal(features.items[2]!.linkType,'url')
+ assert.ok(!('linkType' in features.items[2]!))
  assert.equal(features.items[2]!.target,'https://example.com/learning-assessment')
  const before=clone(config),edited=clone(features)
  edited.items[2]!.target='https://example.com/custom-assessment'
@@ -174,14 +174,14 @@ test('legacy two-card porcelain config adds only the assessment and strips subti
  const config=makeSeed(),features=config.pages[0]!.modules.find(m=>m.kind==='features')!
  features.items=features.items.slice(0,2).reverse()
  features.items[0]!.name='自定义高考志愿';features.items[0]!.image='data:image/png;base64,fixture'
- features.items[0]!.linkType='url';features.items[0]!.target='https://example.com/custom-volunteer';features.items[0]!.sort=90
+ features.items[0]!.target='https://example.com/custom-volunteer';features.items[0]!.sort=90
  features.items[0]!.subtitle='已移除的副标题';features.items[1]!.subtitle='另一个旧副标题'
  features.updatedAt='2026-11-29T01:02:03.000Z';features.updatedBy='历史账号'
  const before=clone(config),existing=clone(features.items).map(item=>{delete item.subtitle;return item})
  const migrated=readStored(JSON.stringify({config,revision:8})),saved=migrated.config.pages[0]!.modules.find(m=>m.kind==='features')!
  assert.equal(saved.items.length,3);assert.deepEqual(saved.items.slice(0,2),existing)
  assert.equal(saved.items[2]!.name,'学习能力评估');assert.equal(saved.items[2]!.sort,100)
- assert.equal(saved.items[2]!.linkType,'url');assert.equal(saved.items[2]!.target,'https://example.com/learning-assessment')
+ assert.ok(!('linkType' in saved.items[2]!));assert.equal(saved.items[2]!.target,'https://example.com/learning-assessment')
  assert.equal(new Set(saved.items.map(item=>item.id)).size,3)
  assert.equal(saved.updatedAt,features.updatedAt);assert.equal(saved.updatedBy,features.updatedBy);assert.equal(migrated.revision,8)
  assert.deepEqual(readStored(writeStored(migrated)),migrated)
@@ -479,18 +479,18 @@ test('home saves revalidate targets and item identity without changing modificat
  const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,module=home.modules.find(module=>module.kind==='subjects')!,before=clone(config)
  for(const mutate of [
   (draft:typeof module)=>{draft.items[0]!.name='   '},
-  (draft:typeof module)=>{draft.items[0]!.target='missing-subject'},
+  (draft:typeof module)=>{Object.assign(draft.items[0]!,{target:42})},
   (draft:typeof module)=>{draft.items.pop()},
   (draft:typeof module)=>{draft.items[1]!.id=draft.items[0]!.id},
-  (draft:typeof module)=>{draft.items[0]!.linkType='url';draft.items[0]!.target='https://'}
+  (draft:typeof module)=>{draft.items[0]!.target='https://'}
  ]){
   const draft=clone(module);mutate(draft)
   assert.throws(()=>saveHomeModule(config,draft,'测试运营'))
   assert.deepEqual(config,before)
  }
- const draft=clone(module);draft.items[0]!.linkType='course';draft.items[0]!.target='ai-math'
+ const draft=clone(module);draft.items[0]!.target='/pages/course/ai-math'
  assert.equal(homeItemIssue(config,'subjects',draft.items[0]!), '')
- draft.items[0]!.target='math';assert.match(homeItemIssue(config,'subjects',draft.items[0]!),/目标课程/)
+ draft.items[0]!.target='';assert.equal(homeItemIssue(config,'subjects',draft.items[0]!), '')
  const classification=home.modules.find(module=>module.kind==='teacherTabs')!.items[0]!
  assert.match(homeItemIssue(config,'teacherTabs',{...classification,target:''}),/分类编码/)
 })
@@ -500,6 +500,47 @@ test('clearing the optional subject course stores an explicit empty string',()=>
  Object.assign(draft.find(module=>module.kind==='course')!.options,{courseId:undefined})
  saveSubjectModules(config,'math',draft,'测试运营')
  assert.equal(page.modules.find(module=>module.kind==='course')!.options.courseId,'')
+})
+
+test('legacy jump choices migrate to addresses once without guessing subject routes or altering other data',()=>{
+ const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,module=home.modules.find(module=>module.kind==='subjects')!
+ const destinations=[
+  {linkType:'subject',target:'math',expected:'math'},
+  {linkType:'course',target:'ai-math',expected:config.courses.find(course=>course.id==='ai-math')!.target},
+  {linkType:'none',target:'/unused-old-path',expected:''},
+  {linkType:'url',target:'https://example.com/configured',expected:'https://example.com/configured'},
+  {linkType:'miniapp',target:'wx-example:pages/home/index',expected:'wx-example:pages/home/index'}
+ ]
+ destinations.forEach((value,index)=>Object.assign(module.items[index]!,{linkType:value.linkType,target:value.target}))
+ const tabs=home.modules.find(module=>module.kind==='teacherTabs')!
+ tabs.items.forEach(item=>Object.assign(item,{linkType:'none'}))
+ module.updatedAt='2026-11-29T00:00:00.000Z';module.updatedBy='历史账号'
+ const before=clone(config),migrated=readStored(JSON.stringify({config,revision:9}))
+ const saved=migrated.config.pages.find(page=>page.id==='home')!.modules.find(value=>value.id===module.id)!
+ destinations.forEach((value,index)=>{
+  assert.equal(saved.items[index]!.target,value.expected)
+  assert.ok(!('linkType' in saved.items[index]!))
+  assert.equal(saved.items[index]!.id,module.items[index]!.id)
+ })
+ assert.equal(saved.updatedAt,module.updatedAt);assert.equal(saved.updatedBy,module.updatedBy);assert.equal(migrated.revision,9)
+ assert.deepEqual(migrated.config.pages[0]!.modules.find(value=>value.kind==='teacherTabs')!.items.map(item=>item.target),tabs.items.map(item=>item.target))
+ assert.deepEqual(migrated.config.courses,before.courses);assert.deepEqual(migrated.config.bindings,before.bindings)
+ assert.deepEqual(migrated.config.pages.filter(page=>page.id!=='home'),before.pages.filter(page=>page.id!=='home'))
+ assert.deepEqual(readStored(writeStored(migrated)),migrated);assert.deepEqual(config,before)
+})
+
+test('home addresses save independently of course association and can be cleared without a type selector',()=>{
+ const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,module=home.modules.find(module=>module.kind==='trials')!,draft=clone(module)
+ const courseId=draft.items[0]!.courseId,second=clone(draft.items[1]!)
+ draft.items[0]!.target='  /pages/custom/index?from=home  '
+ saveHomeModule(config,draft,'测试运营')
+ let saved=home.modules.find(value=>value.id===module.id)!
+ assert.equal(saved.items[0]!.target,'/pages/custom/index?from=home');assert.equal(saved.items[0]!.courseId,courseId)
+ assert.deepEqual(saved.items[1],second);assert.ok(saved.items.every(item=>!('linkType' in item)))
+ const clear=clone(saved);clear.items[0]!.target='   '
+ saveHomeModule(config,clear,'测试运营')
+ saved=readStored(writeStored({config,revision:2})).config.pages[0]!.modules.find(value=>value.id===module.id)!
+ assert.equal(saved.items[0]!.target,'');assert.equal(saved.items[0]!.courseId,courseId)
 })
 
 test('center save isolates unrelated broken relations and rejects missing or duplicate edits atomically',()=>{

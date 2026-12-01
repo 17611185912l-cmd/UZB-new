@@ -4,8 +4,7 @@ export interface Center {id:string;name:string;province:string;city:string;distr
 export interface Teacher {id:string;name:string;type:TeacherType;avatar:string;school:string;experience:number;subjects:string[];grades:string[];bio:string;verified:boolean}
 export interface Binding {id:string;centerId:string;teacherId:string;recommended:boolean;sort:number}
 export interface Course {id:string;name:string;subject:string;subtitle:string;image:string;price:number;originalPrice:number;unit:string;minutes:number;mode:string;grades:string[];centerIds:string[];tags:string[];actionText:string;target:string;category?:string;type?:'trial'|'formal'}
-export type LinkType = 'none'|'subject'|'course'|'page'|'url'|'miniapp'
-export interface ContentItem {id:string;name:string;subtitle?:string;image:string;icon:string;color:string;textColor:string;badge:string;linkType:LinkType;target:string;courseId:string;sort:number}
+export interface ContentItem {id:string;name:string;subtitle?:string;image:string;icon:string;color:string;textColor:string;badge:string;target:string;courseId:string;sort:number}
 // Historical fields remain in the storage envelope; current forms edit only their visible fields.
 export interface ModuleOptions {title:string;subtitle:string;actionText:string;target:string;showAll:boolean;sticky:boolean;followHome:boolean;sortBy:string;limit:number;courseId:string;teacherSubjects?:string[];teacherSubject?:string;background:string;textColor:string;showAvatar:boolean;showExperience:boolean;showSchool:boolean;showType:boolean;showSubjects:boolean;showBio:boolean;emptyTitle:string;emptyText:string}
 export type ModuleKind='location'|'subjects'|'features'|'trials'|'teacherTabs'|'teachers'|'follow'|'navigation'|'course'|'benefits'|'filters'
