@@ -29,6 +29,7 @@ const homeModuleSort:Partial<Record<ModuleKind,number>>={subjects:20,features:30
 const homeModuleNames:Partial<Record<ModuleKind,string>>={subjects:'金刚位',features:'瓷片区',trials:'体验试听',teacherTabs:'教师分类',navigation:'底部导航'}
 export function homeItemIssue(state:ConfigState,kind:ModuleKind,item:ContentItem):string {
  if(!item.name?.trim())return '请填写标题'
+ if(item.visible!==undefined&&typeof item.visible!=='boolean')return '显示开关值无效'
  if(kind==='teacherTabs')return ['recommended','backbone','professional','vocabulary'].includes(item.target)?'':'请选择分类编码'
  if(kind==='trials'&&item.courseId&&!state.courses.some(course=>course.id===item.courseId))return '关联课程不存在，请重新选择'
  if(typeof item.target!=='string')return '请填写有效的跳转地址'
@@ -38,8 +39,9 @@ export function homeItemIssue(state:ConfigState,kind:ModuleKind,item:ContentItem
  }
  return ''
 }
-function addressItem(state:ConfigState,kind:ModuleKind,item:ContentItem):ContentItem {
+function normalizeHomeItem(state:ConfigState,kind:ModuleKind,item:ContentItem):ContentItem {
  const result={...item} as ContentItem & {linkType?:unknown}
+ result.visible=typeof result.visible==='boolean'?result.visible:true
  // Retain configured destinations, while keeping old no-navigation entries inactive.
  if(kind!=='teacherTabs'){
   if(result.linkType==='none')result.target=''
@@ -49,7 +51,7 @@ function addressItem(state:ConfigState,kind:ModuleKind,item:ContentItem):Content
  if(kind==='trials')delete result.subtitle
  return result
 }
-export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',target:'https://example.com/learning-assessment',courseId:'',sort})
+export const learningAssessmentItem=(id:string,sort=30):ContentItem=>({id,name:'学习能力评估',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',target:'https://example.com/learning-assessment',courseId:'',sort,visible:true})
 function normalizeFeatures(module:PageModule):void {
  module.items.forEach(item=>delete item.subtitle)
  // Only upgrade the known two-slot schema. Preserve every existing record and its order.
@@ -99,7 +101,8 @@ export function saveHomeModule(state:ConfigState,module:PageModule,operator:stri
  const index=page?.modules.findIndex(current=>current.id===module.id&&current.kind===module.kind)??-1
  if(!page||index<0||homeModuleSort[module.kind]===undefined)throw Error('首页模块已不存在，请重新打开后保存')
  const saved=clone(module)
- saved.items=saved.items.map(item=>addressItem(state,saved.kind,item))
+ if(saved.items.some(item=>item.visible!==undefined&&typeof item.visible!=='boolean'))throw Error('显示开关值无效')
+ saved.items=saved.items.map(item=>normalizeHomeItem(state,saved.kind,item))
  const current=page.modules[index]!
  if(saved.items.length!==current.items.length||new Set(saved.items.map(item=>item.id)).size!==current.items.length||current.items.some(item=>!saved.items.some(value=>value.id===item.id)))throw Error('本期不支持新增或删除内容条目，请重新打开后保存')
  for(const item of saved.items){const issue=homeItemIssue(state,saved.kind,item);if(issue)throw Error(`${item.name||'内容条目'}：${issue}`)}
@@ -207,7 +210,7 @@ export function normalizeConfig(value:ConfigState):ConfigState {
    module.options.teacherSubjects=subjectCodes(subjectValues(module.options,p.id))
    delete module.options.teacherSubject
   }
-  module.items=m.items.map(item=>p.id==='home'&&homeModuleSort[module.kind]!==undefined?addressItem(config,module.kind,clean(item)):clean(item))
+  module.items=m.items.map(item=>p.id==='home'&&homeModuleSort[module.kind]!==undefined?normalizeHomeItem(config,module.kind,clean(item)):clean(item))
   if(p.id==='home'&&module.kind==='features')normalizeFeatures(module)
   return module
  })}))

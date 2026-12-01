@@ -522,6 +522,52 @@ test('home saves revalidate targets and item identity without changing modificat
  assert.match(homeItemIssue(config,'teacherTabs',{...classification,target:''}),/分类编码/)
 })
 
+test('home item visibility defaults to shown and preserves explicit hidden flags across legacy migration',()=>{
+ const config=makeSeed(),home=config.pages.find(page=>page.id==='home')!,modules=configModules(home)
+ assert.deepEqual(modules.map(module=>module.items.length),[5,3,2,4,4])
+ assert.ok(modules.every(module=>module.items.every(item=>item.visible===true)))
+ for(const module of modules){
+  module.items[0]!.visible=false
+  delete module.items[1]!.visible
+  Object.assign(module.items[1]!,{enabled:false})
+ }
+ const before=clone(config),restored=readStored(JSON.stringify({config,revision:6}))
+ const expected=clone(config)
+ for(const module of configModules(expected.pages[0]!)){
+  module.items[1]!.visible=true
+  const old=module.items[1] as typeof module.items[number] & {enabled?:boolean};delete old.enabled
+ }
+ assert.deepEqual(restored,{config:expected,revision:6})
+ assert.deepEqual(readStored(writeStored(restored)),restored);assert.deepEqual(config,before)
+})
+
+test('home visibility saves per module, follows item identity and keeps content, cancellation and failures isolated',()=>{
+ const config=makeSeed(),home=config.pages[0]!
+ for(const module of configModules(home)){
+  const before=clone(config),draft=clone(module)
+  draft.items.forEach(item=>item.visible=false)
+  assert.deepEqual(config,before)
+  draft.items.reverse();draft.items.forEach((item,index)=>item.sort=(index+1)*10)
+  const bad=clone(draft);Object.assign(bad.items[0]!,{visible:'false'})
+  assert.throws(()=>saveHomeModule(config,bad,'测试运营'),/显示开关值无效/)
+  assert.deepEqual(config,before)
+  saveHomeModule(config,draft,'测试运营','2026-12-01T10:00:00.000Z')
+  const saved=home.modules.find(value=>value.id===module.id)!
+  assert.ok(saved.items.every(item=>item.visible===false));assert.deepEqual(saved.items,draft.items)
+  assert.equal(saved.updatedAt,'2026-12-01T10:00:00.000Z');assert.equal(saved.updatedBy,'测试运营')
+  assert.deepEqual(home.modules.filter(value=>value.id!==module.id),before.pages[0]!.modules.filter(value=>value.id!==module.id))
+  assert.deepEqual(config.courses,before.courses);assert.deepEqual(config.bindings,before.bindings)
+  assert.deepEqual(config.pages.filter(page=>page.id!=='home'),before.pages.filter(page=>page.id!=='home'))
+  const restored=readStored(writeStored({config,revision:7})).config
+  assert.deepEqual(restored.pages[0]!.modules.find(value=>value.id===module.id),saved)
+  const show=clone(saved);show.items[0]!.visible=true
+  saveHomeModule(config,show,'测试运营')
+  const current=home.modules.find(value=>value.id===module.id)!
+  assert.equal(current.items[0]!.id,show.items[0]!.id);assert.equal(current.items[0]!.visible,true)
+  assert.ok(current.items.slice(1).every(item=>item.visible===false))
+ }
+})
+
 test('clearing the optional subject course stores an explicit empty string',()=>{
  const config=makeSeed(),page=config.pages.find(page=>page.id==='math')!,draft=clone(configModules(page))
  Object.assign(draft.find(module=>module.kind==='course')!.options,{courseId:undefined})

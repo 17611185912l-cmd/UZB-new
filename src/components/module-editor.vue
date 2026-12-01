@@ -62,6 +62,7 @@ function save(){
     <el-table :data="draft.items">
      <el-table-column prop="name" label="标题" min-width="160"/>
      <el-table-column v-if="hasItemImage" label="图片" width="88"><template #default="{row}"><el-image v-if="row.image" :src="publicAssetUrl(row.image)" :alt="`${row.name}图片`" fit="contain" class="item-thumbnail"><template #error><span class="item-thumbnail-placeholder">加载失败</span></template></el-image><span v-else class="item-thumbnail"><span class="item-thumbnail-placeholder">未上传</span></span></template></el-table-column>
+     <el-table-column label="显示" width="90"><template #default="{row}"><el-switch v-model="row.visible" :aria-label="`${row.name}显示`" inline-prompt active-text="显示" inactive-text="隐藏" :disabled="!canEdit||busy"/></template></el-table-column>
      <el-table-column label="排序" width="90"><template #default="{$index}"><el-tooltip content="上移"><el-button link :icon="ArrowUp" :disabled="$index===0||!canEdit||busy" @click="move($index,-1)"/></el-tooltip><el-tooltip content="下移"><el-button link :icon="ArrowDown" :disabled="$index===draft.items.length-1||!canEdit||busy" @click="move($index,1)"/></el-tooltip></template></el-table-column>
      <el-table-column label="操作" align="center" header-align="center" width="130"><template #default="{$index}"><el-button link type="primary" :disabled="!canEdit" @click="edit($index)">编辑</el-button></template></el-table-column>
     </el-table>
