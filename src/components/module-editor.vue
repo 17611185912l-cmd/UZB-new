@@ -79,7 +79,7 @@ function save(){
    <el-form-item v-if="hasItemImage" label="图片"><media-input :key="itemDraft.id" v-model="itemDraft.image"/></el-form-item>
    <el-form-item v-if="draft?.kind==='trials'" label="关联课程"><el-select v-model="itemDraft.courseId" clearable><el-option v-for="course in state.config.courses" :key="course.id" :label="course.name" :value="course.id"/></el-select></el-form-item>
    <el-form-item v-if="draft?.kind!=='teacherTabs'" label="跳转类型"><el-select v-model="itemDraft.linkType" @change="changeLinkType"><el-option v-for="option in [{value:'none',label:'不跳转'},{value:'subject',label:'学科内页'},{value:'course',label:'课程详情'},{value:'page',label:'小程序页面'},{value:'url',label:'网页链接'},{value:'miniapp',label:'其他小程序'}]" :key="option.value" :value="option.value" :label="option.label"/></el-select></el-form-item>
-   <el-form-item :label="draft?.kind==='teacherTabs'?'分类编码':'跳转目标'">
+   <el-form-item :label="draft?.kind==='teacherTabs'?'分类编码':'跳转地址'">
     <el-select v-if="draft?.kind==='teacherTabs'" v-model="itemDraft.target"><el-option label="推荐" value="recommended"/><el-option label="骨干教员" value="backbone"/><el-option label="专业教员" value="professional"/><el-option label="AI单词速记" value="vocabulary"/></el-select>
     <el-select v-else-if="itemDraft.linkType==='subject'" v-model="itemDraft.target"><el-option v-for="page in state.config.pages.filter(page=>page.id!=='home')" :key="page.id" :value="page.id" :label="page.name"/></el-select>
     <el-select v-else-if="itemDraft.linkType==='course'" v-model="itemDraft.target"><el-option v-for="course in state.config.courses" :key="course.id" :value="course.id" :label="course.name"/></el-select>

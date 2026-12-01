@@ -33,7 +33,7 @@ export function homeItemIssue(state:ConfigState,kind:ModuleKind,item:ContentItem
  if(kind==='trials'&&item.courseId&&!state.courses.some(course=>course.id===item.courseId))return '关联课程不存在，请重新选择'
  if(item.linkType==='none')return ''
  if(!['subject','course','page','url','miniapp'].includes(item.linkType))return '请选择跳转类型'
- if(!item.target?.trim())return '请填写跳转目标'
+ if(!item.target?.trim())return '请填写跳转地址'
  if(item.linkType==='subject'&&!state.pages.some(page=>page.id!=='home'&&page.id===item.target))return '请选择有效的目标学科'
  if(item.linkType==='course'&&!state.courses.some(course=>course.id===item.target))return '请选择有效的目标课程'
  if(item.linkType==='url'){

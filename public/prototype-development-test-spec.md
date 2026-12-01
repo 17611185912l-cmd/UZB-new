@@ -2,7 +2,7 @@
 
 > 非功能备注：本区域仅为原型的开发、测试及 AI 交接备注，不属于业务功能。正式系统不要实现说明入口、折叠说明、需求目录或文档下载等说明工具；仅将下文业务规则作为开发与验收依据。接口沿用现有项目，本说明不重新定义。
 
-版本：2026-12-01.1 · 核对日期：2026-12-01（北京时间）
+版本：2026-12-01.2 · 核对日期：2026-12-01（北京时间）
 
 范围：首页配置、学科内页配置、学习中心管理及中心内教师关联。
 
@@ -40,7 +40,7 @@
 | H-08 | 首页 | 底部导航配置 | 维护现有4项标题、图片和跳转；无副标题、模块名称编辑。 | home-navigation | H-navigation-01、H-navigation-02 |
 | H-09 | 首页 | 条目草稿与排序 | 确定条目仅更新当前模块内草稿；上移/下移按10递增重编号；模块保存前取消不持久化。 | item-subjects | H-subjects-01、H-subjects-02、H-features-01、H-features-02、H-trials-01、H-trials-02、H-teacherTabs-01、H-teacherTabs-02、H-navigation-01、H-navigation-02、I-subjects-01、I-subjects-02、I-subjects-03、I-features-01、I-features-02、I-features-03、I-trials-01、I-trials-02、I-trials-03、I-teacherTabs-01、I-navigation-01、I-navigation-02、I-navigation-03 |
 | H-10 | 首页 | 图片上传与缩略图 | 教师分类以外四模块上传PNG/JPG/WebP/SVG≤2MiB；缩略图在标题/副标题右侧、排序左侧。 | item-features | H-subjects-01、H-subjects-02、H-features-01、H-features-02、H-trials-01、H-trials-02、H-navigation-01、H-navigation-02、I-subjects-01、I-subjects-02、I-subjects-03、I-features-01、I-features-02、I-features-03、I-trials-01、I-trials-02、I-trials-03、I-navigation-01、I-navigation-02、I-navigation-03 |
-| H-11 | 首页 | 跳转类型与目标校验 | 支持不跳转、学科、课程、小程序页面、网页、其他小程序；切换类型清空旧目标；非none目标非空，学科/课程引用须有效，网页须为有效http(s)链接。 | item-navigation | I-subjects-01、I-subjects-02、I-subjects-03、I-features-01、I-features-02、I-features-03、I-trials-01、I-trials-02、I-trials-03、I-navigation-01、I-navigation-02、I-navigation-03 |
+| H-11 | 首页 | 跳转类型与地址校验 | 字段统一显示跳转地址；支持不跳转、学科、课程、小程序页面、网页、其他小程序；切换类型清空旧目标；非none目标非空，学科/课程引用须有效，网页须为有效http(s)链接。 | item-navigation | I-subjects-01、I-subjects-02、I-subjects-03、I-features-01、I-features-02、I-features-03、I-trials-01、I-trials-02、I-trials-03、I-navigation-01、I-navigation-02、I-navigation-03 |
 | S-01 | 学科 | 五学科列表 | 数学、语文、英语、物化生、政史地逐行展示；无学科Tab或模块子列表。 | subject-list | S-T01 |
 | S-02 | 学科 | 单窗两字段统一保存 | 只保留关联课程、老师学科；取消或失败不更新，成功保存整科并记录修改人/时间。 | subject-edit | S-T01、S-T02、S-T03、S-T04、S-T05、S-T07、S-T06 |
 | S-03 | 学科 | 课程按页面学科筛选 | 课程可搜索可清空，候选仅当前页面学科；跨学科或不存在课程提交被拒绝。 | subject-edit | S-T02、S-T03、S-T04、S-T05、S-T07、S-T06 |
@@ -617,7 +617,7 @@
 | 标题 | ContentItem.name | 文本maxlength=30 | 是 | 空值或纯空格禁止；最长30字。 |
 | 图片 | image | 单一上传按钮及预览 | 否 | PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。 |
 | 跳转类型 | linkType | 下拉单选 | 有默认值 | none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。 |
-| 跳转目标 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
+| 跳转地址 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
 
 ### 规则与状态
 
@@ -699,7 +699,7 @@
 | 标题 | ContentItem.name | 文本maxlength=30 | 是 | 空值或纯空格禁止；最长30字。 |
 | 图片 | image | 单一上传按钮及预览 | 否 | PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。 |
 | 跳转类型 | linkType | 下拉单选 | 有默认值 | none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。 |
-| 跳转目标 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
+| 跳转地址 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
 
 ### 规则与状态
 
@@ -783,7 +783,7 @@
 | 图片 | image | 单一上传按钮及预览 | 否 | PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。 |
 | 关联课程 | courseId | 下拉，可清空 | 否 | 取现有全部课程；与跳转类型为课程时的target是两个独立字段，不自动联动。 |
 | 跳转类型 | linkType | 下拉单选 | 有默认值 | none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。 |
-| 跳转目标 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
+| 跳转地址 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
 
 ### 规则与状态
 
@@ -914,7 +914,7 @@
 | 标题 | ContentItem.name | 文本maxlength=30 | 是 | 空值或纯空格禁止；最长30字。 |
 | 图片 | image | 单一上传按钮及预览 | 否 | PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。 |
 | 跳转类型 | linkType | 下拉单选 | 有默认值 | none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。 |
-| 跳转目标 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
+| 跳转地址 | target | 随类型切换 | linkType≠none时必填 | subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。 |
 
 ### 规则与状态
 

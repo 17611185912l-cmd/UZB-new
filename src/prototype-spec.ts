@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.1',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.2',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
 export const documentationNotice='本区域仅为原型的开发、测试及 AI 交接备注，不属于业务功能。正式系统不要实现说明入口、折叠说明、需求目录或文档下载等说明工具；仅将下文业务规则作为开发与验收依据。接口沿用现有项目，本说明不重新定义。'
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
@@ -21,7 +21,7 @@ export const requirements:Requirement[]=[
  {id:'H-08',group:'首页',title:'底部导航配置',acceptance:'维护现有4项标题、图片和跳转；无副标题、模块名称编辑。',section:'home-navigation'},
  {id:'H-09',group:'首页',title:'条目草稿与排序',acceptance:'确定条目仅更新当前模块内草稿；上移/下移按10递增重编号；模块保存前取消不持久化。',section:'item-subjects'},
  {id:'H-10',group:'首页',title:'图片上传与缩略图',acceptance:'教师分类以外四模块上传PNG/JPG/WebP/SVG≤2MiB；缩略图在标题/副标题右侧、排序左侧。',section:'item-features'},
- {id:'H-11',group:'首页',title:'跳转类型与目标校验',acceptance:'支持不跳转、学科、课程、小程序页面、网页、其他小程序；切换类型清空旧目标；非none目标非空，学科/课程引用须有效，网页须为有效http(s)链接。',section:'item-navigation'},
+ {id:'H-11',group:'首页',title:'跳转类型与地址校验',acceptance:'字段统一显示跳转地址；支持不跳转、学科、课程、小程序页面、网页、其他小程序；切换类型清空旧目标；非none目标非空，学科/课程引用须有效，网页须为有效http(s)链接。',section:'item-navigation'},
  {id:'S-01',group:'学科',title:'五学科列表',acceptance:'数学、语文、英语、物化生、政史地逐行展示；无学科Tab或模块子列表。',section:'subject-list'},
  {id:'S-02',group:'学科',title:'单窗两字段统一保存',acceptance:'只保留关联课程、老师学科；取消或失败不更新，成功保存整科并记录修改人/时间。',section:'subject-edit'},
  {id:'S-03',group:'学科',title:'课程按页面学科筛选',acceptance:'课程可搜索可清空，候选仅当前页面学科；跨学科或不存在课程提交被拒绝。',section:'subject-edit'},
@@ -114,7 +114,7 @@ export const specSections:SpecSection[]=[
   ...(m.id==='trials'?[f('关联课程','courseId','下拉，可清空','否','取现有全部课程；与跳转类型为课程时的target是两个独立字段，不自动联动。')]:[]),
   ...(m.id==='teacherTabs'?[f('分类编码','target','下拉单选','是','recommended推荐、backbone骨干、professional专业、vocabulary AI单词速记；必须选有效值，标题变化不自动改编码。')]:[
    f('跳转类型','linkType','下拉单选','有默认值','none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。'),
-   f('跳转目标','target','随类型切换','linkType≠none时必填','subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。')
+   f('跳转地址','target','随类型切换','linkType≠none时必填','subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。')
   ])
  ],[
   '确定条目及最终保存模块都校验标题、分类/跳转及课程引用。纯空格标题、无目标、失效引用或不能解析的网页地址均拒绝；失败不写修改记录。',
