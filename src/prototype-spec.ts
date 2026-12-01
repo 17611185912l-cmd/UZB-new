@@ -1,6 +1,6 @@
 import type {SpecField,SpecCase,SpecSection,Requirement} from './spec-types'
 
-export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.3',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
+export const specMeta={title:'优坐标首页与学科配置管理端 · 开发与测试说明',version:'2026-12-01.4',date:'2026-12-01',preview:'http://127.0.0.1:5196/#home',scope:'首页配置、学科内页配置、学习中心管理及中心内教师关联',storage:'浏览器 localStorage：yz-home-subject-admin-v1；schema=2。本原型使用本地模拟，未调用既有业务接口或接通前台。'}
 export const documentationNotice='本区域仅为原型的开发、测试及 AI 交接备注，不属于业务功能。正式系统不要实现说明入口、折叠说明、需求目录或文档下载等说明工具；仅将下文业务规则作为开发与验收依据。接口沿用现有项目，本说明不重新定义。'
 const f=(name:string,key:string,control:string,required:string,rule:string):SpecField=>({name,key,control,required,rule})
 const tc=(id:string,title:string,given:string,steps:string[],expected:string[]):SpecCase=>({id,title,given,steps,expected})
@@ -16,7 +16,7 @@ export const requirements:Requirement[]=[
  {id:'H-03',group:'首页',title:'同页编辑模块和内容',acceptance:'基本项与内容在一个弹窗，不设配置Tab；模块固定名称不可编辑；最后统一保存并生效。',section:'home-subjects'},
  {id:'H-04',group:'首页',title:'金刚位配置',acceptance:'编辑现有学科入口的标题、图片和跳转，保留现有5项，不新增/删除。',section:'home-subjects'},
  {id:'H-05',group:'首页',title:'瓷片区配置',acceptance:'编辑现有3条卡片：单词速记软件、高考志愿、学习能力评估；只维护标题、图片、跳转，无副标题。',section:'home-features'},
- {id:'H-06',group:'首页',title:'体验试听配置',acceptance:'维护前台标题及现有2卡片；卡片有标题、副标题、图片、关联课程及跳转。',section:'home-trials'},
+ {id:'H-06',group:'首页',title:'体验试听配置',acceptance:'维护前台标题及现有2卡片；卡片有标题、副标题、图片、关联课程及跳转；关联课程通过查询列表单选一门。',section:'home-trials'},
  {id:'H-07',group:'首页',title:'教师分类配置',acceptance:'维护按钮/更多文案、全部入口开关、现有4分类标题及编码；无图片及副标题。',section:'home-teacherTabs'},
  {id:'H-08',group:'首页',title:'底部导航配置',acceptance:'维护现有4项标题、图片和跳转；无副标题、模块名称编辑。',section:'home-navigation'},
  {id:'H-09',group:'首页',title:'条目草稿与排序',acceptance:'确定条目仅更新当前模块内草稿；上移/下移按10递增重编号；模块保存前取消不持久化。',section:'item-subjects'},
@@ -111,7 +111,7 @@ export const specSections:SpecSection[]=[
   f('标题','ContentItem.name','文本maxlength=30','是','空值或纯空格禁止；最长30字。'),
   ...(m.subtitle?[f('副标题','subtitle','文本maxlength=60','否','允许留空。')]:[]),
   ...(m.image?[f('图片','image','单一上传按钮及预览','否','PNG/JPEG/WebP/SVG；文件字节≤2×1024×1024；FileReader生成data URL，暂不上传服务器。')]:[]),
-  ...(m.id==='trials'?[f('关联课程','courseId','下拉，可清空','否','取现有全部课程；与跳转类型为课程时的target是两个独立字段，不自动联动。')]:[]),
+  ...(m.id==='trials'?[f('关联课程','courseId','已关联列表＋新增/更换弹窗＋解除','否','每个试听条目单选一门现有课程，不限制学科；可按名称/标题、科目、类型查询及分页。确认只回填条目草稿，确定条目后仍须保存模块才生效。与跳转类型为课程时的target独立，不自动联动。')]:[]),
   ...(m.id==='teacherTabs'?[f('分类编码','target','下拉单选','是','recommended推荐、backbone骨干、professional专业、vocabulary AI单词速记；必须选有效值，标题变化不自动改编码。')]:[
    f('跳转类型','linkType','下拉单选','有默认值','none不跳转、subject学科、course课程、page小程序页面、url网页、miniapp其他小程序。'),
    f('跳转地址','target','随类型切换','linkType≠none时必填','subject从5学科选择，course从现有课程选择；保存时复核引用。page/miniapp为非空文本，url须能解析为有效http(s)网页地址。')
@@ -127,6 +127,22 @@ export const specSections:SpecSection[]=[
   ...(m.image?[tc(`I-${m.id}-02`,'图片与持久化','准备合法PNG、非法PDF、>2MiB图片及恰好2MiB合法图片。',['依次尝试上传非法和超限文件。','上传合法文件并确定条目。','先取消父模块再重开；再重复上传并保存父模块刷新。'],['非法/超限文件拒绝，旧图不变；合法文件可预览。','取消父层不存图片；保存父层后缩略图及图片数据保留。'])]:[]),
   ...(m.id!=='teacherTabs'?[tc(`I-${m.id}-03`,'跳转校验','条目已打开。',['选择网页，分别填空、ftp://example.com、https://后确定。','填https://example.com，再切换为学科内页。','选有效学科后确定，再取消父模块。'],['无目标、协议不符或网页缺少域名不能确定。','切换类型清空旧网址，须重新选择有效学科；取消父层不持久保存。'])]:[])
  ],['服务器上传、图片安全检测和小程序实际跳转不在当前原型完成范围；不要把本地预览成功当作真实终端导航验收。'])),
+ base('trial-course-picker','体验试听 · 新增关联课程','在当前试听条目内通过查询列表单选一门课程；确认仅回填条目草稿。','首页配置→体验试听→编辑条目→新增或更换关联课程。',['H-06','H-09','G-03'],[
+  f('课程','filters.keyword','文本，可清空','否','按课程name或subtitle查询，忽略大小写，查询时trim；查询按钮或回车生效。'),
+  f('科目','filters.subject','14项科目单选，可清空','否','默认全部；与学科内页使用相同14项字典，只用于筛选。首页试听条目允许关联任意学科课程，不套用学科内页限制。'),
+  f('类型','filters.type','体验课/正式课，可清空','否','默认全部；按课程已配置类型匹配，旧课程缺失则显示未配置，不猜测。'),
+  f('候选列表','courses','分页列表','—','列为选择、课程（名称及标题）、分类/科目、年级、类型、时长、价格、关联状态；普通字段左对齐。长年级悬停查看全文，未配置元数据显示未配置。'),
+  f('选择','selectedId','单选','确认时选1门','每个条目最多关联一门；本条已关联课程不可重复选择，同一课程可由其他试听条目独立关联。'),
+  f('分页','page/size','10/20/50条','—','查询或重置清选择并回第1页；翻页保留单选；重置同时清名称、科目、类型。')
+ ],[
+  '已关联列表展示课程信息；未关联时新增关联课程，已有时更换关联课程；解除仅清当前条目草稿courseId，不删除课程，也不改其他条目。',
+  '确认前复核课程存在且不是本条已关联课程。成功只回填当前条目courseId；跳转类型和跳转地址target保持原值，两者不自动联动。',
+  '候选取消不改变条目；取消条目丢弃本条回填和解除；确定条目只进入父模块草稿，取消模块仍放弃全部未保存课程变更；最终保存模块才更新存储及该模块修改记录。',
+  '选择弹窗复用学科内页的查询与课程明细组件，首页不传学科限制。候选、条目、模块三层保持独立关闭；遮罩/Esc均不关闭。'
+ ],['编辑试听条目→新增/更换关联课程→查询→单选→确认关联→确定条目→保存模块。','任一层取消仅放弃该层未提交变更，不删除课程资料。'],[
+  tc('H-C01','候选与课程隔离','两条试听条目已有不同课程，记录当前跳转设置。',['编辑第二条并更换课程，默认查看全部课程。','按名称/科目/类型查询，重置，再选语文课程确认。'],['当前已关联不可重复选，其他学科和另一条目所用课程均可选。','确认只回填当前条目，另一条目及跳转类型/地址不变；没有选择时确认禁用。']),
+  tc('H-C02','三层取消与保存','记录试听模块原课程及修改记录。',['候选选择后取消，再选新课程确认后取消条目。','重开条目再次确认并确定条目，取消整个模块。','重开重复确认及确定条目，保存模块后刷新。'],['候选取消不改条目；条目取消不改父模块；父模块取消不持久化。','最终保存后课程和修改记录保留，仅影响当前模块；原课程资料及其他页面不变。'])
+ ]),
  base('subject-list','学科内页配置列表','五个学科逐行展示，整科修改记录与关联课程一目了然。','学科内页配置菜单。',['S-01','S-02'],[
   f('学科','PageConfig.id/name','只读','固定','数学math、语文chinese、英语english、物化生science、政史地humanities。'),
   f('关联课程','modules[kind=course].options.courseId','只读名称','否','无值或找不到课程显示未关联课程。'),...timeFields

@@ -29,7 +29,7 @@ for(const [index,module] of documentedHomeModules.entries()){
 }
 const subjectDoc=specSections.find(s=>s.id==='subject-edit').rules.join(' ')
 for(const item of teacherSubjects)if(!subjectDoc.includes(item.value+item.label))throw Error(`${item.label}字典与说明不同步`)
-const uiFiles=['src/admin-app.vue','src/pages/page-config.vue','src/pages/resource-page.vue','src/components/record-editor.vue','src/components/module-editor.vue','src/components/subject-config-editor.vue','src/components/subject-course-picker.vue','src/components/map-location-input.vue','src/components/center-teachers-dialog.vue']
+const uiFiles=['src/admin-app.vue','src/pages/page-config.vue','src/pages/resource-page.vue','src/components/record-editor.vue','src/components/module-editor.vue','src/components/subject-config-editor.vue','src/components/course-picker.vue','src/components/map-location-input.vue','src/components/center-teachers-dialog.vue']
 const uiSources=await Promise.all(uiFiles.map(file=>readFile(new URL(file,root),'utf8')))
 for(const [index,file] of uiFiles.entries()){
  const code=uiSources[index]

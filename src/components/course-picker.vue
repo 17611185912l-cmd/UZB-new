@@ -7,7 +7,7 @@ import {courseSubjectOptions,courseSubjectValue,courseTypes} from '../course-dis
 import CourseInfoColumns from './course-info-columns.vue'
 import ContextGuide from './context-guide.vue'
 
-const props=defineProps<{modelValue:boolean;pageId:PageKey;pageName:string;courseId:string}>()
+const props=defineProps<{modelValue:boolean;subject?:PageKey;ownerName:string;courseId:string;guideContext:string}>()
 const emit=defineEmits<{'update:modelValue':[value:boolean];select:[id:string]}>()
 const open=computed({get:()=>props.modelValue,set:value=>emit('update:modelValue',value)})
 const filters=reactive({keyword:'',subject:'',type:''}),applied=ref({...filters})
@@ -17,13 +17,16 @@ const filtered=computed(()=>state.config.courses.filter(course=>
  (!applied.value.subject||courseSubjectValue(course.subject)===applied.value.subject)&&
  (!applied.value.type||course.type===applied.value.type)))
 const rows=computed(()=>filtered.value.slice((page.value-1)*size.value,page.value*size.value))
-watch(()=>props.modelValue,value=>{if(value){Object.assign(filters,{keyword:'',subject:courseSubjectOptions.some(item=>item.value===courseSubjectValue(props.pageId))?courseSubjectValue(props.pageId):'',type:''});query()}})
+watch(()=>props.modelValue,value=>{if(value){
+ const defaultSubject=courseSubjectValue(props.subject??'')
+ Object.assign(filters,{keyword:'',subject:courseSubjectOptions.some(item=>item.value===defaultSubject)?defaultSubject:'',type:''});query()
+}})
 watch(()=>filtered.value.length,total=>page.value=Math.min(page.value,Math.max(1,Math.ceil(total/size.value))))
 function query(){applied.value={...filters,keyword:filters.keyword.trim()};page.value=1;selectedId.value=''}
 function reset(){Object.assign(filters,{keyword:'',subject:'',type:''});query()}
 function reason(course:Course):string {
  if(course.id===props.courseId)return '已关联'
- if(course.subject!==props.pageId)return '不属于当前学科'
+ if(props.subject&&course.subject!==props.subject)return '不属于当前学科'
  return ''
 }
 function confirm(){
@@ -34,16 +37,16 @@ function confirm(){
 }
 </script>
 <template>
- <el-dialog v-model="open" title="新增关联课程" width="1120px" class="admin-dialog subject-course-picker" append-to-body align-center :close-on-click-modal="false" :close-on-press-escape="false" :show-close="!busy">
-  <template #header="{titleId}"><div :id="titleId" class="association-title"><span>新增关联课程</span><el-tag>{{pageName}}内页</el-tag></div></template>
-  <context-guide context="subject-course-picker" :detail="pageName"/>
+ <el-dialog v-model="open" title="新增关联课程" width="1120px" class="admin-dialog course-picker-dialog" append-to-body align-center :close-on-click-modal="false" :close-on-press-escape="false" :show-close="!busy">
+  <template #header="{titleId}"><div :id="titleId" class="association-title"><span>新增关联课程</span><el-tag>{{ownerName}}</el-tag></div></template>
+  <context-guide :context="guideContext" :detail="ownerName"/>
   <el-form inline class="association-query course-query" @submit.prevent="query">
    <el-form-item label="课程"><el-input v-model="filters.keyword" clearable placeholder="课程名称或标题" @keyup.enter="query"/></el-form-item>
    <el-form-item label="科目"><el-select v-model="filters.subject" clearable placeholder="全部" aria-label="课程科目"><el-option v-for="item in courseSubjectOptions" :key="item.value" :value="item.value" :label="item.label"/></el-select></el-form-item>
    <el-form-item label="类型"><el-select v-model="filters.type" clearable placeholder="全部" aria-label="课程类型"><el-option v-for="item in courseTypes" :key="item.value" :value="item.value" :label="item.label"/></el-select></el-form-item>
    <el-form-item><el-button type="primary" @click="query">查询</el-button><el-button @click="reset">重置</el-button></el-form-item>
   </el-form>
-  <el-text type="info" class="course-selection-note">每个学科关联一门课程；已关联及其他学科课程不可选择。</el-text>
+  <el-text type="info" class="course-selection-note">{{subject?'每个学科关联一门课程；已关联及其他学科课程不可选择。':'每个条目关联一门课程；已关联课程不可重复选择。'}}</el-text>
   <el-table :data="rows" row-key="id" max-height="390" empty-text="暂无符合条件的课程">
    <el-table-column label="选择" width="60"><template #default="{row}"><el-radio v-model="selectedId" :value="row.id" :disabled="!!reason(row)||!canEdit||busy" :aria-label="`选择${row.name}`"/></template></el-table-column>
    <course-info-columns/>

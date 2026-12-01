@@ -225,15 +225,15 @@ button, input, textarea { font-family: inherit; }
 .module-page>.context-guide+.module-panel { min-height: calc(100vh - 136px); }
 
 .documentation-notice { margin: 0 0 12px; padding: 10px 12px; border-left: 3px solid #99c4f5; background: #f1f7fe; color: #475569; font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.subject-course-content { width: 100%; min-width: 0; }
-.subject-course-content .table-toolbar { min-height: 40px; padding: 0 0 12px; }
-.subject-course-picker .el-dialog__body { padding-top: 0; padding-bottom: 0; }
+.course-association-content { width: 100%; min-width: 0; }
+.course-association-content .table-toolbar { min-height: 40px; padding: 0 0 12px; }
+.course-picker-dialog .el-dialog__body { padding-top: 0; padding-bottom: 0; }
 .course-query { padding: 16px 16px 0; background: #f4f4f5; border: 1px solid #e4e4e7; margin-bottom: 12px; }
 .course-query .el-input { width: 220px; }
 .course-query .el-select { width: 140px; }
-.subject-course-picker .el-pagination .el-select { width: 128px; }
+.course-picker-dialog .el-pagination .el-select { width: 128px; }
 .course-selection-note { display: block; margin-bottom: 10px; font-size: 12px; }
-.subject-course-picker .el-radio { margin: 0; height: 24px; }
-.subject-course-picker .el-radio__label { display: none; }
+.course-picker-dialog .el-radio { margin: 0; height: 24px; }
+.course-picker-dialog .el-radio__label { display: none; }
 .course-picker-footer, .course-missing { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .course-missing { padding-top: 12px; }
