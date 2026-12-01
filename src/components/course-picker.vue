@@ -38,7 +38,7 @@ function confirm(){
 </script>
 <template>
  <el-dialog v-model="open" title="新增关联课程" width="1120px" class="admin-dialog course-picker-dialog" append-to-body align-center :close-on-click-modal="false" :close-on-press-escape="false" :show-close="!busy">
-  <template #header="{titleId}"><div :id="titleId" class="association-title"><span>新增关联课程</span><el-tag>{{ownerName}}</el-tag></div></template>
+  <template #header="{titleId}"><div :id="titleId" class="association-title"><span>新增关联课程</span><el-tag :title="ownerName">{{ownerName}}</el-tag></div></template>
   <context-guide :context="guideContext" :detail="ownerName"/>
   <el-form inline class="association-query course-query" @submit.prevent="query">
    <el-form-item label="课程"><el-input v-model="filters.keyword" clearable placeholder="课程名称或标题" @keyup.enter="query"/></el-form-item>

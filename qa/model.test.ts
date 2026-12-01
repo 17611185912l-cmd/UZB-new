@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {makeSeed,newCenter} from '../src/data.ts'
-import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectModules,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter,homeItemIssue,saveCenter,candidateReason,addTeacherBindings} from '../src/model.ts'
+import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectConfig,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter,homeItemIssue,saveCenter,candidateReason,addTeacherBindings} from '../src/model.ts'
 import {readStored,writeStored,persistChange} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
 import {applyRegionSelection,regionOptions,regionOptionsWithCurrent,regionPath} from '../src/regions.ts'
@@ -268,9 +268,9 @@ test('combined subject save persists both sections together and isolates hidden 
  teachers.options.limit=12;teachers.options.showBio=false;teachers.sort=15;teachers.options.teacherSubjects=['3037']
  assert.deepEqual(config,before)
  const rejected=[draft.slice(0,1),[draft[0]!,draft[0]!],draft.map(m=>({...m,id:`other-${m.id}`}))]
- for(const input of rejected){assert.throws(()=>saveSubjectModules(config,'math',input,'运营管理员'),/不完整/);assert.deepEqual(config,before)}
- assert.throws(()=>saveSubjectModules(config,'home',draft,'运营管理员'),/不存在/)
- saveSubjectModules(config,'math',draft,'运营管理员','2026-11-29T03:04:05.000Z')
+ for(const input of rejected){assert.throws(()=>saveSubjectConfig(config,'math',{name:page.name,modules:input},'运营管理员'),/不完整/);assert.deepEqual(config,before)}
+ assert.throws(()=>saveSubjectConfig(config,'home',{name:page.name,modules:draft},'运营管理员'),/不存在/)
+ saveSubjectConfig(config,'math',{name:page.name,modules:draft},'运营管理员','2026-11-29T03:04:05.000Z')
  const restored=readStored(writeStored({config,revision:4})).config
  const saved=restored.pages.find(p=>p.id==='math')!
  assert.deepEqual(configModules(saved).map(m=>m.kind),['teachers','course'])
@@ -289,15 +289,15 @@ test('subject modification records are saved with the whole subject, survive rel
  assert.equal(page.updatedAt,undefined);assert.equal(page.updatedBy,undefined)
  draft.find(m=>m.kind==='course')!.options.actionText='立即体验'
  assert.deepEqual(config,before)
- saveSubjectModules(config,'chinese',draft,'运营管理员','2026-11-29T03:04:05.000Z')
+ saveSubjectConfig(config,'chinese',{name:page.name,modules:draft},'运营管理员','2026-11-29T03:04:05.000Z')
  const restored=readStored(writeStored({config,revision:2})).config,saved=restored.pages.find(p=>p.id==='chinese')!
  assert.equal(saved.updatedAt,'2026-11-29T03:04:05.000Z');assert.equal(saved.updatedBy,'运营管理员')
  assert.equal(saved.modules.find(m=>m.kind==='course')!.options.actionText,'立即体验')
  assert.deepEqual(restored.pages.filter(p=>p.id!=='chinese'),before.pages.filter(p=>p.id!=='chinese'))
  const validSaved=clone(restored)
- assert.throws(()=>saveSubjectModules(restored,'chinese',draft.slice(0,1),'其他操作人','2026-11-29T04:05:06.000Z'),/不完整/)
+ assert.throws(()=>saveSubjectConfig(restored,'chinese',{name:page.name,modules:draft.slice(0,1)},'其他操作人','2026-11-29T04:05:06.000Z'),/不完整/)
  assert.deepEqual(restored,validSaved)
- saveSubjectModules(restored,'chinese',configModules(saved),'另一位管理员','2026-11-29T05:06:07.000Z')
+ saveSubjectConfig(restored,'chinese',{name:saved.name,modules:configModules(saved)},'另一位管理员','2026-11-29T05:06:07.000Z')
  const latest=readStored(writeStored({config:restored,revision:3})).config.pages.find(p=>p.id==='chinese')!
  assert.equal(latest.updatedAt,'2026-11-29T05:06:07.000Z');assert.equal(latest.updatedBy,'另一位管理员')
  assert.deepEqual(latest.modules,saved.modules)
@@ -312,7 +312,7 @@ test('teacher subject filtering replaces old teacher lists and preserves all oth
  assert.deepEqual(teacherSubjectsOf(page),['3037'])
  draft.find(m=>m.kind==='course')!.options.courseId='trial-math'
  draft.find(m=>m.kind==='teachers')!.options.teacherSubjects=['3036']
- saveSubjectModules(config,'math',draft,'运营管理员','2026-11-29T06:07:08.000Z')
+ saveSubjectConfig(config,'math',{name:page.name,modules:draft},'运营管理员','2026-11-29T06:07:08.000Z')
  const restored=readStored(writeStored({config,revision:2})).config,saved=restored.pages.find(p=>p.id==='math')!
  assert.deepEqual(teacherSubjectsOf(saved),['3036'])
  assert.equal(saved.modules.find(m=>m.kind==='course')!.options.courseId,'trial-math')
@@ -330,12 +330,62 @@ test('teacher subject filtering replaces old teacher lists and preserves all oth
  assert.deepEqual(restored.bindings,before.bindings);assert.deepEqual(restored.teachers,before.teachers)
  const valid=clone(restored),invalid=clone(configModules(saved))
  invalid.find(m=>m.kind==='teachers')!.options.teacherSubjects=['missing']
- assert.throws(()=>saveSubjectModules(restored,'math',invalid,'另一位管理员'),/请选择老师学科/)
+ assert.throws(()=>saveSubjectConfig(restored,'math',{name:saved.name,modules:invalid},'另一位管理员'),/请选择老师学科/)
  assert.deepEqual(restored,valid)
  invalid.find(m=>m.kind==='teachers')!.options.teacherSubjects=['3037']
  invalid.find(m=>m.kind==='course')!.options.courseId='ai-chinese'
- assert.throws(()=>saveSubjectModules(restored,'math',invalid,'另一位管理员'),/不属于当前学科/)
+ assert.throws(()=>saveSubjectConfig(restored,'math',{name:saved.name,modules:invalid},'另一位管理员'),/不属于当前学科/)
  assert.deepEqual(restored,valid)
+})
+
+test('custom subject titles save with configuration, survive reloads and keep stable subject identities',()=>{
+ const config=makeSeed(),before=clone(config)
+ const originalTitles=config.pages.filter(page=>page.id!=='home').map(page=>page.name)
+ assert.deepEqual(originalTitles,['数学','语文','英语','物化生','政史地'])
+ for(const page of config.pages.filter(page=>page.id!=='home')){
+  const old=clone(config),draft={name:'  自定义 · 综合思维 / Custom 2026  ',modules:clone(configModules(page))}
+  // Combined subjects need the existing explicit teacher choice before any whole-page save.
+  draft.modules.find(module=>module.kind==='teachers')!.options.teacherSubjects=['3037','3036']
+  assert.deepEqual(config,old)
+  saveSubjectConfig(config,page.id,draft,'标题测试','2026-12-01T11:00:00.000Z')
+  assert.equal(page.name,'自定义 · 综合思维 / Custom 2026')
+  assert.equal(page.updatedAt,'2026-12-01T11:00:00.000Z');assert.equal(page.updatedBy,'标题测试')
+  assert.deepEqual(config.pages.filter(value=>value.id!==page.id),old.pages.filter(value=>value.id!==page.id))
+  assert.deepEqual(config.courses,old.courses);assert.deepEqual(config.teachers,old.teachers);assert.deepEqual(config.bindings,old.bindings)
+  const restored=readStored(writeStored({config,revision:10}))
+  assert.deepEqual(restored.config,config);assert.equal(restored.revision,10)
+  assert.deepEqual(readStored(writeStored(restored)),restored)
+  draft.name='取消时的标题';assert.equal(page.name,'自定义 · 综合思维 / Custom 2026')
+ }
+ assert.deepEqual(config.pages.map(page=>page.id),before.pages.map(page=>page.id))
+ assert.deepEqual(config.pages[0],before.pages[0])
+ const math=config.pages.find(page=>page.id==='math')!,snapshot=clone(config)
+ const crossSubject={name:'语文',modules:clone(configModules(math))}
+ crossSubject.modules.find(module=>module.kind==='course')!.options.courseId='ai-chinese'
+ assert.throws(()=>saveSubjectConfig(config,'math',crossSubject,'测试'),/不属于当前学科/)
+ assert.deepEqual(config,snapshot)
+})
+
+test('subject title validation and failed storage leave all fields and modification records unchanged',()=>{
+ const config=makeSeed(),page=config.pages.find(page=>page.id==='math')!,before=clone(config)
+ const draft={name:'新标题',modules:clone(configModules(page))}
+ draft.modules.find(module=>module.kind==='course')!.options.courseId='trial-math'
+ for(const name of ['', '  \n\t ',null,42]){
+  const invalid=clone(draft);Object.assign(invalid,{name})
+  assert.throws(()=>saveSubjectConfig(config,'math',invalid,'测试'),/请填写学科标题/)
+  assert.deepEqual(config,before)
+ }
+ const invalidTeachers=clone(draft)
+ invalidTeachers.modules.find(module=>module.kind==='teachers')!.options.teacherSubjects=[]
+ assert.throws(()=>saveSubjectConfig(config,'math',invalidTeachers,'测试'),/请选择老师学科/)
+ assert.deepEqual(config,before)
+ const current={config,revision:3}
+ assert.throws(()=>persistChange(current,next=>saveSubjectConfig(next,'math',draft,'测试'),()=>{throw Error('模拟存储失败')}),/模拟存储失败/)
+ assert.deepEqual(current,{config:before,revision:3})
+ saveSubjectConfig(config,'math',draft,'测试')
+ assert.equal(page.name,'新标题')
+ assert.equal(configModules(page).find(module=>module.kind==='course')!.options.courseId,'trial-math')
+ assert.equal(page.updatedBy,'测试')
 })
 
 test('reading old teacher lists removes restrictions without fabricating modification records',()=>{
@@ -355,7 +405,7 @@ test('multiple teacher subjects save atomically, deduplicate codes and survive r
  const draft=clone(configModules(page)),options=draft.find(m=>m.kind==='teachers')!.options
  options.teacherSubjects=['3039','3040','3039','3041']
  assert.deepEqual(config,before) // The dialog owns a copy; cancellation discards it.
- saveSubjectModules(config,'science',draft,'运营管理员','2026-11-30T06:07:08.000Z')
+ saveSubjectConfig(config,'science',{name:page.name,modules:draft},'运营管理员','2026-11-30T06:07:08.000Z')
  const restored=readStored(writeStored({config,revision:7})).config,saved=restored.pages.find(p=>p.id==='science')!
  assert.deepEqual(teacherSubjectsOf(saved),['3039','3040','3041'])
  assert.ok(!('teacherSubject' in saved.modules.find(m=>m.kind==='teachers')!.options))
@@ -365,7 +415,7 @@ test('multiple teacher subjects save atomically, deduplicate codes and survive r
  const valid=clone(restored)
  for(const values of [[],['3039','missing']]){
   const invalid=clone(configModules(saved));invalid.find(m=>m.kind==='teachers')!.options.teacherSubjects=values
-  assert.throws(()=>saveSubjectModules(restored,'science',invalid,'其他账号'),/请选择老师学科|无效选项/)
+  assert.throws(()=>saveSubjectConfig(restored,'science',{name:saved.name,modules:invalid},'其他账号'),/请选择老师学科|无效选项/)
   assert.deepEqual(restored,valid)
  }
  options.teacherSubjects!.push('3036')
@@ -394,7 +444,7 @@ test('teacher subject dictionary uses the supplied codes and all 14 choices can 
  const config=makeSeed(),page=config.pages.find(p=>p.id==='math')!
  for(const [code] of expected){
   const draft=clone(configModules(page));draft.find(m=>m.kind==='teachers')!.options.teacherSubjects=[code!]
-  saveSubjectModules(config,'math',draft,'运营管理员')
+  saveSubjectConfig(config,'math',{name:page.name,modules:draft},'运营管理员')
   const restored=readStored(writeStored({config,revision:1})).config.pages.find(p=>p.id==='math')!
   assert.deepEqual(teacherSubjectsOf(restored),[code])
   assert.deepEqual(restored.modules.find(m=>m.kind==='teachers')!.options.teacherSubjects,[code])
@@ -417,7 +467,7 @@ test('legacy individual subjects migrate to codes while combined subjects requir
   assert.equal(page.updatedAt,undefined);assert.equal(page.updatedBy,undefined)
   if(!expected[page.id]!.length){
    const snapshot=clone(restored),draft=clone(configModules(page))
-   assert.throws(()=>saveSubjectModules(restored,page.id,draft,'运营管理员'),/请选择老师学科/)
+   assert.throws(()=>saveSubjectConfig(restored,page.id,{name:page.name,modules:draft},'运营管理员'),/请选择老师学科/)
    assert.deepEqual(restored,snapshot)
   }
  }
@@ -571,7 +621,7 @@ test('home visibility saves per module, follows item identity and keeps content,
 test('clearing the optional subject course stores an explicit empty string',()=>{
  const config=makeSeed(),page=config.pages.find(page=>page.id==='math')!,draft=clone(configModules(page))
  Object.assign(draft.find(module=>module.kind==='course')!.options,{courseId:undefined})
- saveSubjectModules(config,'math',draft,'测试运营')
+ saveSubjectConfig(config,'math',{name:page.name,modules:draft},'测试运营')
  assert.equal(page.modules.find(module=>module.kind==='course')!.options.courseId,'')
 })
 

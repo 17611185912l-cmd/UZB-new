@@ -70,9 +70,11 @@ export function configModules(page:PageConfig):PageModule[]{
   return module?[module]:[]
  }).sort((a,b)=>a.sort-b.sort)
 }
-export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:PageModule[],operator:string,savedAt=new Date().toISOString()):void {
+export function saveSubjectConfig(state:ConfigState,pageId:PageKey,draft:Pick<PageConfig,'name'|'modules'>,operator:string,savedAt=new Date().toISOString()):void {
  const page=state.pages.find(p=>p.id===pageId)
  if(!page||pageId==='home')throw Error('学科配置不存在')
+ if(typeof draft.name!=='string'||!draft.name.trim())throw Error('请填写学科标题')
+ const {modules}=draft
  const current=configModules(page)
  if(current.length!==2||modules.length!==2||current.some(m=>modules.filter(v=>v.id===m.id&&v.kind===m.kind).length!==1))throw Error('学科配置不完整，请重新打开后保存')
  const teachers=modules.find(m=>m.kind==='teachers')!
@@ -92,6 +94,7 @@ export function saveSubjectModules(state:ConfigState,pageId:PageKey,modules:Page
  savedTeachers.options=withoutTeacherIds(savedTeachers.options)
  delete savedTeachers.options.teacherSubject
  savedTeachers.options.teacherSubjects=selectedSubjects
+ page.name=draft.name.trim()
  page.modules=page.modules.map(m=>saved.get(m.id)??m)
  page.updatedAt=savedAt
  page.updatedBy=operator

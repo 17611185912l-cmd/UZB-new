@@ -122,7 +122,10 @@ button, input, textarea { font-family: inherit; }
 .module-dialog .el-dialog__body { padding: 12px 24px 20px; }
 .module-dialog .table-toolbar { padding-top: 0; min-height: 44px; }
 .subject-config-dialog .el-dialog__body { padding-top: 4px; padding-bottom: 0; }
+.subject-config-dialog .el-dialog__title { display: block; padding-right: 28px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .association-title { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 16px; line-height: 24px; padding-right: 28px; }
+.association-title .el-tag { max-width: 100%; }
+.association-title .el-tag__content { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .center-teachers-dialog .el-dialog__body, .teacher-candidates-dialog .el-dialog__body { padding-top: 0; padding-bottom: 0; }
 .center-teachers-dialog .table-toolbar { padding-top: 0; padding-bottom: 16px; }
 .association-query { display: flex; align-items: center; flex-wrap: wrap; gap: 0 16px; }
