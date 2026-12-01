@@ -3,7 +3,7 @@ export type TeacherType = 'backbone' | 'professional'
 export interface Center {id:string;name:string;province:string;city:string;district:string;address:string;landmark:string;lat:number;lng:number;phone:string;hours:string;manager:string;subjects:string[];sort:number;description:string}
 export interface Teacher {id:string;name:string;type:TeacherType;avatar:string;school:string;experience:number;subjects:string[];grades:string[];bio:string;verified:boolean}
 export interface Binding {id:string;centerId:string;teacherId:string;recommended:boolean;sort:number}
-export interface Course {id:string;name:string;subject:string;subtitle:string;image:string;price:number;originalPrice:number;unit:string;minutes:number;mode:string;grades:string[];centerIds:string[];tags:string[];actionText:string;target:string}
+export interface Course {id:string;name:string;subject:string;subtitle:string;image:string;price:number;originalPrice:number;unit:string;minutes:number;mode:string;grades:string[];centerIds:string[];tags:string[];actionText:string;target:string;category?:string;type?:'trial'|'formal'}
 export type LinkType = 'none'|'subject'|'course'|'page'|'url'|'miniapp'
 export interface ContentItem {id:string;name:string;subtitle?:string;image:string;icon:string;color:string;textColor:string;badge:string;linkType:LinkType;target:string;courseId:string;sort:number}
 // Historical fields remain in the storage envelope; current forms edit only their visible fields.
