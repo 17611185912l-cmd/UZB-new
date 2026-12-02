@@ -5,6 +5,7 @@ export const uid=(prefix='item')=>`${prefix}-${Date.now().toString(36)}-${Math.r
 export const newCenter=():Center=>({id:uid('center'),name:'',province:'陕西省',city:'西安市',district:'',address:'',landmark:'',lat:0,lng:0,phone:'',manager:'',hours:'',description:'',sort:50,subjects:subjects.map(subject=>subject.value)})
 const options=():ModuleOptions=>({title:'',subtitle:'',actionText:'',target:'',showAll:true,sticky:true,followHome:true,sortBy:'manual',limit:20,courseId:'',background:'#ffffff',textColor:'#333333',showAvatar:true,showExperience:true,showSchool:true,showType:true,showSubjects:true,showBio:true,emptyTitle:'暂无符合条件的教员',emptyText:'试试调整学习中心、教师类型或年级'})
 const item=(name:string,extra:Partial<ContentItem>={}):ContentItem=>({id:uid(),name,subtitle:'',image:'',icon:'Reading',color:'#eef5ff',textColor:'#334155',badge:'',target:'',courseId:'',sort:10,...extra})
+export const newTeacherCategory=():ContentItem=>item('',{visible:true})
 const moduleOf=(kind:ModuleKind,name:string,description:string,sort:number,items:ContentItem[]=[],extra:Partial<ModuleOptions>={}):PageModule=>({id:uid(kind),kind,name,description,sort,options:{...options(),...extra},items:items.map((i,n)=>({...i,sort:(n+1)*10}))})
 const homeModules=()=>[
  moduleOf('location','定位与学习中心','顶部定位文案、学习中心标签与选择入口',10,[],{title:'选择学习中心',subtitle:'当前位置',actionText:'手动选择地区'}),

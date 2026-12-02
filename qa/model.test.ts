@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {makeSeed,newCenter} from '../src/data.ts'
+import {makeSeed,newCenter,newTeacherCategory} from '../src/data.ts'
 import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectConfig,teacherSubjectsOf,teacherSubjects,centerDeleteReason,deleteCenter,homeItemIssue,saveCenter,candidateReason,addTeacherBindings} from '../src/model.ts'
 import {readStored,writeStored,persistChange} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
@@ -214,6 +214,54 @@ test('trial subtitles are removed on load and save while retaining course data a
  assert.ok(updated.items.every(item=>!('subtitle' in item)))
  assert.deepEqual(updated.items,expected.items);assert.deepEqual(migrated.config.courses,before.courses)
  assert.equal(draft.items[0]!.subtitle,'旧客户端重新带入的副标题')
+})
+
+test('navigation icon migration retains the old unselected image without inventing or overwriting selected icons',()=>{
+ const config=makeSeed(),navigation=config.pages[0]!.modules.find(module=>module.kind==='navigation')!
+ assert.ok(navigation.items.every(item=>item.selectedImage===''))
+ navigation.items.forEach((item,index)=>{item.image=`data:image/png;base64,legacy-${index}`;delete item.selectedImage})
+ navigation.items[1]!.selectedImage='data:image/png;base64,configured-selected'
+ navigation.items[2]!.selectedImage=''
+ navigation.updatedAt='2026-12-01T01:02:03.000Z';navigation.updatedBy='历史运营'
+ const before=clone(config),expected=clone(config)
+ expected.pages[0]!.modules.find(module=>module.kind==='navigation')!.items.forEach(item=>item.selectedImage??='')
+ const restored=readStored(JSON.stringify({config,revision:7}))
+ assert.deepEqual(restored,{config:expected,revision:7})
+ assert.deepEqual(readStored(writeStored(restored)),restored)
+ assert.deepEqual(config,before)
+ assert.ok(restored.config.pages[0]!.modules.filter(module=>['subjects','features','trials'].includes(module.kind)).every(module=>module.items.every(item=>!('selectedImage' in item))))
+})
+
+test('navigation selected and unselected icons save independently with item order and visibility, and failures stay atomic',()=>{
+ const config=makeSeed(),navigation=config.pages[0]!.modules.find(module=>module.kind==='navigation')!,before=clone(config)
+ const draft=clone(navigation)
+ draft.items.forEach((item,index)=>{
+  item.selectedImage=`data:image/svg+xml;base64,selected-${index}`
+  item.image=`data:image/png;base64,unselected-${index}`
+ })
+ draft.items[0]!.visible=false
+ draft.items.reverse();draft.items.forEach((item,index)=>item.sort=(index+1)*10)
+ assert.deepEqual(config,before)
+ saveHomeModule(config,draft,'图标测试','2026-12-02T01:02:03.000Z')
+ const saved=config.pages[0]!.modules.find(module=>module.id===navigation.id)!
+ assert.deepEqual(saved.items,draft.items)
+ assert.equal(saved.updatedAt,'2026-12-02T01:02:03.000Z');assert.equal(saved.updatedBy,'图标测试')
+ assert.deepEqual(config.pages[0]!.modules.filter(module=>module.id!==navigation.id),before.pages[0]!.modules.filter(module=>module.id!==navigation.id))
+ assert.deepEqual(config.pages.slice(1),before.pages.slice(1));assert.deepEqual(config.courses,before.courses)
+ assert.deepEqual(config.teachers,before.teachers);assert.deepEqual(config.bindings,before.bindings)
+ const restored=readStored(writeStored({config,revision:8}))
+ assert.deepEqual(restored.config,config)
+ const edit=clone(saved),oldUnselected=edit.items[0]!.image
+ edit.items[0]!.selectedImage='data:image/png;base64,replaced-selected'
+ saveHomeModule(restored.config,edit,'图标测试')
+ const current=restored.config.pages[0]!.modules.find(module=>module.id===navigation.id)!
+ assert.equal(current.items[0]!.selectedImage,edit.items[0]!.selectedImage);assert.equal(current.items[0]!.image,oldUnselected)
+ const valid=clone(restored),invalid=clone(current)
+ invalid.items[0]!.selectedImage='data:image/png;base64,not-saved';invalid.items[0]!.target='https://'
+ assert.throws(()=>saveHomeModule(restored.config,invalid,'失败测试'),/网页链接/)
+ assert.deepEqual(restored,valid)
+ assert.throws(()=>persistChange(restored,next=>saveHomeModule(next,edit,'失败测试'),()=>{throw Error('存储失败')}),/存储失败/)
+ assert.deepEqual(restored,valid)
 })
 
 test('saving a home module records its editor and time with its images, preserving other modules and reloads',()=>{
@@ -589,6 +637,57 @@ test('home item visibility defaults to shown and preserves explicit hidden flags
  }
  assert.deepEqual(restored,{config:expected,revision:6})
  assert.deepEqual(readStored(writeStored(restored)),restored);assert.deepEqual(config,before)
+})
+
+test('teacher categories can be created from an empty list and appended without changing other modules',()=>{
+ const config=makeSeed(),module=config.pages[0]!.modules.find(module=>module.kind==='teacherTabs')!
+ module.items=[]
+ const before=clone(config),draft=clone(module),created=newTeacherCategory()
+ assert.equal(created.name,'');assert.equal(created.target,'');assert.equal(created.visible,true)
+ draft.items.push(created)
+ assert.throws(()=>saveHomeModule(config,draft,'测试'),/请填写标题/)
+ assert.deepEqual(config,before)
+ created.name='小学推荐老师'
+ assert.throws(()=>saveHomeModule(config,draft,'测试'),/分类编码/)
+ assert.deepEqual(config,before)
+ created.target='recommended';created.sort=10
+ saveHomeModule(config,draft,'新增测试','2026-12-02T02:00:00.000Z')
+ const saved=config.pages[0]!.modules.find(current=>current.id===module.id)!
+ assert.deepEqual(saved.items,[created]);assert.equal(saved.updatedBy,'新增测试')
+ const second=newTeacherCategory();second.name='另一个推荐入口';second.target='recommended';second.sort=20
+ assert.notEqual(second.id,created.id)
+ const append=clone(saved);append.items.push(second)
+ saveHomeModule(config,append,'新增测试')
+ const restored=readStored(writeStored({config,revision:3})).config
+ assert.deepEqual(restored.pages[0]!.modules.find(current=>current.id===module.id)!.items,[created,second])
+ assert.deepEqual(restored.pages[0]!.modules.filter(current=>current.id!==module.id),before.pages[0]!.modules.filter(current=>current.id!==module.id))
+ assert.deepEqual(restored.pages.slice(1),before.pages.slice(1));assert.deepEqual(restored.teachers,before.teachers);assert.deepEqual(restored.bindings,before.bindings)
+})
+
+test('new category cancellation and failures preserve existing identities and fixed modules still reject additions',()=>{
+ const config=makeSeed(),module=config.pages[0]!.modules.find(module=>module.kind==='teacherTabs')!,before=clone(config)
+ const draft=clone(module),created=newTeacherCategory();created.name='自定义分类';created.target='backbone';created.sort=50
+ draft.items.push(created)
+ assert.deepEqual(config,before)
+ for(const mutate of [
+  (value:typeof module)=>{value.items[0]!.id='replaced-id'},
+  (value:typeof module)=>{value.items.pop();value.items.pop()},
+  (value:typeof module)=>{value.items[value.items.length-1]!.id=value.items[0]!.id},
+  (value:typeof module)=>{value.items[value.items.length-1]!.id=' '},
+  (value:typeof module)=>{value.items[value.items.length-1]!.target='unknown-category'}
+ ]){
+  const invalid=clone(draft);mutate(invalid)
+  assert.throws(()=>saveHomeModule(config,invalid,'失败测试'))
+  assert.deepEqual(config,before)
+ }
+ const current={config,revision:4}
+ assert.throws(()=>persistChange(current,next=>saveHomeModule(next,draft,'失败测试'),()=>{throw Error('存储失败')}),/存储失败/)
+ assert.deepEqual(current,{config:before,revision:4})
+ for(const fixed of configModules(config.pages[0]!).filter(module=>module.kind!=='teacherTabs')){
+  const invalid=clone(fixed);invalid.items.push(newTeacherCategory())
+  assert.throws(()=>saveHomeModule(config,invalid,'失败测试'),/不支持新增或删除/)
+  assert.deepEqual(config,before)
+ }
 })
 
 test('home visibility saves per module, follows item identity and keeps content, cancellation and failures isolated',()=>{
