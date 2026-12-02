@@ -2,7 +2,7 @@
 import {computed,ref} from 'vue'
 import type {PageConfig,PageModule} from '../types'
 import {state,commit,canEdit,operatorName} from '../store'
-import {configModules,saveHomeModule,saveSubjectConfig} from '../model'
+import {configModules,saveHomeModule,saveSubjectConfig,teacherSubjectsOf,teacherSubjects,labelOf} from '../model'
 import {execute} from '../actions'
 import ModuleEditor from '../components/module-editor.vue'
 import ContextGuide from '../components/context-guide.vue'
@@ -19,6 +19,9 @@ function editSubject(subject:PageConfig){activeSubject.value=subject;subjectOpen
 function courseName(subject:PageConfig){
  const courseId=configModules(subject).find(m=>m.kind==='course')?.options.courseId
  return state.config.courses.find(c=>c.id===courseId)?.name||'未关联课程'
+}
+function associatedSubjects(subject:PageConfig){
+ return teacherSubjectsOf(subject).map(value=>labelOf(value,teacherSubjects)).join('、')||'未配置'
 }
 async function save(module:PageModule){
  if(await execute(()=>commit(d=>saveHomeModule(d,module,operatorName.value))))editOpen.value=false
@@ -39,7 +42,8 @@ function modifiedTime(value?:string){if(!value)return '—';const date=new Date(
    <div class="table-toolbar"><h1>{{subjectMode?'学科内页配置':'首页配置'}}</h1></div>
    <el-table v-if="subjectMode" :data="subjectRows" row-key="id">
     <el-table-column prop="name" label="学科标题" min-width="120" show-overflow-tooltip/>
-    <el-table-column label="关联课程" min-width="300" show-overflow-tooltip><template #default="{row}">{{courseName(row)}}</template></el-table-column>
+    <el-table-column label="关联课程" min-width="260" show-overflow-tooltip><template #default="{row}">{{courseName(row)}}</template></el-table-column>
+    <el-table-column label="关联科目" min-width="160" show-overflow-tooltip><template #default="{row}">{{associatedSubjects(row)}}</template></el-table-column>
     <el-table-column label="修改时间" width="190"><template #default="{row}">{{modifiedTime(row.updatedAt)}}</template></el-table-column>
     <el-table-column label="修改人" width="130"><template #default="{row}">{{row.updatedBy||'—'}}</template></el-table-column>
     <el-table-column label="操作" align="center" header-align="center" width="140" fixed="right"><template #default="{row}"><el-button link type="primary" @click="editSubject(row)">{{canEdit?'配置':'查看'}}</el-button></template></el-table-column>
