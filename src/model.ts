@@ -109,7 +109,7 @@ export function saveHomeModule(state:ConfigState,module:PageModule,operator:stri
  if(saved.items.some(item=>item.visible!==undefined&&typeof item.visible!=='boolean'))throw Error('显示开关值无效')
  saved.items=saved.items.map(item=>normalizeHomeItem(state,saved.kind,item))
  const current=page.modules[index]!
- if(new Set(saved.items.map(item=>item.id)).size!==saved.items.length||saved.items.some(item=>typeof item.id!=='string'||!item.id.trim())||current.items.some(item=>!saved.items.some(value=>value.id===item.id))||(saved.kind!=='teacherTabs'&&saved.items.length!==current.items.length))throw Error(saved.kind==='teacherTabs'?'分类条目标识重复或已有条目缺失，请重新打开后保存':'本期不支持新增或删除内容条目，请重新打开后保存')
+ if(new Set(saved.items.map(item=>item.id)).size!==saved.items.length||saved.items.some(item=>typeof item.id!=='string'||!item.id.trim())||(saved.kind!=='teacherTabs'&&(saved.items.length!==current.items.length||current.items.some(item=>!saved.items.some(value=>value.id===item.id)))))throw Error(saved.kind==='teacherTabs'?'分类条目标识重复或无效，请重新打开后保存':'本期不支持新增或删除内容条目，请重新打开后保存')
  for(const item of saved.items){const issue=homeItemIssue(state,saved.kind,item);if(issue)throw Error(`${item.name||'内容条目'}：${issue}`)}
  if(saved.kind!=='teacherTabs')saved.items.forEach(item=>item.target=item.target.trim())
  saved.name=homeModuleNames[saved.kind]!

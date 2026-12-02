@@ -664,14 +664,12 @@ test('teacher categories can be created from an empty list and appended without 
  assert.deepEqual(restored.pages.slice(1),before.pages.slice(1));assert.deepEqual(restored.teachers,before.teachers);assert.deepEqual(restored.bindings,before.bindings)
 })
 
-test('new category cancellation and failures preserve existing identities and fixed modules still reject additions',()=>{
+test('new category cancellation and failures preserve saved data and fixed modules still reject additions',()=>{
  const config=makeSeed(),module=config.pages[0]!.modules.find(module=>module.kind==='teacherTabs')!,before=clone(config)
  const draft=clone(module),created=newTeacherCategory();created.name='自定义分类';created.target='backbone';created.sort=50
  draft.items.push(created)
  assert.deepEqual(config,before)
  for(const mutate of [
-  (value:typeof module)=>{value.items[0]!.id='replaced-id'},
-  (value:typeof module)=>{value.items.pop();value.items.pop()},
   (value:typeof module)=>{value.items[value.items.length-1]!.id=value.items[0]!.id},
   (value:typeof module)=>{value.items[value.items.length-1]!.id=' '},
   (value:typeof module)=>{value.items[value.items.length-1]!.target='unknown-category'}
@@ -685,6 +683,46 @@ test('new category cancellation and failures preserve existing identities and fi
  assert.deepEqual(current,{config:before,revision:4})
  for(const fixed of configModules(config.pages[0]!).filter(module=>module.kind!=='teacherTabs')){
   const invalid=clone(fixed);invalid.items.push(newTeacherCategory())
+  assert.throws(()=>saveHomeModule(config,invalid,'失败测试'),/不支持新增或删除/)
+  assert.deepEqual(config,before)
+ }
+})
+
+test('teacher category deletion saves only the intended remaining items and allows an empty list across reloads',()=>{
+ const config=makeSeed(),module=config.pages[0]!.modules.find(module=>module.kind==='teacherTabs')!,before=clone(config)
+ const draft=clone(module),deleted=draft.items.splice(1,1)[0]!
+ draft.items.forEach((item,index)=>item.sort=(index+1)*10)
+ assert.deepEqual(config,before) // Removing from the dialog copy can still be canceled.
+ saveHomeModule(config,draft,'删除测试','2026-12-02T04:00:00.000Z')
+ const saved=config.pages[0]!.modules.find(value=>value.id===module.id)!
+ assert.deepEqual(saved.items,draft.items);assert.ok(!saved.items.some(item=>item.id===deleted.id))
+ assert.equal(saved.updatedAt,'2026-12-02T04:00:00.000Z');assert.equal(saved.updatedBy,'删除测试')
+ assert.deepEqual(config.pages[0]!.modules.filter(value=>value.id!==module.id),before.pages[0]!.modules.filter(value=>value.id!==module.id))
+ assert.deepEqual(config.pages.slice(1),before.pages.slice(1));assert.deepEqual(config.teachers,before.teachers)
+ assert.deepEqual(config.bindings,before.bindings);assert.deepEqual(config.courses,before.courses)
+ const empty=clone(saved);empty.items=[]
+ saveHomeModule(config,empty,'删除测试')
+ const restored=readStored(writeStored({config,revision:6}))
+ const restoredModule=restored.config.pages[0]!.modules.find(value=>value.id===module.id)!
+ assert.deepEqual(restoredModule.items,[]);assert.deepEqual(restoredModule.options,module.options)
+ assert.deepEqual(readStored(writeStored(restored)),restored)
+ const recreated=clone(restoredModule),item=newTeacherCategory()
+ item.name='重新新增';item.target='recommended';recreated.items.push(item)
+ saveHomeModule(restored.config,recreated,'新增测试')
+ assert.deepEqual(readStored(writeStored(restored)).config.pages[0]!.modules.find(value=>value.id===module.id)!.items,[item])
+})
+
+test('category deletion failures do not partially remove items and fixed modules still reject removal',()=>{
+ const config=makeSeed(),module=config.pages[0]!.modules.find(value=>value.kind==='teacherTabs')!,before=clone(config)
+ const draft=clone(module);draft.items.shift();draft.items[0]!.target='invalid-category'
+ assert.throws(()=>saveHomeModule(config,draft,'失败测试'),/分类编码/)
+ assert.deepEqual(config,before)
+ draft.items[0]!.target='backbone'
+ const current={config,revision:4}
+ assert.throws(()=>persistChange(current,next=>saveHomeModule(next,draft,'失败测试'),()=>{throw Error('写入失败')}),/写入失败/)
+ assert.deepEqual(current,{config:before,revision:4})
+ for(const fixed of configModules(config.pages[0]!).filter(value=>value.kind!=='teacherTabs')){
+  const invalid=clone(fixed);invalid.items.pop()
   assert.throws(()=>saveHomeModule(config,invalid,'失败测试'),/不支持新增或删除/)
   assert.deepEqual(config,before)
  }

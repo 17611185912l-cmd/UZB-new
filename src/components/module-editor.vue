@@ -10,11 +10,13 @@ import ContextGuide from './context-guide.vue'
 import CourseAssociationField from './course-association-field.vue'
 import {publicAssetUrl} from '../public-assets'
 import {newTeacherCategory} from '../data'
+import {confirmAction} from '../actions'
 
 const props=defineProps<{modelValue:boolean;module:PageModule|null}>()
 const emit=defineEmits<{'update:modelValue':[value:boolean];save:[module:PageModule]}>()
 const draft=ref<PageModule>()
 const editItem=ref(false),itemDraft=ref<ContentItem>(),itemIndex=ref(0),itemForm=ref<FormInstance>(),itemSaving=ref(false)
+const deletePending=ref(false)
 const imageFields=computed(()=>draft.value?.kind==='teacherTabs'?[]:draft.value?.kind==='navigation'?[
  {key:'selectedImage' as const,label:'选中图标',width:100},
  {key:'image' as const,label:'未选中图标',width:100}
@@ -30,6 +32,17 @@ async function addCategory(){
  if(!canEdit.value||busy.value||draft.value?.kind!=='teacherTabs')return
  itemIndex.value=-1;itemDraft.value=newTeacherCategory();editItem.value=true
  await nextTick();itemForm.value?.clearValidate()
+}
+async function removeCategory(item:ContentItem){
+ if(!canEdit.value||busy.value||deletePending.value||draft.value?.kind!=='teacherTabs')return
+ const current=draft.value
+ deletePending.value=true
+ try{
+  if(!await confirmAction(`将删除教师分类「${item.name}」。保存模块后生效，取消模块可恢复；不会删除老师资料或中心关联。`,'删除教师分类','teacher-category-delete'))return
+  if(!canEdit.value||busy.value||!props.modelValue||draft.value!==current)return
+  current.items=current.items.filter(value=>value.id!==item.id)
+  current.items.forEach((value,index)=>value.sort=(index+1)*10)
+ }finally{deletePending.value=false}
 }
 async function saveItem(){
  if(!canEdit.value||busy.value||itemSaving.value||!draft.value||!itemDraft.value)return
@@ -77,12 +90,12 @@ function save(){
    </el-form>
    <div>
     <div class="table-toolbar"><b>内容条目</b><el-button v-if="draft.kind==='teacherTabs'" type="primary" :disabled="!canEdit||busy" @click="addCategory">新增分类</el-button></div>
-    <el-table :data="draft.items">
+    <el-table :data="draft.items" row-key="id">
      <el-table-column prop="name" label="标题" min-width="160"/>
      <el-table-column v-for="field in imageFields" :key="field.key" :label="field.label" :width="field.width"><template #default="{row}"><el-image v-if="row[field.key]" :src="publicAssetUrl(row[field.key])" :alt="`${row.name}${field.label}`" fit="contain" class="item-thumbnail"><template #error><span class="item-thumbnail-placeholder">加载失败</span></template></el-image><span v-else class="item-thumbnail"><span class="item-thumbnail-placeholder">未上传</span></span></template></el-table-column>
      <el-table-column label="显示" width="90"><template #default="{row}"><el-switch v-model="row.visible" :aria-label="`${row.name}显示`" inline-prompt active-text="显示" inactive-text="隐藏" :disabled="!canEdit||busy"/></template></el-table-column>
      <el-table-column label="排序" width="90"><template #default="{$index}"><el-tooltip content="上移"><el-button link :icon="ArrowUp" :disabled="$index===0||!canEdit||busy" @click="move($index,-1)"/></el-tooltip><el-tooltip content="下移"><el-button link :icon="ArrowDown" :disabled="$index===draft.items.length-1||!canEdit||busy" @click="move($index,1)"/></el-tooltip></template></el-table-column>
-     <el-table-column label="操作" align="center" header-align="center" width="130"><template #default="{$index}"><el-button link type="primary" :disabled="!canEdit" @click="edit($index)">编辑</el-button></template></el-table-column>
+     <el-table-column label="操作" align="center" header-align="center" width="130"><template #default="{row,$index}"><el-button link type="primary" :disabled="!canEdit||busy" @click="edit($index)">编辑</el-button><el-button v-if="draft.kind==='teacherTabs'" link type="danger" :disabled="!canEdit||busy||deletePending" @click="removeCategory(row)">删除</el-button></template></el-table-column>
     </el-table>
    </div>
   </template>
