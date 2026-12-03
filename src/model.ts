@@ -80,12 +80,11 @@ export function saveSubjectConfig(state:ConfigState,pageId:PageKey,draft:Pick<Pa
  const current=configModules(page)
  if(current.length!==2||modules.length!==2||current.some(m=>modules.filter(v=>v.id===m.id&&v.kind===m.kind).length!==1))throw Error('学科配置不完整，请重新打开后保存')
  const teachers=modules.find(m=>m.kind==='teachers')!
- const courseId=modules.find(m=>m.kind==='course')!.options.courseId||''
- if(courseId){
-  const course=state.courses.find(c=>c.id===courseId)
-  if(!course)throw Error('关联课程不存在')
-  if(course.subject!==pageId)throw Error('关联课程不属于当前学科')
- }
+ const courseId=modules.find(m=>m.kind==='course')!.options.courseId
+ if(typeof courseId!=='string'||!courseId.trim())throw Error('请选择关联课程')
+ const course=state.courses.find(c=>c.id===courseId)
+ if(!course)throw Error('关联课程不存在')
+ if(course.subject!==pageId)throw Error('关联课程不属于当前学科')
  const values=subjectValues(teachers.options,pageId)
  const selectedSubjects=subjectCodes(values)
  if(!selectedSubjects.length)throw Error('请选择老师学科')

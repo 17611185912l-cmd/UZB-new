@@ -5,6 +5,13 @@ import {bindingIssue,eligibility,clone,configModules,saveHomeModule,saveSubjectC
 import {readStored,writeStored,persistChange} from '../src/persistence.ts'
 import {applyMapLocation,placeLocation,validMapPoint,reverseMapPoint} from '../src/map-location.ts'
 import {applyRegionSelection,regionOptions,regionOptionsWithCurrent,regionPath} from '../src/regions.ts'
+import type {ConfigState,PageKey} from '../src/types'
+
+function addSubjectCourseFixture(config:ConfigState,pageId:PageKey){
+ const id=`fixture-course-${pageId}`
+ config.courses.push({...clone(config.courses[0]!),id,subject:pageId})
+ return id
+}
 
 test('seed isolates records and covers the full home and subject modules',()=>{
  const a=makeSeed(),b=makeSeed();assert.equal(a.teachers.length,60);assert.equal(b.teachers.length,60)
@@ -391,8 +398,10 @@ test('custom subject titles save with configuration, survive reloads and keep st
  const originalTitles=config.pages.filter(page=>page.id!=='home').map(page=>page.name)
  assert.deepEqual(originalTitles,['数学','语文','英语','物化生','政史地'])
  for(const page of config.pages.filter(page=>page.id!=='home')){
+  const courseId=configModules(page).find(module=>module.kind==='course')!.options.courseId||addSubjectCourseFixture(config,page.id)
   const old=clone(config),draft={name:'  自定义 · 综合思维 / Custom 2026  ',modules:clone(configModules(page))}
-  // Combined subjects need the existing explicit teacher choice before any whole-page save.
+  // Each page needs a valid course and an explicit teacher choice before a whole-page save.
+  draft.modules.find(module=>module.kind==='course')!.options.courseId=courseId
   draft.modules.find(module=>module.kind==='teachers')!.options.teacherSubjects=['3037','3036']
   assert.deepEqual(config,old)
   saveSubjectConfig(config,page.id,draft,'标题测试','2026-12-01T11:00:00.000Z')
@@ -449,8 +458,10 @@ test('reading old teacher lists removes restrictions without fabricating modific
 })
 
 test('multiple teacher subjects save atomically, deduplicate codes and survive reloads',()=>{
- const config=makeSeed(),page=config.pages.find(p=>p.id==='science')!,before=clone(config)
+ const config=makeSeed(),page=config.pages.find(p=>p.id==='science')!
+ const courseId=addSubjectCourseFixture(config,'science'),before=clone(config)
  const draft=clone(configModules(page)),options=draft.find(m=>m.kind==='teachers')!.options
+ draft.find(m=>m.kind==='course')!.options.courseId=courseId
  options.teacherSubjects=['3039','3040','3039','3041']
  assert.deepEqual(config,before) // The dialog owns a copy; cancellation discards it.
  saveSubjectConfig(config,'science',{name:page.name,modules:draft},'运营管理员','2026-11-30T06:07:08.000Z')
@@ -514,7 +525,9 @@ test('legacy individual subjects migrate to codes while combined subjects requir
   assert.ok(!('teacherSubject' in page.modules.find(m=>m.kind==='teachers')!.options))
   assert.equal(page.updatedAt,undefined);assert.equal(page.updatedBy,undefined)
   if(!expected[page.id]!.length){
+   const courseId=addSubjectCourseFixture(restored,page.id)
    const snapshot=clone(restored),draft=clone(configModules(page))
+   draft.find(module=>module.kind==='course')!.options.courseId=courseId
    assert.throws(()=>saveSubjectConfig(restored,page.id,{name:page.name,modules:draft},'运营管理员'),/请选择老师学科/)
    assert.deepEqual(restored,snapshot)
   }
@@ -755,11 +768,54 @@ test('home visibility saves per module, follows item identity and keeps content,
  }
 })
 
-test('clearing the optional subject course stores an explicit empty string',()=>{
- const config=makeSeed(),page=config.pages.find(page=>page.id==='math')!,draft=clone(configModules(page))
- Object.assign(draft.find(module=>module.kind==='course')!.options,{courseId:undefined})
- saveSubjectConfig(config,'math',{name:page.name,modules:draft},'测试运营')
- assert.equal(page.modules.find(module=>module.kind==='course')!.options.courseId,'')
+test('each subject requires an existing same-subject course and rejects missing values atomically',()=>{
+ const config=makeSeed()
+ for(const page of config.pages.filter(page=>page.id!=='home')){
+  const courseId=config.courses.find(course=>course.subject===page.id)?.id||addSubjectCourseFixture(config,page.id)
+  const before=clone(config),draft={name:`${page.name}已修改`,modules:clone(configModules(page))}
+  draft.modules.find(module=>module.kind==='teachers')!.options.teacherSubjects=['3037','3036']
+  for(const value of ['', ' \n\t ',undefined,null,42]){
+   const invalid=clone(draft);Object.assign(invalid.modules.find(module=>module.kind==='course')!.options,{courseId:value})
+   assert.throws(()=>saveSubjectConfig(config,page.id,invalid,'失败测试'),/请选择关联课程/)
+   assert.deepEqual(config,before)
+  }
+  for(const value of ['missing-course',config.courses.find(course=>course.subject!==page.id)!.id]){
+   const invalid=clone(draft);invalid.modules.find(module=>module.kind==='course')!.options.courseId=value
+   assert.throws(()=>saveSubjectConfig(config,page.id,invalid,'失败测试'),/关联课程不存在|不属于当前学科/)
+   assert.deepEqual(config,before)
+  }
+  draft.modules.find(module=>module.kind==='course')!.options.courseId=courseId
+  saveSubjectConfig(config,page.id,draft,'测试运营','2026-12-03T01:00:00.000Z')
+  assert.equal(configModules(page).find(module=>module.kind==='course')!.options.courseId,courseId)
+  assert.equal(page.name,draft.name);assert.equal(page.updatedBy,'测试运营');assert.equal(page.updatedAt,'2026-12-03T01:00:00.000Z')
+  assert.deepEqual(config.pages.filter(value=>value.id!==page.id),before.pages.filter(value=>value.id!==page.id))
+  assert.deepEqual(config.teachers,before.teachers);assert.deepEqual(config.bindings,before.bindings);assert.deepEqual(config.courses,before.courses)
+  assert.deepEqual(readStored(writeStored({config,revision:5})),{config,revision:5})
+ }
+})
+
+test('legacy unassociated subjects remain unchanged on read and do not block another valid subject save',()=>{
+ const config=makeSeed(),english=config.pages.find(page=>page.id==='english')!
+ english.updatedAt='2026-12-01T02:00:00.000Z';english.updatedBy='历史账号'
+ const before=clone(config),stored=readStored(JSON.stringify({config,revision:8}))
+ assert.deepEqual(stored,{config:before,revision:8});assert.deepEqual(config,before)
+ assert.deepEqual(readStored(writeStored(stored)),stored)
+ const englishDraft={name:'待修改英语',modules:clone(configModules(english))}
+ assert.throws(()=>saveSubjectConfig(stored.config,'english',englishDraft,'测试'),/请选择关联课程/)
+ assert.deepEqual(stored,{config:before,revision:8})
+ const math=stored.config.pages.find(page=>page.id==='math')!,draft={name:'数学必填课程',modules:clone(configModules(math))}
+ saveSubjectConfig(stored.config,'math',draft,'测试')
+ assert.deepEqual(stored.config.pages.filter(page=>page.id!=='math'),before.pages.filter(page=>page.id!=='math'))
+ assert.equal(stored.config.pages.find(page=>page.id==='english')!.updatedBy,'历史账号')
+})
+
+test('home trial course association remains optional after subject courses become mandatory',()=>{
+ const config=makeSeed(),trials=config.pages[0]!.modules.find(module=>module.kind==='trials')!,before=clone(config)
+ const draft=clone(trials);draft.items[0]!.courseId=''
+ saveHomeModule(config,draft,'试听测试')
+ const restored=readStored(writeStored({config,revision:2})).config
+ assert.equal(restored.pages[0]!.modules.find(module=>module.id===trials.id)!.items[0]!.courseId,'')
+ assert.deepEqual(restored.pages.slice(1),before.pages.slice(1))
 })
 
 test('legacy jump choices migrate to addresses once without guessing subject routes or altering other data',()=>{
