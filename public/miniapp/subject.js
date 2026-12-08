@@ -26,6 +26,7 @@ function readHomeCenter() {
 let homeCenter = readHomeCenter();
 const selection = { center: homeCenter, grade: '', type: '' };
 const bar = document.querySelector('#teacher-filter-bar');
+const prototypeSidebar = document.querySelector('.prototype-sidebar');
 const panels = [...bar.querySelectorAll('.teacher-filter-panel')];
 const list = document.querySelector('#subject-teacher-list');
 const triggers = [...bar.querySelectorAll('[data-filter]')];
@@ -169,18 +170,17 @@ document.querySelectorAll('[data-reset-filters]').forEach(button => button.addEv
   refreshResults();
   triggers[0].focus({ preventScroll: true });
 }));
-document.addEventListener('click', event => {
-  if (!bar.contains(event.target)) closeFilter();
-});
+function dismissOnOutside(event) {
+  if (!bar.contains(event.target) && !prototypeSidebar?.contains(event.target)) closeFilter();
+}
+document.addEventListener('click', dismissOnOutside);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && openFilter) {
     event.preventDefault();
     closeFilter(true);
   }
 });
-document.addEventListener('focusin', event => {
-  if (!bar.contains(event.target)) closeFilter();
-});
+document.addEventListener('focusin', dismissOnOutside);
 panels.forEach(panel => panel.addEventListener('keydown', event => {
   const buttons = [...panel.querySelectorAll('button')];
   const index = buttons.indexOf(document.activeElement);

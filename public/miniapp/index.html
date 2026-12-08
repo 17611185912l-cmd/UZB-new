@@ -13,11 +13,10 @@
     <link rel="stylesheet" href="./messages.css?v=375x812" />
     <link rel="stylesheet" href="./profile.css?v=profile-name-only" />
     <link rel="stylesheet" href="./lesson-records.css?v=lesson-switch-hint" />
-    <link rel="stylesheet" href="./prototype-tools.css?v=visible-page-guide" />
+    <link rel="stylesheet" href="./prototype-tools.css?v=guide-details" />
   </head>
   <body>
     <div class="prototype-workspace">
-    <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=home&amp;v=visible-page-guide">页面说明</a>
     <main class="home-page home-page--updated" data-active-view="home" aria-label="优坐标小程序预览">
       <header class="native-header">
         <div class="ios-status-bar" aria-label="iPhone 状态栏">
@@ -505,36 +504,74 @@
         </form>
       </dialog>
     </main>
-    <details class="prototype-tools" id="prototype-tools">
-      <summary>原型工具</summary>
-      <div class="prototype-tools-content">
-        <p class="prototype-tools-note">以下为手机画布外的演示操作。中心坐标与距离为模拟数据，地区列表仅含部分省市，真实定位尚未接入地标及城市解析。</p>
-        <button type="button" data-prototype-action="demo-location">体验地标定位（演示）</button>
-        <form id="cp-demo-location-form">
-          <label for="prototype-detected-city">城市变化演示</label>
-          <select id="prototype-detected-city" name="detected-city" aria-label="模拟定位城市"></select>
-          <button type="submit">模拟检测</button>
-        </form>
-        <button type="button" id="cp-position-only" data-prototype-action="position-only">仅使用位置，暂不选学习中心</button>
-        <p>公众号关注仅模拟本地状态。</p>
-        <button type="button" id="reset-home-follow">重置关注状态</button>
-        <div class="profile-identity-tools" role="group" aria-label="老师入驻演示">
-          <button type="button" id="profile-approve-teacher" disabled>模拟老师入驻审核通过</button>
-          <button type="button" id="profile-reset-identity" disabled>重置身份演示</button>
+    <aside class="prototype-sidebar" aria-label="原型说明与工具">
+      <nav class="prototype-guide-nav" aria-label="原型文档">
+        <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=home" aria-controls="prototype-guide-panel" aria-expanded="false">页面说明</a>
+        <a class="prototype-guide-trigger" id="prototype-requirements-trigger" href="./prototype-guide.html#section-11" aria-controls="prototype-guide-panel" aria-expanded="false">需求列表</a>
+      </nav>
+      <section class="prototype-guide-panel" id="prototype-guide-panel" aria-labelledby="prototype-guide-title" hidden>
+        <header class="prototype-guide-toolbar">
+          <h2 id="prototype-guide-title" tabindex="-1">页面说明</h2>
+          <button type="button" id="prototype-guide-close">收起</button>
+        </header>
+        <div class="prototype-guide-body" id="prototype-guide-current"></div>
+        <div class="prototype-guide-body" id="prototype-guide-list" hidden>
+          <div id="prototype-requirements-results">
+            <p class="requirement-meta" id="prototype-requirements-note"></p>
+            <div class="prototype-requirements-filters">
+              <input type="search" id="prototype-requirements-search" placeholder="搜索编号、名称或关键词" aria-label="搜索需求">
+              <select id="prototype-requirements-filter" aria-label="筛选需求模块"><option value="">全部模块</option></select>
+            </div>
+            <ol id="prototype-requirements-rows"></ol>
+            <p id="prototype-requirements-empty" hidden>未找到符合条件的需求</p>
+            <nav class="prototype-requirements-pagination" aria-label="需求列表分页">
+              <button type="button" id="prototype-requirements-prev">上一页</button>
+              <span id="prototype-requirements-page" role="status"></span>
+              <button type="button" id="prototype-requirements-next">下一页</button>
+            </nav>
+          </div>
+          <div id="prototype-requirement-detail" hidden>
+            <button type="button" id="prototype-requirement-back">返回需求列表</button>
+            <div></div>
+          </div>
         </div>
-        <p>手机号授权和登录使用本地演示账号。</p>
-        <label><input type="checkbox" id="profile-phone-fail" /> 模拟下次换号登录失败</label>
-        <p id="prototype-status" role="status"></p>
-      </div>
-    </details>
+        <footer class="prototype-guide-downloads">
+          <a href="./prototype-guide.html" target="_blank" rel="noopener">完整说明</a>
+          <a id="prototype-guide-download" href="./优坐标小程序开发与测试说明.md" download>下载说明 MD</a>
+          <a id="prototype-requirements-download" href="./需求列表.md" download>下载需求列表 MD</a>
+        </footer>
+      </section>
+      <details class="prototype-tools" id="prototype-tools">
+        <summary>原型工具</summary>
+        <div class="prototype-tools-content">
+          <p class="prototype-tools-note">以下为手机画布外的演示操作。中心坐标与距离为模拟数据，地区列表仅含部分省市，真实定位尚未接入地标及城市解析。</p>
+          <button type="button" data-prototype-action="demo-location">体验地标定位（演示）</button>
+          <form id="cp-demo-location-form">
+            <label for="prototype-detected-city">城市变化演示</label>
+            <select id="prototype-detected-city" name="detected-city" aria-label="模拟定位城市"></select>
+            <button type="submit">模拟检测</button>
+          </form>
+          <button type="button" id="cp-position-only" data-prototype-action="position-only">仅使用位置，暂不选学习中心</button>
+          <p>公众号关注仅模拟本地状态。</p>
+          <button type="button" id="reset-home-follow">重置关注状态</button>
+          <div class="profile-identity-tools" role="group" aria-label="老师入驻演示">
+            <button type="button" id="profile-approve-teacher" disabled>模拟老师入驻审核通过</button>
+            <button type="button" id="profile-reset-identity" disabled>重置身份演示</button>
+          </div>
+          <p>手机号授权和登录使用本地演示账号。</p>
+          <label><input type="checkbox" id="profile-phone-fail" /> 模拟下次换号登录失败</label>
+          <p id="prototype-status" role="status"></p>
+        </div>
+      </details>
+    </aside>
     </div>
-    <script src="./prototype-guide.js?v=visible-page-guide"></script>
+    <script type="module" src="./prototype-guide.js?v=guide-details"></script>
     <script src="./status-bar.js"></script>
     <script src="./home.js?v=franchise-invitation"></script>
     <script src="./profile-identity.js?v=profile-name-only"></script>
     <script src="./study-calendar.js?v=study-date-selection"></script>
     <script src="./lesson-records.js?v=compact-records"></script>
-    <script type="module" src="./campus.js?v=20261123-learning-centers"></script>
+    <script type="module" src="./campus.js?v=guide-details"></script>
     <script type="module" src="./messages.mjs?v=guide-category"></script>
   </body>
 </html>

@@ -12,6 +12,7 @@ const panel = document.getElementById('campus-panel');
 const toast = document.getElementById('campus-toast');
 const cityDialog = document.getElementById('city-change-dialog');
 const prototypeTools = document.getElementById('prototype-tools');
+const prototypeSidebar = prototypeTools.closest('.prototype-sidebar') ?? prototypeTools;
 const background = [...document.querySelectorAll('.wechat-navigation, .home-scroll, .home-footer')];
 let committed = { campusId: null, location: { ...DEFAULT_LOCATION }, ignoredCityKey: '' };
 try { committed = deserializeSelection(localStorage.getItem(STORAGE_KEY)) || committed; } catch { /* Private mode is supported without persistence. */ }
@@ -398,7 +399,7 @@ document.addEventListener('keydown', event => {
   if (pendingCity) {
     if (event.key === 'Escape') { event.preventDefault(); keepCurrentCity(); return; }
     if (event.key === 'Tab') {
-      const buttons = [...cityDialog.querySelectorAll('button')];
+      const buttons = [...cityDialog.querySelectorAll('button, a[href]')];
       if (event.shiftKey && document.activeElement === buttons[0]) { event.preventDefault(); buttons.at(-1).focus(); }
       else if (!event.shiftKey && document.activeElement === buttons.at(-1)) { event.preventDefault(); buttons[0].focus(); }
     }
@@ -412,8 +413,10 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.key !== 'Tab') return;
-  const focusable = [...panel.querySelectorAll('button:not(:disabled),input,select'), prototypeTools.querySelector('summary'), ...(prototypeTools.open ? prototypeTools.querySelectorAll('button:not(:disabled),select') : [])].filter(n => n.getClientRects().length);
-  const inScope = panel.contains(document.activeElement) || prototypeTools.contains(document.activeElement);
+  const selector = 'a[href], button:not(:disabled), input, select, summary';
+  const focusable = [...panel.querySelectorAll(selector), ...prototypeSidebar.querySelectorAll(selector)]
+    .filter(node => node.getClientRects().length && (node.matches('summary') || !node.closest('details:not([open])')));
+  const inScope = panel.contains(document.activeElement) || prototypeSidebar.contains(document.activeElement);
   const first = focusable[0], last = focusable[focusable.length - 1];
   if (!first) return;
   if (event.shiftKey && (document.activeElement === first || !inScope)) { event.preventDefault(); last.focus(); }

@@ -1,95 +1,235 @@
-(() => {
-  const workspace = document.querySelector('.prototype-workspace');
-  const screen = workspace.querySelector('main.home-page');
-  const element = id => document.getElementById(id);
-  const isShown = id => !element(id).hidden;
-  const title = () => element('home-tab-title').textContent;
+import { requirements, scopeNote, requirementsFile, guideFile, requirementMarkup, escapeHtml } from './prototype-requirements.mjs?v=guide-details';
 
-  workspace.insertAdjacentHTML('beforeend', `
-    <dialog class="prototype-guide-dialog" id="prototype-guide-dialog" aria-labelledby="prototype-guide-title">
-      <header class="prototype-guide-toolbar">
-        <h2 id="prototype-guide-title">页面说明</h2>
-        <a href="./优坐标小程序开发与测试说明.md" download>下载完整 Markdown</a>
-        <form method="dialog"><button type="submit" autofocus>关闭</button></form>
-      </header>
-      <iframe title="当前页面说明"></iframe>
-    </dialog>
-  `);
+const workspace = document.querySelector('.prototype-workspace');
+const screen = workspace.querySelector('main.home-page');
+const byId = id => document.getElementById(id);
+const isShown = id => !byId(id).hidden;
+const guideUrl = page => `./prototype-guide.html${page ? `?page=${page}` : ''}`;
+const guidePanel = byId('prototype-guide-panel');
+const currentTrigger = byId('prototype-guide-trigger');
+const listTrigger = byId('prototype-requirements-trigger');
+const heading = byId('prototype-guide-title');
+const currentBody = byId('prototype-guide-current');
+const listBody = byId('prototype-guide-list');
+const rows = byId('prototype-requirements-rows');
+const detail = byId('prototype-requirement-detail');
+const detailBack = byId('prototype-requirement-back');
+const query = byId('prototype-requirements-search');
+const moduleFilter = byId('prototype-requirements-filter');
+const pageLabel = byId('prototype-requirements-page');
+const prev = byId('prototype-requirements-prev');
+const next = byId('prototype-requirements-next');
+const list = byId('prototype-requirements-results');
+const modules = [...new Set(requirements.map(item => item.module))];
+const pageSize = 7;
+let openTab = null;
+let currentKey;
+let page = 1;
+let selected;
+let lastAction;
 
-  const trigger = element('prototype-guide-trigger');
-  const dialog = element('prototype-guide-dialog');
-  const heading = element('prototype-guide-title');
-  const frame = dialog.querySelector('iframe');
-  trigger.setAttribute('aria-haspopup', 'dialog');
-  trigger.setAttribute('aria-controls', dialog.id);
+for (const name of modules) moduleFilter.add(new Option(name, name));
+byId('prototype-guide-download').href = './' + encodeURIComponent(guideFile);
+byId('prototype-requirements-download').href = './' + encodeURIComponent(requirementsFile);
 
-  function currentGuide() {
-    if (screen.dataset.guidePage === 'math') return ['math', '数学'];
-    switch (screen.dataset.activeView) {
-      case 'home':
-        if (isShown('campus-panel') || isShown('city-change-dialog')) return ['campus', '定位与学习中心'];
-        return ['home', '首页'];
-      case 'lessons':
-        return screen.hasAttribute('data-lesson-records') ? null : ['lessons', title()];
-      case 'messages': {
-        const page = screen.dataset.messagePage;
-        if (page === 'chat') return ['im', '私信'];
-        if (page === 'notifications') return [element('notification-view').dataset.notificationCategory, title()];
-        return ['messages', '消息'];
+const notifications = {
+  system: '系统通知', service: '服务通知', transaction: '交易通知', order: '订单通知',
+};
+const profilePages = [
+  ['profile-view', 'profile'], ['profile-settings', 'settings'], ['profile-teacher-entry', 'onboarding'],
+  ['profile-orders', 'orders'], ['profile-favorites', 'favorites'], ['profile-about', 'about'],
+  ['profile-privacy', 'privacy'], ['profile-terms', 'terms'],
+];
+const dialogPages = {
+  选择需求单: 'im-record', 选择订单: 'im-record', 选择老师: 'im-record', 老师详情: 'im-record',
+  发送图片: 'im-image', 图片预览: 'im-image', 添加芦顾问微信: 'im-wechat', 二维码操作: 'im-wechat',
+};
+
+function getScene() {
+  if (screen.dataset.guidePage === 'math') {
+    const expanded = screen.querySelector('[data-filter][aria-expanded="true"]');
+    const label = { center: '学习中心', type: '教师类型', grade: '年级' }[expanded?.dataset.filter];
+    return label ? ['math-filter', `数学 · ${label}筛选`] : ['math', '数学'];
+  }
+
+  if (isShown('city-change-dialog')) return ['city', '位置变更', byId('city-change-dialog')];
+  if (isShown('campus-panel')) {
+    return byId('cp-region-form') ? ['region', '手动选择地区'] : ['campus', '定位与学习中心'];
+  }
+
+  const title = byId('home-tab-title').textContent;
+  switch (screen.dataset.activeView) {
+    case 'home':
+      return ['home', '首页'];
+    case 'lessons':
+      if (byId('lesson-review-dialog').open) return ['review-dialog', '课程评价', byId('lesson-review-dialog')];
+      if (isShown('lesson-review-detail')) return ['review', byId('lesson-review-result').hidden ? '课程详情 · 待评价' : '课程详情 · 已评价'];
+      if (isShown('lesson-feedback')) return ['feedback', '课程详情 · 填写反馈'];
+      if (isShown('lesson-completed-detail')) return ['completed', '课程详情 · 已完成'];
+      if (isShown('lesson-records')) {
+        const records = byId('lesson-records');
+        const status = records.querySelector('[data-record-status][aria-pressed="true"]').textContent;
+        return [records.dataset.recordRole === 'teacher' ? 'teacher-records' : 'parent-records', `${title} · ${status}`];
       }
-      case 'profile':
-        if (isShown('profile-view')) return ['profile', '个人中心'];
-        if (isShown('profile-settings')) return ['settings', '设置'];
-        if (isShown('profile-maker-center')) {
-          return isShown('profile-maker-transfer')
-            ? ['maker-transfer', '创客中心 · 转跟进成员']
-            : ['maker-team', '创客中心 · 团队成员'];
+      return isShown('teaching-center') ? ['teaching', '授课中心'] : ['study', '学习中心'];
+    case 'messages':
+      if (screen.dataset.messagePage === 'chat') {
+        const dialog = byId('message-dialog');
+        if (dialog.open) {
+          const dialogTitle = byId('message-dialog-title').textContent;
+          return [dialogPages[dialogTitle] ?? 'im', dialogTitle, dialog];
         }
-        if (isShown('profile-maker-income')) {
-          return isShown('profile-income-withdrawals')
-            ? ['withdrawals', `${title()} · 提现记录`]
-            : ['commission', `${title()} · 分润明细`];
-        }
-        return null;
-      default:
-        return null;
+        return isShown('chat-panel') ? ['im-tools', '私信 · 更多功能'] : ['im', '私信'];
+      }
+      if (screen.dataset.messagePage === 'notifications') {
+        const category = byId('notification-view').dataset.notificationCategory;
+        return [category, notifications[category]];
+      }
+      return ['messages', '消息'];
+    case 'profile': {
+      const phone = byId('profile-phone-dialog');
+      if (phone.open) {
+        const phoneTitle = byId('profile-phone-title').textContent;
+        return [phoneTitle === '首次登录' ? 'phone-register' : 'phone', phoneTitle, phone];
+      }
+      if (isShown('profile-maker-center')) {
+        return isShown('profile-maker-transfer') ? ['maker-transfer', '创客中心 · 转跟进成员'] : ['maker-team', '创客中心 · 团队成员'];
+      }
+      if (isShown('profile-maker-income')) {
+        return isShown('profile-income-withdrawals') ? ['withdrawals', `${title} · 提现记录`] : ['commission', `${title} · 分润明细`];
+      }
+      const profile = profilePages.find(([id]) => isShown(id));
+      return [profile?.[1] ?? 'profile', title];
     }
+    default:
+      return ['home', '首页'];
   }
+}
 
-  function showGuide([page, name]) {
-    heading.textContent = `${name} · 页面说明`;
-    const source = `${guideUrl(page)}&embedded=1`;
-    if (frame.getAttribute('src') !== source) {
-      frame.hidden = true;
-      frame.src = source;
+function updateGuide() {
+  const [key, label, dialog] = getScene();
+  currentTrigger.href = guideUrl(key);
+  // A native business dialog makes the exterior sidebar inert while open.
+  // Provide a link to the exact active scene from within the dialog.
+  if (dialog) {
+    const container = dialog.querySelector('form, .message-dialog-body, .city-change-card') ?? dialog;
+    let link = container.querySelector('.prototype-guide-popup-link');
+    if (!link) {
+      link = document.createElement('a');
+      link.className = 'prototype-guide-popup-link';
+      link.textContent = '查看当前弹窗说明';
+      link.target = '_blank';
+      link.rel = 'noopener';
+      container.append(link);
     }
+    const url = guideUrl(key) + '&details=1';
+    if (link.getAttribute('href') !== url) link.setAttribute('href', url);
   }
+  if (openTab !== 'current') return;
+  heading.textContent = `${label} · 页面说明`;
+  if (currentKey === key) return;
 
-  function guideUrl(page) {
-    return `./prototype-guide.html?page=${encodeURIComponent(page)}&v=visible-page-guide`;
+  const matched = requirements.filter(item => item.pages.includes(key));
+  const extended = ['home', 'campus', 'math', 'messages', 'system', 'service', 'transaction', 'order', 'profile', 'settings', 'maker-team', 'maker-transfer', 'commission', 'withdrawals'].includes(key);
+  currentBody.innerHTML = matched.map(item => requirementMarkup(item, { metadata: false, anchor: false })).join('') +
+    (extended ? `<p><a href="${guideUrl(key)}" target="_blank" rel="noopener">查看本页完整说明与示例</a></p>` : '');
+  currentBody.scrollTop = 0;
+  currentKey = key;
+}
+
+function renderList() {
+  const terms = query.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const filtered = requirements.filter(item => {
+    if (moduleFilter.value && moduleFilter.value !== item.module) return false;
+    const searchable = [item.id, item.title, item.module, item.status, item.entry, ...item.rules].join(' ').toLowerCase();
+    return terms.every(term => searchable.includes(term));
+  });
+  const maxPage = Math.max(1, Math.ceil(filtered.length / pageSize));
+  page = Math.min(maxPage, Math.max(1, page));
+  const start = (page - 1) * pageSize;
+  const shown = filtered.slice(start, start + pageSize);
+  rows.innerHTML = shown.map(item => `
+    <li><button type="button" data-requirement="${item.id}">
+      <span class="requirement-meta">${item.id} · ${item.module} · ${item.status}</span>
+      <strong>${escapeHtml(item.title)}</strong>
+    </button></li>`).join('');
+  byId('prototype-requirements-empty').hidden = filtered.length > 0;
+  pageLabel.textContent = `共 ${filtered.length} 条 · 第 ${page} / ${maxPage} 页`;
+  prev.disabled = page === 1;
+  next.disabled = page === maxPage;
+}
+
+function openDetail(item) {
+  selected = item;
+  list.hidden = true;
+  detail.hidden = false;
+  detail.querySelector('div').innerHTML = requirementMarkup(item, { anchor: false }) +
+    `<p><a href="${guideUrl()}#req-${item.id}" target="_blank" rel="noopener">在完整说明中查看</a></p>`;
+  listBody.scrollTop = 0;
+  detailBack.focus({ preventScroll: true });
+}
+
+function closeDetail() {
+  detail.hidden = true;
+  list.hidden = false;
+  rows.querySelector(`[data-requirement="${selected.id}"]`)?.focus();
+  selected = null;
+}
+
+function openPanel(event, tab) {
+  event.preventDefault();
+  if (openTab === tab) {
+    closePanel();
+    return;
   }
-
-  function updateEntry() {
-    const guide = currentGuide();
-    trigger.hidden = !guide;
-    if (guide) trigger.setAttribute('href', guideUrl(guide[0]));
-    if (!dialog.open) return;
-    if (guide) showGuide(guide);
-    else dialog.close();
+  openTab = tab;
+  lastAction = event.currentTarget;
+  guidePanel.hidden = false;
+  currentTrigger.setAttribute('aria-expanded', String(tab === 'current'));
+  listTrigger.setAttribute('aria-expanded', String(tab === 'list'));
+  currentBody.hidden = tab !== 'current';
+  listBody.hidden = tab !== 'list';
+  if (tab === 'current') updateGuide();
+  else {
+    heading.textContent = '需求列表';
+    renderList();
   }
+  heading.focus({ preventScroll: true });
+  if (matchMedia('(max-width: 900px)').matches) guidePanel.scrollIntoView({ block: 'start' });
+}
 
-  frame.addEventListener('load', () => { frame.hidden = false; });
-  trigger.addEventListener('click', event => {
-    const guide = currentGuide();
-    if (!guide) return;
+function closePanel() {
+  guidePanel.hidden = true;
+  currentTrigger.setAttribute('aria-expanded', 'false');
+  listTrigger.setAttribute('aria-expanded', 'false');
+  openTab = null;
+  lastAction?.focus();
+}
+
+currentTrigger.addEventListener('click', event => openPanel(event, 'current'));
+listTrigger.addEventListener('click', event => openPanel(event, 'list'));
+byId('prototype-guide-close').addEventListener('click', closePanel);
+byId('prototype-requirements-note').textContent = scopeNote;
+query.addEventListener('input', () => { page = 1; renderList(); });
+moduleFilter.addEventListener('change', () => { page = 1; renderList(); });
+prev.addEventListener('click', () => { page--; renderList(); });
+next.addEventListener('click', () => { page++; renderList(); });
+rows.addEventListener('click', event => {
+  const id = event.target.closest('[data-requirement]')?.dataset.requirement;
+  if (id) openDetail(requirements.find(item => item.id === id));
+});
+detailBack.addEventListener('click', closeDetail);
+guidePanel.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
     event.preventDefault();
-    showGuide(guide);
-    dialog.showModal();
-  });
+    event.stopPropagation();
+    closePanel();
+  }
+});
 
-  updateEntry();
-  new MutationObserver(updateEntry).observe(screen, {
-    attributes: true, subtree: true,
-    attributeFilter: ['data-active-view', 'data-lesson-records', 'data-message-page', 'data-notification-category', 'hidden'],
-  });
-})();
+updateGuide();
+new MutationObserver(updateGuide).observe(screen, {
+  attributes: true, childList: true, subtree: true,
+  attributeFilter: ['data-active-view', 'data-lesson-records', 'data-record-role', 'data-message-page',
+    'data-notification-category', 'aria-pressed', 'aria-expanded', 'hidden', 'open'],
+});

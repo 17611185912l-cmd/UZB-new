@@ -8,11 +8,10 @@
     <title>数学 · 学科内页</title>
     <link rel="stylesheet" href="./style.css?v=375x812" />
     <link rel="stylesheet" href="./subject.css?v=three-filters" />
-    <link rel="stylesheet" href="./prototype-tools.css?v=visible-page-guide" />
+    <link rel="stylesheet" href="./prototype-tools.css?v=guide-details" />
   </head>
   <body>
     <div class="prototype-workspace">
-    <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=math&amp;v=visible-page-guide">页面说明</a>
     <main class="home-page subject-page" data-guide-page="math" aria-label="数学学科内页预览">
       <header class="native-header subject-header">
         <div class="ios-status-bar" aria-label="iPhone 状态栏">
@@ -63,16 +62,54 @@
         </div>
       </div>
     </main>
-    <details class="prototype-tools" id="prototype-tools">
-      <summary>原型工具</summary>
-      <div class="prototype-tools-content">
-        <p>教师列表共 58 条：4 张附件原卡片，另有 54 位虚构演示教师。三个中心各新增 18 位；每个中心、教师类型、年级的组合至少有 3 位教师可查看。</p>
-        <p>新增教师姓名、院校、教龄、介绍与授课范围均为虚构组合，按要求循环复用附件中的三张教师头像，仅用于原型展示，不代表照片人物的真实任教资料。所有卡片仅显示小学数学、初中数学或高中数学标签；具体年级仅用于筛选。默认跟随首页已选学习中心，未选中心时展示全部。</p>
-      </div>
-    </details>
+    <aside class="prototype-sidebar" aria-label="原型说明与工具">
+      <nav class="prototype-guide-nav" aria-label="原型文档">
+        <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=math" aria-controls="prototype-guide-panel" aria-expanded="false">页面说明</a>
+        <a class="prototype-guide-trigger" id="prototype-requirements-trigger" href="./prototype-guide.html#section-11" aria-controls="prototype-guide-panel" aria-expanded="false">需求列表</a>
+      </nav>
+      <section class="prototype-guide-panel" id="prototype-guide-panel" aria-labelledby="prototype-guide-title" hidden>
+        <header class="prototype-guide-toolbar">
+          <h2 id="prototype-guide-title" tabindex="-1">页面说明</h2>
+          <button type="button" id="prototype-guide-close">收起</button>
+        </header>
+        <div class="prototype-guide-body" id="prototype-guide-current"></div>
+        <div class="prototype-guide-body" id="prototype-guide-list" hidden>
+          <div id="prototype-requirements-results">
+            <p class="requirement-meta" id="prototype-requirements-note"></p>
+            <div class="prototype-requirements-filters">
+              <input type="search" id="prototype-requirements-search" placeholder="搜索编号、名称或关键词" aria-label="搜索需求">
+              <select id="prototype-requirements-filter" aria-label="筛选需求模块"><option value="">全部模块</option></select>
+            </div>
+            <ol id="prototype-requirements-rows"></ol>
+            <p id="prototype-requirements-empty" hidden>未找到符合条件的需求</p>
+            <nav class="prototype-requirements-pagination" aria-label="需求列表分页">
+              <button type="button" id="prototype-requirements-prev">上一页</button>
+              <span id="prototype-requirements-page" role="status"></span>
+              <button type="button" id="prototype-requirements-next">下一页</button>
+            </nav>
+          </div>
+          <div id="prototype-requirement-detail" hidden>
+            <button type="button" id="prototype-requirement-back">返回需求列表</button>
+            <div></div>
+          </div>
+        </div>
+        <footer class="prototype-guide-downloads">
+          <a href="./prototype-guide.html" target="_blank" rel="noopener">完整说明</a>
+          <a id="prototype-guide-download" href="./优坐标小程序开发与测试说明.md" download>下载说明 MD</a>
+          <a id="prototype-requirements-download" href="./需求列表.md" download>下载需求列表 MD</a>
+        </footer>
+      </section>
+      <details class="prototype-tools" id="prototype-tools">
+        <summary>原型工具</summary>
+        <div class="prototype-tools-content">
+          <p>教师列表共 58 条：4 张附件原卡片，另有 54 位虚构演示教师。三个中心各新增 18 位；每个中心、教师类型、年级的组合至少有 3 位教师可查看。</p>
+          <p>新增教师姓名、院校、教龄、介绍与授课范围均为虚构组合，按要求循环复用附件中的三张教师头像，仅用于原型展示，不代表照片人物的真实任教资料。所有卡片仅显示小学数学、初中数学或高中数学标签；具体年级仅用于筛选。默认跟随首页已选学习中心，未选中心时展示全部。</p>
+        </div>
+      </details>
+    </aside>
     </div>
-    <script src="./prototype-guide.js?v=visible-page-guide"></script>
+    <script type="module" src="./prototype-guide.js?v=guide-details"></script>
     <script src="./status-bar.js"></script>
-    <script type="module" src="./subject.js?v=three-filters"></script>
+    <script type="module" src="./subject.js?v=guide-details"></script>
   </body>
 </html>

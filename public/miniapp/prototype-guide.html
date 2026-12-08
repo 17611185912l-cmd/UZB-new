@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- 由同目录的「优坐标小程序开发与测试说明.md」生成 -->
+<!-- 第 11 节由 prototype-requirements.mjs 生成 -->
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
@@ -25,8 +25,14 @@
     th, td { border: 1px solid #dbe2ed; padding: .6em .8em; text-align: left; vertical-align: top; }
     th { background: #edf1f8; }
     code { padding: .12em .26em; border-radius: 4px; background: #e9eef8; font-size: .9em; }
+    .requirements-index { columns: 2; padding-inline-start: 24px; }
+    .requirements-index li { break-inside: avoid; margin-block: 3px; }
+    .requirement-spec { border-bottom: 1px solid #dbe2ed; padding-bottom: 12px; }
+    .requirement-meta { color: #526175; }
+    .requirement-spec h3 { margin-bottom: 8px; }
     blockquote { margin-inline: 0; padding: 1px 16px; border-left: 3px solid #275be4; background: #fff; }
     @media (max-width: 540px) {
+      .requirements-index { columns: 1; }
       table { font-size: 13px; }
       th, td { padding: .45em; }
     }
@@ -36,6 +42,7 @@
   <main>
     <div class="toolbar">
       <a href="./">返回原型</a>
+      <a href="./需求列表.md" download>下载需求列表 MD</a>
       <a href="./%E4%BC%98%E5%9D%90%E6%A0%87%E5%B0%8F%E7%A8%8B%E5%BA%8F%E5%BC%80%E5%8F%91%E4%B8%8E%E6%B5%8B%E8%AF%95%E8%AF%B4%E6%98%8E.md" download="优坐标小程序开发与测试说明.md">下载 Markdown</a>
     </div>
     <nav data-guide-pages="" aria-label="说明目录">
@@ -51,6 +58,7 @@
       <li><a href="#section-8">自动化用例基线</a></li>
       <li><a href="#section-9">可直接交给 AI 的任务</a></li>
       <li><a href="#section-10">现行原型依据</a></li>
+      <li><a href="#section-11">需求列表与逐项验收</a></li>
       </ol>
     </nav>
 <h1 data-guide-pages="">优坐标小程序开发与测试说明</h1>
@@ -78,7 +86,7 @@
 </tr>
 <tr>
 <td>消息</td>
-<td>消息首页、四类通知、列表内容与未读联动。私信定义为 IM 消息入口</td>
+<td>消息首页、四类通知、列表内容与未读联动。包含私信入口及原型已实现的收发演示</td>
 </tr>
 <tr>
 <td>个人中心</td>
@@ -89,7 +97,7 @@
 <td>页面层级、收益卡、成员列表、分类筛选、分润明细与提现记录的展示结构</td>
 </tr>
 </tbody></table>
-<p>从现有产品复制的页面作为复用依赖。上课相关日历、课表、课程记录、约课、反馈、评价等业务流程沿用现有页面。个人中心的老师入驻、订单、收藏、关于我们、协议正文等只验收入口。私信复用 IM，创客中心的成员跟进和提现业务沿用既有模块边界。测试基线覆盖本表列出的功能。</p>
+<p>从现有产品复制的页面作为复用依赖。上课相关日历、课表、课程记录、约课、反馈、评价等业务流程沿用现有页面。个人中心的老师入驻、订单、收藏、关于我们、协议正文等只验收入口。私信复用 IM，创客中心的成员跟进和提现业务沿用既有模块边界。第 8 节保留本期测试基线。第 11 节按需求编号补充当前原型的字段、交互与验收路径，复用区域可据此验证原型入口和状态。</p>
 <p>下文写明的品牌文案、顺序、状态转换和返回路径用于验收。金额、人数、工单号、手机号、教师资料、位置、距离与通知条数是原型样例。生产环境根据当前账号、真实数据以及接入结果渲染。标为「待接入确认」的内容由对应系统提供契约，测试 AI 将其记录为联调依赖。</p>
 </section>
 <section data-guide-pages="home campus math">
@@ -644,6 +652,7 @@
 </section>
 <section data-guide-pages="home campus math lessons messages system service transaction order profile settings maker-team maker-transfer commission withdrawals">
 <h2 id="section-8">8. 自动化用例基线</h2>
+<p data-guide-pages="">本节沿用既有用例编号。第 11 节的 UZ 编号用于单独检索和追踪需求。</p>
 <p data-guide-pages="">在浏览器原型和正式小程序分别执行相应场景。表中的条数、文本、金额和页面路径以本文样例为基础。正式环境使用等价的受控账号和通知数据。每个用例先准备独立的浏览器上下文或清空相关状态，带持续状态的用例在同一上下文中完整执行。除明确要求刷新恢复的场景外，避免用前一个用例产生的数据作隐式前置。</p>
 <table>
 <thead>
@@ -916,14 +925,401 @@
 </ul>
 
 </section>
+<!-- REQUIREMENTS START -->
+<section class="requirement-chapter">
+  <h2 id="section-11" data-guide-pages="">11. 需求列表与逐项验收</h2>
+  <p data-guide-pages="">交互为本期验收范围，复用为已实现原型的参考路径，展示按当前图稿或空态验收。手机号、人员、位置、金额、消息和记录均为演示样例。</p>
+  <ol class="requirements-index" data-guide-pages="">
+    <li><a href="#req-UZ-H01">UZ-H01 首页结构与底栏导航</a></li>
+    <li><a href="#req-UZ-H02">UZ-H02 选择学习中心与提交边界</a></li>
+    <li><a href="#req-UZ-H03">UZ-H03 地区搜索和全部学习中心</a></li>
+    <li><a href="#req-UZ-H04">UZ-H04 手动选择地区与附近推荐</a></li>
+    <li><a href="#req-UZ-H05">UZ-H05 设备定位、拒绝、超时与取消</a></li>
+    <li><a href="#req-UZ-H06">UZ-H06 位置变更后切换或保留城市</a></li>
+    <li><a href="#req-UZ-H07">UZ-H07 关注公众号与本地状态恢复</a></li>
+    <li><a href="#req-UZ-H08">UZ-H08 数学内页展示与返回</a></li>
+    <li><a href="#req-UZ-H09">UZ-H09 数学老师的三项组合筛选</a></li>
+    <li><a href="#req-UZ-L01">UZ-L01 家长／老师身份切换</a></li>
+    <li><a href="#req-UZ-L02">UZ-L02 学习中心日历与当天课程</a></li>
+    <li><a href="#req-UZ-L03">UZ-L03 授课中心日历与记录入口</a></li>
+    <li><a href="#req-UZ-L04">UZ-L04 上课记录标签、月份和课程筛选</a></li>
+    <li><a href="#req-UZ-L05">UZ-L05 授课记录标签与月份筛选</a></li>
+    <li><a href="#req-UZ-L06">UZ-L06 家长课程评价与校验</a></li>
+    <li><a href="#req-UZ-L07">UZ-L07 老师填写反馈与回显</a></li>
+    <li><a href="#req-UZ-L08">UZ-L08 已完成课程的只读详情</a></li>
+    <li><a href="#req-UZ-M01">UZ-M01 消息分类、摘要和未读总数</a></li>
+    <li><a href="#req-UZ-M02">UZ-M02 系统通知与交易通知空态</a></li>
+    <li><a href="#req-UZ-M03">UZ-M03 服务和订单通知卡片与一键已读</a></li>
+    <li><a href="#req-UZ-M04">UZ-M04 芦顾问私信和文本草稿</a></li>
+    <li><a href="#req-UZ-M05">UZ-M05 私信发送图片及图片预览</a></li>
+    <li><a href="#req-UZ-M06">UZ-M06 私信发送需求单、订单和老师卡片</a></li>
+    <li><a href="#req-UZ-M07">UZ-M07 添加企业微信与二维码操作</a></li>
+    <li><a href="#req-UZ-P01">UZ-P01 个人中心结构与入口</a></li>
+    <li><a href="#req-UZ-P02">UZ-P02 老师入驻与审核状态</a></li>
+    <li><a href="#req-UZ-P03">UZ-P03 订单、收藏、关于我们和协议入口</a></li>
+    <li><a href="#req-UZ-P04">UZ-P04 设置与换号授权入口</a></li>
+    <li><a href="#req-UZ-P05">UZ-P05 未注册号码、取消、失败及重试</a></li>
+    <li><a href="#req-UZ-C01">UZ-C01 团队成员与收益的两个入口</a></li>
+    <li><a href="#req-UZ-C02">UZ-C02 团队成员和转跟进成员筛选</a></li>
+    <li><a href="#req-UZ-C03">UZ-C03 成员资料与操作展示</a></li>
+    <li><a href="#req-UZ-C04">UZ-C04 分润明细筛选与空状态</a></li>
+    <li><a href="#req-UZ-C05">UZ-C05 提现记录与收益卡展示</a></li>
+  </ol>
+  <section data-guide-pages="home">
+<article id="req-UZ-H01" class="requirement-spec">
+    <h3>UZ-H01 首页结构与底栏导航</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 进入首页或点击底栏「首页」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>正文顺序为学科入口、功能卡、体验试听、教师分类和推荐教员。功能卡同排，依次为「单词速记软件」「高考志愿」「学习能力评估」。</li><li>体验试听展示「试听建档」「优坐标-全科体验」，全科体验示例 ¥39.9。教师分类依次为推荐／骨干教员／专业教员／AI单词速记／全部，推荐默认高亮。</li><li>三张推荐教员卡依次为袁教员、司徒教员、王教员，显示头像、类型、教龄、院校和授课标签。</li><li>底栏为首页／上课／消息／我的。点其他标签后切换内容并高亮该标签，右上角保留微信胶囊。</li><li>语文、英语、物化生、政史地、三张功能卡、体验试听、教师分类和全部教师为展示样例。点击数学进入数学页。</li></ul>
+    <p><strong>验收路径</strong> 依次点四个底栏标签，核对内容和选中态，再从首页点数学验证返回路径。</p>
+  </article>
+</section>
+  <section data-guide-pages="home campus">
+<article id="req-UZ-H02" class="requirement-spec">
+    <h3>UZ-H02 选择学习中心与提交边界</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 点首页左上角位置或学习中心。初次打开为附近推荐，有已确认选择时回显。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>单选学习中心后才可确认，确认时同步首页位置和中心并保存到本地。示例「西安市 · 小寨学习中心」。</li><li>关闭或返回会丢弃本轮草稿。外侧「原型工具」的仅使用位置可清空中心并提交位置。</li></ul>
+    <p><strong>验收路径</strong> 先确认小寨，再选莲湖后关闭，首页仍显示小寨。再次选择莲湖并确认，刷新后仍显示莲湖。</p>
+  </article>
+</section>
+  <section data-guide-pages="campus">
+<article id="req-UZ-H03" class="requirement-spec">
+    <h3>UZ-H03 地区搜索和全部学习中心</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 选择面板中切换「全部学习中心」或输入搜索词。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>切换全部后显示省、市筛选，更换省份会清空城市条件。关键词匹配中心名称、省、市和区，可与省、市条件组合。</li><li>附近推荐使用当前草稿位置，样例顺序为小寨、莲湖、高新。卡片含中心名称、省市区和距离，符合条件时显示「最近推荐」「异地」或「跨省」。</li><li>搜索无结果显示「没有找到符合条件的学习中心」，点「清空搜索与筛选」恢复相应列表。</li></ul>
+    <p><strong>验收路径</strong> 输入「莲湖」核对匹配，再输入无关字符核对空态，点清空筛选后恢复。</p>
+  </article>
+</section>
+  <section data-guide-pages="campus region">
+<article id="req-UZ-H04" class="requirement-spec">
+    <h3>UZ-H04 手动选择地区与附近推荐</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 首页位置 → 手动选地区。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>选择省份，城市下拉只显示该省城市。提交后回到学习中心选择页，更新草稿位置并清空草稿中心。</li><li>手选地区以城市名显示。返回上一级会放弃尚未提交的地区选择，关闭整个面板会放弃已选但未最终确认的草稿。</li></ul>
+    <p><strong>验收路径</strong> 选择四川省成都市并返回学习中心选择，检查位置草稿，再关闭面板验证首页位置未改。</p>
+  </article>
+</section>
+  <section data-guide-pages="campus">
+<article id="req-UZ-H05" class="requirement-spec">
+    <h3>UZ-H05 设备定位、拒绝、超时与取消</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 在学习中心选择页点「允许并定位」。浏览器位置授权从本次点击触发。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>请求中提供取消。取消后提示「已取消本次定位；可手动选择地区。」迟到的定位响应不会覆盖当前草稿。</li><li>成功更新附近推荐，原型浏览器只收到坐标时提示暂未获取地标或街道名称。拒绝、超时和定位不可用分别提示原因，并保留手动选择地区入口。</li><li>外侧「体验地标定位（演示）」生成西安市玺岸广场样例。位置名称和城市可本地恢复，实际坐标仅在内存中使用。</li></ul>
+    <p><strong>验收路径</strong> 分别模拟拒绝、超时和取消，检查提示及手选兜底。用地标定位入口确认后刷新，检查回显。</p>
+  </article>
+</section>
+  <section data-guide-pages="home city">
+<article id="req-UZ-H06" class="requirement-spec">
+    <h3>UZ-H06 位置变更后切换或保留城市</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 首页已选西安市，从外侧原型工具模拟到达成都市。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>弹窗展示原城市和新城市。点「保留在西安市」或按 Esc，保留原位置和中心，并抑制同一城市重复提示。</li><li>点「切换至成都市」更新城市，清掉不属于新城市的中心，再由用户挑选。本地没有中心时提示该地暂无学习中心，并保留下方的邻近城市候选。</li><li>同城变化跳过弹窗。检测回到原城市后，下一次跨城可重新提示。</li></ul>
+    <p><strong>验收路径</strong> 模拟西安 → 成都，先验证保留和重复抑制，再模拟回西安后到成都，验证切换及中心清空。</p>
+  </article>
+</section>
+  <section data-guide-pages="home">
+<article id="req-UZ-H07" class="requirement-spec">
+    <h3>UZ-H07 关注公众号与本地状态恢复</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 未关注时，首页底栏上方显示公众号关注条。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>点击「立即关注」后提示「关注成功」，收起整条及占位，底部导航保留。</li><li>成功状态写入本地存储。刷新后关注条保持收起，可在外侧原型工具点「重置关注状态」恢复。</li></ul>
+    <p><strong>验收路径</strong> 关注后切换「消息」再返回、刷新，检查关注条仍收起，最后用原型工具恢复。</p>
+  </article>
+</section>
+  <section data-guide-pages="math">
+<article id="req-UZ-H08" class="requirement-spec">
+    <h3>UZ-H08 数学内页展示与返回</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 首页学科入口 → 数学。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>页头显示「数学」和返回，正文包含体验课和教员列表，底部没有四项导航和公众号关注条。</li><li>样例共 58 张教员卡。授课标签使用小学数学、初中数学、高中数学。体验课和教员卡作为静态展示。</li><li>从首页进入时用「返回」恢复首页滚动。直接打开数学页时返回首页入口。</li></ul>
+    <p><strong>验收路径</strong> 滚动首页后进入数学，核对内容，返回并比较首页滚动位置。</p>
+  </article>
+</section>
+  <section data-guide-pages="math math-filter">
+<article id="req-UZ-H09" class="requirement-spec">
+    <h3>UZ-H09 数学老师的三项组合筛选</h3>
+    <p class="requirement-meta">首页 · 交互</p>
+    <p><strong>操作入口</strong> 进入数学页，使用学习中心、教师类型、年级筛选。学习中心默认取首页已确认值。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>三项各自单选、即时更新，且同一时间仅展开一个下拉。当前值有勾选，中心按钮显示简称，下拉显示全称。</li><li>组合按交集过滤且维持列表原序。某项选择「全部」仅清该项。空态提供清空入口。</li><li>内页筛选不改首页中心。返回后再次进入，默认中心重新读取首页，类型、年级复位。</li></ul>
+    <p><strong>验收路径</strong> 先在首页确认小寨，进入数学核对默认。叠加骨干教员和任一年级，再清掉其中一项，返回重进核对默认值。</p>
+  </article>
+</section>
+  <section data-guide-pages="study teaching">
+<article id="req-UZ-L01" class="requirement-spec">
+    <h3>UZ-L01 家长／老师身份切换</h3>
+    <p class="requirement-meta">上课 · 交互</p>
+    <p><strong>操作入口</strong> 点底栏「上课」。默认演示账号是家长，显示「学习中心」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>只有同时拥有家长、老师身份的账号显示「找不到上课信息？切换身份试试」。</li><li>点击后直接进入另一身份的中心，老师显示「授课中心」，家长显示「学习中心」。身份按账号保存在本地。</li><li>首个演示账号可在「我的 → 老师入驻」提交，在外侧原型工具模拟审核通过，回「上课」验证。</li></ul>
+    <p><strong>验收路径</strong> 验证普通家长和审核中均无入口。模拟通过后切为老师，再切回家长并刷新，核对账号身份。</p>
+  </article>
+</section>
+  <section data-guide-pages="study">
+<article id="req-UZ-L02" class="requirement-spec">
+    <h3>UZ-L02 学习中心日历与当天课程</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 家长进入「学习中心」。默认 2026 年 8 月，选中 13 日。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>课时卡显示已购、已上、已约、剩余课时并进入上课记录。日历「展开」显示整月，「收起」显示当前选中日期所在周。</li><li>点 13、14、15 日，各显示一条 14:00 的高一·数学，授课老师王涵，时长 60 分钟。点没有样例的日期显示「暂无课程」。</li></ul>
+    <p><strong>验收路径</strong> 切到 14 日核对卡片日期，选 17 日核对空态，收起后核对日历定位在 17 日所在周。</p>
+  </article>
+</section>
+  <section data-guide-pages="teaching">
+<article id="req-UZ-L03" class="requirement-spec">
+    <h3>UZ-L03 授课中心日历与记录入口</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 以老师身份打开「上课」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>资料区显示审核结果、资料信息及可约时段。累计授课／待上课／待反馈三项统计共用一块记录入口。</li><li>日历可展开和收起，日期为展示。下方只展示待上课样例。「学习中心」与「授课中心」各自保存当前日历状态。</li></ul>
+    <p><strong>验收路径</strong> 展开授课日历后切回家长检查日历独立，再回授课中心点统计卡进入「授课记录」。</p>
+  </article>
+</section>
+  <section data-guide-pages="parent-records">
+<article id="req-UZ-L04" class="requirement-spec">
+    <h3>UZ-L04 上课记录标签、月份和课程筛选</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 学习中心 → 课时卡 → 上课记录。每次新进入默认 2026-08、全部课程和全部状态。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>依次提供全部课程／待上课／待评价／已完成。月份为 2026 年 1 至 12 月，课程选项为「全部课程」「高一·数学」。月份、课程和状态一起过滤，其他月份显示「暂无上课记录」。</li><li>2026-08 演示记录均为数学。全部课程汇总 11 条，待上课 5 条、待评价 3 条、已完成 3 条。卡片显示年级与学科、时间、老师、日期、时长和课时，后两个状态另外显示反馈和作业。</li><li>待评价整卡进评价详情，已完成整卡进只读详情。返回列表恢复标签、筛选、滚动和入口焦点，继续返回时恢复中心。</li></ul>
+    <p><strong>验收路径</strong> 切换到 2026-07 确认空态，再回 08 月，点待评价样例进入详情并返回检查状态。</p>
+  </article>
+</section>
+  <section data-guide-pages="teacher-records">
+<article id="req-UZ-L05" class="requirement-spec">
+    <h3>UZ-L05 授课记录标签与月份筛选</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 授课中心 → 统计卡 → 授课记录。默认展示 2026-08 的累计授课。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>标签依次为累计授课／待上课／待反馈／已完成，仅提供月份筛选。</li><li>演示头部累计 9，各独立状态计数为 2，图稿列表各有 3 张卡。验收样例时分别核对两处。其他月份计数 0，并显示「暂无授课记录」。</li><li>待反馈点「填写反馈」进课程详情。已完成整卡可打开只读详情，两者返回后恢复来源状态。</li></ul>
+    <p><strong>验收路径</strong> 切到待反馈、改月份查看空态，再切回 08 月，打开反馈表单后返回检查标签、月份和焦点。</p>
+  </article>
+</section>
+  <section data-guide-pages="review review-dialog">
+<article id="req-UZ-L06" class="requirement-spec">
+    <h3>UZ-L06 家长课程评价与校验</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 上课记录 → 待评价课卡 → 课程详情 → 去评价。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>详情包含课程时间、老师、课时、课程内容、课后反馈和课后作业。表单的老师评分 1–5 分、评价内容均必填，评价最多 300 字，纯空格提示「请填写评价内容」。</li><li>取消丢弃输入，重开默认空白。提交后详情显示「已评价」和「评价已提交（演示）」，同一账号同一卡片本次会话不再显示「去评价」。</li></ul>
+    <p><strong>验收路径</strong> 测试空表单、纯空格、取消及正常提交。提交后回列表重进同一卡，核对详情状态，刷新后验证还原。</p>
+  </article>
+</section>
+  <section data-guide-pages="feedback">
+<article id="req-UZ-L07" class="requirement-spec">
+    <h3>UZ-L07 老师填写反馈与回显</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 授课记录 → 待反馈 → 填写反馈。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>三个可编辑多行框依次为课程内容、课后反馈、课后作业，原型允许提交空值。点击「提交反馈」后按钮变为「反馈已提交」。</li><li>编辑已提交表单时按钮恢复「提交反馈」。离开并重新进入后回显最近一次提交，同一页会话按账号及课卡保存。</li></ul>
+    <p><strong>验收路径</strong> 分别填写三种内容并提交，改动其中一项后直接返回，再重进同一卡核对已保存值。</p>
+  </article>
+</section>
+  <section data-guide-pages="completed">
+<article id="req-UZ-L08" class="requirement-spec">
+    <h3>UZ-L08 已完成课程的只读详情</h3>
+    <p class="requirement-meta">上课 · 复用</p>
+    <p><strong>操作入口</strong> 家长或老师进入各自记录的「已完成」页签，点任一演示课卡。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>详情共用图稿，展示 14:00、课程信息、课程内容、课后反馈与课后作业。正文为只读样例。</li><li>点左上返回恢复对应的上课记录或授课记录及其筛选、滚动位置和课卡焦点。</li></ul>
+    <p><strong>验收路径</strong> 分别从家长和老师入口打开，核对只读内容、返回标题和焦点。</p>
+  </article>
+</section>
+  <section data-guide-pages="messages">
+<article id="req-UZ-M01" class="requirement-spec">
+    <h3>UZ-M01 消息分类、摘要和未读总数</h3>
+    <p class="requirement-meta">消息 · 交互</p>
+    <p><strong>操作入口</strong> 点底栏「消息」，可见系统通知、服务通知、交易通知、订单通知及私信。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>每类显示最新摘要，空类显示「暂无通知」。分类有未读时显示点，消息底栏数字为四类未读通知合计。</li><li>点击分类进入列表。左上返回消息概览并恢复入口焦点，概览上的私信进入芦顾问会话。</li></ul>
+    <p><strong>验收路径</strong> 在全新会话核对 4 类和底栏 25 条未读，进入订单清空后返回，核对底栏剩余 22 条。</p>
+  </article>
+</section>
+  <section data-guide-pages="system transaction">
+<article id="req-UZ-M02" class="requirement-spec">
+    <h3>UZ-M02 系统通知与交易通知空态</h3>
+    <p class="requirement-meta">消息 · 交互</p>
+    <p><strong>操作入口</strong> 分别从消息点「系统通知」和「交易通知」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>页头显示当前分类，正文居中显示「暂无通知」。空列表隐藏一键已读操作。</li><li>左上返回消息概览，底栏未读数字保持原值。</li></ul>
+    <p><strong>验收路径</strong> 从带未读提示的概览依次进入两类，核对空态和返回后未读数量。</p>
+  </article>
+</section>
+  <section data-guide-pages="service order">
+<article id="req-UZ-M03" class="requirement-spec">
+    <h3>UZ-M03 服务和订单通知卡片与一键已读</h3>
+    <p class="requirement-meta">消息 · 交互</p>
+    <p><strong>操作入口</strong> 消息 → 服务通知或订单通知。全新会话样本分别 22 条和 3 条。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>卡片展示标题、正文、业务对象及未读标记，列表末尾显示「没有更多了」。进入或滚动列表不会自动标记已读。</li><li>点击「一键已读」只更新当前类，并提示「已将本类通知全部标为已读」。列表条数不变，概览未读点和底栏合计同步更新，总数为 0 时角标隐藏。切页保留当前账号状态，刷新恢复样本。</li><li>通知正文的日期、电话号码及业务编号为演示变量。逐条样例已列入完整说明第 5 节。</li></ul>
+    <p><strong>验收路径</strong> 进入服务通知核对 22 条和首屏标记，返回核对未读未改。再一键已读，核对订单 3 条仍未读。</p>
+  </article>
+</section>
+  <section data-guide-pages="im">
+<article id="req-UZ-M04" class="requirement-spec">
+    <h3>UZ-M04 芦顾问私信和文本草稿</h3>
+    <p class="requirement-meta">消息 · 复用</p>
+    <p><strong>操作入口</strong> 消息 → 私信中的芦顾问。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>显示顾问信息、添加微信、聊天记录和输入框，消息概览对空会话显示「暂无消息」。输入有效文字后显示「发送」，发送后清空输入、滚到最新消息，并更新概览摘要和时间。键盘 Enter 发送、Shift+Enter 换行，中文输入法选字时不会发送。</li><li>切回消息概览再重进时，同一账号本次会话内保留草稿和已发消息。刷新恢复初始样例。聊天页以输入栏代替底部导航。</li></ul>
+    <p><strong>验收路径</strong> 输入一段文字后先退出重进，核对草稿。发送后检查末条气泡，再换账号核对独立会话。</p>
+  </article>
+</section>
+  <section data-guide-pages="im im-tools im-image">
+<article id="req-UZ-M05" class="requirement-spec">
+    <h3>UZ-M05 私信发送图片及图片预览</h3>
+    <p class="requirement-meta">消息 · 复用</p>
+    <p><strong>操作入口</strong> 聊天输入区点「更多功能」→「图片」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>校验 JPG、PNG、WebP 或 GIF，单张上限 10 MB。选不支持格式提示「请选择 JPG、PNG、WebP 或 GIF 图片」，超大小提示「图片大小不能超过10MB」。</li><li>读图成功后展示文件名和预览，图片能显示时可发送。取消不会新增气泡。发送后点气泡打开图片预览。</li></ul>
+    <p><strong>验收路径</strong> 分别测试选择器取消、错误格式、超限和正常发送，核对发送后预览及原会话位置。</p>
+  </article>
+</section>
+  <section data-guide-pages="im im-tools im-record">
+<article id="req-UZ-M06" class="requirement-spec">
+    <h3>UZ-M06 私信发送需求单、订单和老师卡片</h3>
+    <p class="requirement-meta">消息 · 复用</p>
+    <p><strong>操作入口</strong> 聊天 → 更多功能 → 需求单／订单／老师。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>列表单选，初次「请选择一条内容发送」且按钮禁用，选中后可发送。老师可按科目、区域、老师类型和授课方式组合筛选，改条件后重置当前选择。</li><li>无匹配显示「暂无符合条件的老师」，可清空筛选。成功发送后回聊天，老师卡可打开老师详情，订单和需求单卡当前显示「已跳转至详情」提示。</li></ul>
+    <p><strong>验收路径</strong> 先在老师选择内切筛选并验证重置，选中发送后打开详情。再测试订单或需求单的选择、取消及发送。</p>
+  </article>
+</section>
+  <section data-guide-pages="im im-wechat">
+<article id="req-UZ-M07" class="requirement-spec">
+    <h3>UZ-M07 添加企业微信与二维码操作</h3>
+    <p class="requirement-meta">消息 · 复用</p>
+    <p><strong>操作入口</strong> 芦顾问私信 → 添加微信。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>弹窗显示芦顾问、企业微信和演示二维码。长按二维码出现「识别图中二维码」操作，取消可回到二维码。</li><li>识别后返回二维码并提示当前样例需配置真正的顾问企业微信二维码。点「知道了」回聊天。</li></ul>
+    <p><strong>验收路径</strong> 打开二维码后测试长按、取消、再次长按及模拟识别，核对提示和回到聊天的路径。</p>
+  </article>
+</section>
+  <section data-guide-pages="profile">
+<article id="req-UZ-P01" class="requirement-spec">
+    <h3>UZ-P01 个人中心结构与入口</h3>
+    <p class="requirement-meta">我的 · 交互</p>
+    <p><strong>操作入口</strong> 点击底栏「我的」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>顶部展示头像、姓名和邀请码。创客中心卡左侧「团队成员」进入创客中心，右侧「累计收益」直进我的收益。</li><li>下方顺序为老师入驻／我的订单／我的收藏／关于我们／设置。二级页隐藏底栏并提供左上返回，返回恢复入口焦点。</li></ul>
+    <p><strong>验收路径</strong> 依次点两列和五个菜单项，核对标题、底栏显示和返回焦点。</p>
+  </article>
+</section>
+  <section data-guide-pages="onboarding">
+<article id="req-UZ-P02" class="requirement-spec">
+    <h3>UZ-P02 老师入驻与审核状态</h3>
+    <p class="requirement-meta">我的 · 复用</p>
+    <p><strong>操作入口</strong> 我的 → 老师入驻。默认账号显示「申请成为老师」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>点「提交入驻申请」后显示「入驻申请审核中」并隐藏提交按钮。外侧原型工具可模拟审核通过，随后显示「已入驻为老师」。</li><li>审核通过后通过「上课」切换身份，外侧「重置身份演示」可还原当前账号。</li></ul>
+    <p><strong>验收路径</strong> 从未申请走到审核中，再模拟审核通过，验证上课切换。刷新检查状态，最后重置。</p>
+  </article>
+</section>
+  <section data-guide-pages="orders favorites about privacy terms">
+<article id="req-UZ-P03" class="requirement-spec">
+    <h3>UZ-P03 订单、收藏、关于我们和协议入口</h3>
+    <p class="requirement-meta">我的 · 展示</p>
+    <p><strong>操作入口</strong> 从「我的」进入我的订单、我的收藏和关于我们，或从设置进入隐私政策和用户协议。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>订单与收藏正文留空。关于我们展示现有图稿，两个协议入口使用对应标题和共用正文样例。</li><li>订单、收藏和关于我们返回「我的」。隐私政策和用户协议返回设置。</li></ul>
+    <p><strong>验收路径</strong> 依次从每个入口进入，核对标题、正文状态与左上返回目标。</p>
+  </article>
+</section>
+  <section data-guide-pages="settings phone">
+<article id="req-UZ-P04" class="requirement-spec">
+    <h3>UZ-P04 设置与换号授权入口</h3>
+    <p class="requirement-meta">我的 · 交互</p>
+    <p><strong>操作入口</strong> 我的 → 设置 → 使用其他手机号登录。默认设置显示用户559966和 153****9939。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>授权半屏默认未选中手机号，「允许」禁用。号码样例为 153****9939、186****2048、139****0715，当前号注明「当前账号」。</li><li>点取消、关闭或选当前号码后允许，保留原账号。选另一个已注册号码后允许，成功时提示「登录成功」并更新设置、个人中心和上课身份。</li></ul>
+    <p><strong>验收路径</strong> 验证未选择不可提交、取消和选当前号的结果，然后选 186****2048 登录，核对昵称林老师、脱敏手机号和授课中心。</p>
+  </article>
+</section>
+  <section data-guide-pages="phone phone-register">
+<article id="req-UZ-P05" class="requirement-spec">
+    <h3>UZ-P05 未注册号码、取消、失败及重试</h3>
+    <p class="requirement-meta">我的 · 交互</p>
+    <p><strong>操作入口</strong> 设置 → 使用其他手机号登录 → 选择未注册的 139****0715。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>点「允许」后进入「首次登录」，显示「139****0715 尚未注册。确认后创建账号并登录。」点「注册并登录」才创建，点取消保留原账号。</li><li>提前勾选外侧「模拟下次换号登录失败」，提交时提示「登录失败，请重试。」并保留当前步骤，重试可继续。</li><li>注册成功后昵称回显用户0715，刷新恢复该账号。之后切回首个账户再选择该号码，直达登录结果。</li></ul>
+    <p><strong>验收路径</strong> 先取消首次登录，再走模拟失败、原地重试和刷新，最后跨账号往返核对复用及脱敏回显。</p>
+  </article>
+</section>
+  <section data-guide-pages="profile maker-team commission withdrawals">
+<article id="req-UZ-C01" class="requirement-spec">
+    <h3>UZ-C01 团队成员与收益的两个入口</h3>
+    <p class="requirement-meta">创客中心 · 交互</p>
+    <p><strong>操作入口</strong> 从「我的」打开创客中心卡片的对应列。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>左列团队成员（示例 21 人）进创客中心，打开团队成员。右列累计收益（示例 ¥186,420.50）直进「我的收益」。</li><li>创客中心内点「查看收益明细」进入同一收益视图，标题改为「收益明细」。从两个入口分别返回到原页面。</li></ul>
+    <p><strong>验收路径</strong> 分别验证三条入口、标题和返回目标，从成员页进入时检查返回后的页签与筛选。</p>
+  </article>
+</section>
+  <section data-guide-pages="maker-team maker-transfer">
+<article id="req-UZ-C02" class="requirement-spec">
+    <h3>UZ-C02 团队成员和转跟进成员筛选</h3>
+    <p class="requirement-meta">创客中心 · 交互</p>
+    <p><strong>操作入口</strong> 创客中心有团队成员、转跟进成员两个页签，共用上方收益卡。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>两个页签各自有全部／老师／家长单选筛选。更换页签再切回，恢复该页签原先的选择。</li><li>每个页签演示列表全部 2 人、老师 1 人、家长 2 人。双身份样例同时匹配老师和家长，点击全部恢复两条。</li></ul>
+    <p><strong>验收路径</strong> 团队成员选老师，转跟进成员选家长，再来回切换，验证筛选互不串联。</p>
+  </article>
+</section>
+  <section data-guide-pages="maker-team maker-transfer">
+<article id="req-UZ-C03" class="requirement-spec">
+    <h3>UZ-C03 成员资料与操作展示</h3>
+    <p class="requirement-meta">创客中心 · 展示</p>
+    <p><strong>操作入口</strong> 打开团队成员或转跟进成员，并滚动至成员卡片。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>卡片包含姓名、联系信息、头像、分润和最近跟进。团队页显示三项成员操作，转跟进页显示「跟进记录」「添加回访」。</li><li>团队成员名单上方展示「转移记录」「批量转移」，转跟进成员页直接显示身份筛选。业务记录写入和成员跟进操作由既有业务模块承接。</li></ul>
+    <p><strong>验收路径</strong> 对照同一成员在两个页签中的操作区域，核对按钮差异及已删标签的占位。</p>
+  </article>
+</section>
+  <section data-guide-pages="commission">
+<article id="req-UZ-C04" class="requirement-spec">
+    <h3>UZ-C04 分润明细筛选与空状态</h3>
+    <p class="requirement-meta">创客中心 · 交互</p>
+    <p><strong>操作入口</strong> 打开「收益明细」或「我的收益」，切到分润明细。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>筛选项依次是全部／邀请加盟／体验课／正式课／招聘老师。邀请加盟同时匹配加盟校和课程顾问类别。</li><li>演示条数依次为 5／0／2／1／2。邀请加盟显示「暂无分润记录」，返回全部时恢复顺序，重复标题、时间及金额可属于两条记录。</li><li>卡片展示状态、分润事项、金额和时间。样例「待结算 · 体验课课时分佣 · + ¥1000 · 07.28 08:56」及「已结算 · 正式课课时分佣 · + ¥40 · 07.27 16:42」。</li></ul>
+    <p><strong>验收路径</strong> 逐项核对筛选结果、邀请加盟空态和首条字段，切提现再切回核对原筛选。</p>
+  </article>
+</section>
+  <section data-guide-pages="withdrawals">
+<article id="req-UZ-C05" class="requirement-spec">
+    <h3>UZ-C05 提现记录与收益卡展示</h3>
+    <p class="requirement-meta">创客中心 · 展示</p>
+    <p><strong>操作入口</strong> 从我的收益或收益明细切「提现记录」。</p>
+    <p><strong>字段与交互结果</strong></p>
+    <ul><li>两个页签共用上方收益卡。提现记录页签隐藏分润筛选并显示「暂无提现记录」。</li><li>「立即提现」为图稿展示入口，余额、实际提现和结算由收益业务模块提供。</li></ul>
+    <p><strong>验收路径</strong> 先在分润明细选体验课，再切提现记录检查空态和共同的收益卡，切回核对仍为体验课。</p>
+  </article>
+</section>
+</section>
+<!-- REQUIREMENTS END -->
   </main>
   <script>
     const options = new URLSearchParams(location.search);
-    const page = options.get('page');
+    const requestedPage = options.get('page');
+    const page = requestedPage && [...document.querySelectorAll('.requirement-chapter [data-guide-pages]')]
+      .some(section => section.dataset.guidePages.split(' ').includes(requestedPage)) ? requestedPage : null;
     if (options.get('embedded') === '1') {
       document.documentElement.classList.add('embedded');
     }
     if (page) {
+      if (options.get('details') === '1') {
+        for (const section of document.querySelectorAll('main > [data-guide-pages]')) section.remove();
+      }
       for (const section of document.querySelectorAll('[data-guide-pages]')) {
         if (!section.dataset.guidePages.split(' ').includes(page)) section.remove();
       }
