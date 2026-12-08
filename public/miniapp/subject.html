@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>数学 · 学科内页</title>
+    <link rel="stylesheet" href="./style.css?v=375x812" />
+    <link rel="stylesheet" href="./subject.css?v=three-filters" />
+    <link rel="stylesheet" href="./prototype-tools.css?v=visible-page-guide" />
+  </head>
+  <body>
+    <div class="prototype-workspace">
+    <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=math&amp;v=visible-page-guide">页面说明</a>
+    <main class="home-page subject-page" data-guide-page="math" aria-label="数学学科内页预览">
+      <header class="native-header subject-header">
+        <div class="ios-status-bar" aria-label="iPhone 状态栏">
+          <time class="ios-time" id="status-time" aria-label="当前时间">9:41</time>
+          <img class="ios-indicators" src="./assets/ios-status-icons.svg" width="79" height="13" alt="演示状态：蜂窝信号满格、Wi-Fi 已连接、电池满电" draggable="false" />
+        </div>
+        <div class="wechat-navigation" aria-label="小程序导航栏">
+          <a class="subject-back" href="./" aria-label="返回首页"><img src="./assets/subject-back.svg?v=20261123-subject" alt="" draggable="false" /></a>
+          <h1 id="subject-title">数学</h1>
+          <div class="wechat-capsule" role="img" aria-label="微信小程序胶囊：更多、关闭，仅静态展示">
+            <span class="capsule-half"><img class="capsule-menu" src="./assets/wechat-menu.svg" alt="" draggable="false" /></span>
+            <span class="capsule-divider" aria-hidden="true"></span>
+            <span class="capsule-half"><img class="capsule-close" src="./assets/wechat-close.svg" alt="" draggable="false" /></span>
+          </div>
+        </div>
+      </header>
+      <div class="home-scroll subject-scroll" tabindex="0" aria-label="数学课程与教员列表，可滚动浏览">
+        <div class="subject-artwork-container">
+          <section class="subject-course-card" aria-label="数学体验课">
+            <img id="subject-artwork" class="home-artwork" src="./assets/subject-course.svg?v=20261123-course-card" width="375" height="101" alt="数学体验课：优AI数学拓展【专业教练伴学直播课】，39.9元每课时。报名仅静态展示。" draggable="false" fetchpriority="high" />
+          </section>
+          <section class="subject-teachers" aria-label="教员列表">
+            <div class="teacher-filter-bar" id="teacher-filter-bar">
+              <div class="teacher-filter-triggers" role="group" aria-label="教师筛选">
+                <div class="teacher-select">
+                  <button class="teacher-filter-trigger" id="teacher-filter-center" type="button" data-filter="center" aria-haspopup="listbox" aria-expanded="false" aria-controls="teacher-options-center"><span>学习中心</span><i aria-hidden="true"></i></button>
+                  <div class="teacher-filter-panel" id="teacher-options-center" role="listbox" aria-label="学习中心" hidden></div>
+                </div>
+                <div class="teacher-select">
+                  <button class="teacher-filter-trigger" id="teacher-filter-type" type="button" data-filter="type" aria-haspopup="listbox" aria-expanded="false" aria-controls="teacher-options-type"><span>教师类型</span><i aria-hidden="true"></i></button>
+                  <div class="teacher-filter-panel" id="teacher-options-type" role="listbox" aria-label="教师类型" hidden></div>
+                </div>
+                <div class="teacher-select">
+                  <button class="teacher-filter-trigger" id="teacher-filter-grade" type="button" data-filter="grade" aria-haspopup="listbox" aria-expanded="false" aria-controls="teacher-options-grade"><span>年级</span><i aria-hidden="true"></i></button>
+                  <div class="teacher-filter-panel" id="teacher-options-grade" role="listbox" aria-label="年级" hidden></div>
+                </div>
+              </div>
+            </div>
+            <p class="sr-only" id="teacher-results-announcement" role="status" aria-live="polite"></p>
+            <ul class="subject-teacher-list" id="subject-teacher-list" aria-label="教师筛选结果"></ul>
+            <div class="teacher-empty" id="teacher-empty" hidden>
+              <span class="teacher-empty-icon" aria-hidden="true"></span>
+              <h2>暂无符合条件的教员</h2>
+              <p>试试调整学习中心、年级或教师类型</p>
+              <button type="button" data-reset-filters>清空筛选</button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <details class="prototype-tools" id="prototype-tools">
+      <summary>原型工具</summary>
+      <div class="prototype-tools-content">
+        <p>教师列表共 58 条：4 张附件原卡片，另有 54 位虚构演示教师。三个中心各新增 18 位；每个中心、教师类型、年级的组合至少有 3 位教师可查看。</p>
+        <p>新增教师姓名、院校、教龄、介绍与授课范围均为虚构组合，按要求循环复用附件中的三张教师头像，仅用于原型展示，不代表照片人物的真实任教资料。所有卡片仅显示小学数学、初中数学或高中数学标签；具体年级仅用于筛选。默认跟随首页已选学习中心，未选中心时展示全部。</p>
+      </div>
+    </details>
+    </div>
+    <script src="./prototype-guide.js?v=visible-page-guide"></script>
+    <script src="./status-bar.js"></script>
+    <script type="module" src="./subject.js?v=three-filters"></script>
+  </body>
+</html>

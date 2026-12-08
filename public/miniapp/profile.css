@@ -1,0 +1,452 @@
+.home-page--updated[data-active-view="profile"] .native-header {
+  flex-basis: 24cqw;
+  color: #172b3a;
+}
+
+.home-page--updated[data-active-view="profile"]:not([data-profile-page]) .native-header {
+  background: #e8ecff url('./assets/profile-header.svg') center top / 100% 100% no-repeat;
+}
+
+.home-page--updated[data-profile-page] .home-footer { display: none; }
+
+.profile-view {
+  padding-bottom: 3.2cqw;
+  background: #f6f7f9;
+}
+
+.profile-information { background: #f6f7f9; }
+.profile-maker-center { background: #f4f4f5; }
+
+.profile-view img,
+.profile-information img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+}
+
+.profile-maker-center .profile-maker-earnings {
+  position: relative;
+  width: calc(100% - 6.4cqw);
+  margin: 3.2cqw auto;
+}
+
+.profile-earnings-link {
+  position: absolute;
+  inset: 4.26667cqw auto auto 2.93333cqw;
+  width: 42.13333cqw;
+  height: 25.33333cqw;
+  border: 0;
+  border-radius: 1.06667cqw;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-maker-tabs {
+  display: flex;
+  gap: 8.53333cqw;
+  height: 11.2cqw;
+  padding-inline: 11.73333cqw;
+  background: #fff;
+  color: #666;
+  font: 400 4.26667cqw/1 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.profile-maker-tabs button {
+  display: grid;
+  place-items: center;
+  padding: 0 0 .8cqw;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.profile-maker-tabs button[aria-selected="true"] {
+  box-shadow: inset 0 -.8cqw #1e59ff;
+  color: #1e59ff;
+  font-weight: 500;
+}
+
+.profile-maker-center .profile-maker-actions {
+  aspect-ratio: 375 / 46;
+  object-fit: cover;
+  object-position: left top;
+}
+
+.profile-maker-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  min-height: 10.66667cqw;
+  margin: 0 3.2cqw 2.13333cqw;
+  border-radius: 1.06667cqw;
+  background: #fff;
+}
+
+.profile-maker-filters button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font: inherit;
+  font-size: 3.73333cqw;
+  cursor: pointer;
+}
+
+.profile-maker-filters button[aria-pressed="true"] {
+  color: #1e59ff;
+  font-weight: 600;
+}
+
+.profile-maker-filters button[aria-pressed="true"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  width: 8.53333cqw;
+  height: .8cqw;
+  margin-inline: auto;
+  background: currentColor;
+  content: '';
+}
+
+.profile-maker-member-list {
+  display: grid;
+  gap: 2.13333cqw;
+  margin: 0;
+  padding: 0 0 3.2cqw;
+  list-style: none;
+}
+
+.profile-maker-member-list img {
+  aspect-ratio: 375 / 183;
+  object-fit: cover;
+  object-position: left calc(var(--member-artwork-offset) * -100cqw / 375);
+}
+
+#profile-maker-transfer .profile-maker-member-list img { aspect-ratio: 375 / 141; }
+
+.profile-maker-member-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.13333cqw;
+  margin-inline: 3.2cqw;
+  padding: 0 3.2cqw 3.2cqw;
+  border-radius: 0 0 2.13333cqw 2.13333cqw;
+  background: #fff;
+}
+
+.profile-maker-member-actions span {
+  display: grid;
+  place-items: center;
+  height: 8cqw;
+  border: 1px solid #e4e9f4;
+  border-radius: .53333cqw;
+  background: #f4f4f5;
+  color: #666;
+  font-size: 3.73333cqw;
+}
+
+.profile-income-tabs {
+  gap: 0;
+  padding-inline: 10.66667cqw;
+}
+
+.profile-income-tabs button {
+  min-width: 17.06667cqw;
+  margin-inline-end: 10.66667cqw;
+  justify-items: start;
+  font-size: 3.73333cqw;
+}
+
+.profile-income-tabs button[aria-selected="true"] { font-size: 4.26667cqw; }
+
+.profile-income-filters {
+  display: grid;
+  grid-template-columns: 40fr 64fr 52fr 52fr 64fr;
+  gap: 1.33333cqw;
+  padding: 2.13333cqw 3.73333cqw 2.13333cqw 3.2cqw;
+}
+
+.profile-income-filters button {
+  height: 8cqw;
+  padding: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: .53333cqw;
+  background: #fff;
+  color: #666;
+  font: inherit;
+  font-size: 3.2cqw;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.profile-income-filters button[aria-pressed="true"] {
+  border-color: #1e59ff;
+  background: #eff6ff;
+  color: #1e59ff;
+}
+
+.profile-income-records {
+  display: grid;
+  gap: 2.13333cqw;
+  margin: 0;
+  padding: 0 0 3.2cqw;
+  list-style: none;
+}
+
+.profile-income-records img {
+  aspect-ratio: 375 / var(--income-record-height);
+  object-fit: cover;
+  object-position: left calc(var(--income-record-offset) * -100cqw / 375);
+}
+
+.profile-maker-empty {
+  margin: 0;
+  padding: 12.8cqw 3.2cqw;
+  color: #666;
+  font-size: 3.73333cqw;
+  text-align: center;
+}
+
+.profile-identity { position: relative; }
+
+.profile-account-heading {
+  position: absolute;
+  top: 5.33333cqw;
+  left: 29.2cqw;
+  color: #333;
+  font-size: 4.8cqw;
+  font-weight: 600;
+}
+
+.profile-summary-card {
+  margin: 3.2cqw 3.46667cqw;
+  padding: 4.26667cqw 0;
+  border-radius: 2.13333cqw;
+  background: #fff;
+  color: #333;
+  text-align: left;
+  font: 400 3.46667cqw/1.4 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.profile-summary-card h2 {
+  margin: 0 4.26667cqw 2.66667cqw;
+  font-size: 4.26667cqw;
+  font-weight: 600;
+}
+
+.profile-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+}
+
+.profile-summary-entry {
+  padding: 0 4.26667cqw;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.profile-summary-entry + .profile-summary-entry { border-inline-start: 1px solid #e5e7eb; }
+.profile-summary-label { display: block; color: #666; }
+.profile-summary-value {
+  display: block;
+  margin: 1.06667cqw 0 0;
+  font-size: 5.33333cqw;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.profile-summary-earnings { color: #fa6504; }
+.profile-summary-value small {
+  margin-left: .8cqw;
+  font-size: 3.2cqw;
+  font-weight: 400;
+}
+
+.profile-onboarding {
+  margin: 3.2cqw;
+  padding: 4.26667cqw;
+  border-radius: 2.13333cqw;
+  background: #fff;
+  color: #172b3a;
+  font: 400 3.73333cqw/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.profile-onboarding h2 { margin: 0; font-size: 4.26667cqw; font-weight: 600; }
+.profile-onboarding p { margin: 2.13333cqw 0 0; color: #555e6d; }
+
+.profile-onboarding button {
+  width: 100%;
+  min-height: 11.73333cqw;
+  margin-top: 4.26667cqw;
+  padding: 0 3.2cqw;
+  border: 0;
+  border-radius: 2.13333cqw;
+  background: #1e59ff;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile-identity-tools {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.profile-menu,
+.profile-settings-artwork { position: relative; }
+
+.profile-settings-nickname {
+  position: absolute;
+  top: 17.06667cqw;
+  right: 13.06667cqw;
+  height: 14.4cqw;
+  display: grid;
+  align-items: center;
+  color: #666;
+  font-size: 4cqw;
+}
+
+.profile-phone-login {
+  position: absolute;
+  inset: 31.46667cqw 3.2cqw auto;
+  height: 14.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2.13333cqw;
+  padding: 0 5.6cqw;
+  border: 0;
+  border-radius: 0 0 3.2cqw 3.2cqw;
+  background: transparent;
+  color: #1e59ff;
+  font: 400 3.46667cqw/1.4 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  cursor: pointer;
+}
+
+#profile-phone-number { color: #666; font-variant-numeric: tabular-nums; }
+.profile-phone-login i {
+  width: 1.6cqw;
+  height: 1.6cqw;
+  border-top: 1px solid #999;
+  border-right: 1px solid #999;
+  transform: rotate(45deg);
+}
+
+.profile-phone-dialog {
+  position: fixed;
+  inset: var(--phone-top) auto auto var(--phone-left);
+  width: var(--phone-width);
+  height: var(--phone-height);
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(24 33 48 / 38%);
+  overflow: hidden;
+  color: #172b3a;
+  font: 400 3.73333cqw/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.profile-phone-dialog[open] { display: flex; align-items: flex-end; }
+.profile-phone-dialog::backdrop { background: transparent; }
+.profile-phone-dialog form {
+  width: 100%;
+  max-height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 5.33333cqw 5.33333cqw 6.4cqw;
+  border-radius: 4cqw 4cqw 0 0;
+  background: #fff;
+}
+
+.profile-phone-dialog h2 { margin: 0 0 2.13333cqw; font-size: 4.8cqw; font-weight: 600; }
+.profile-phone-purpose { margin: 0 0 2.13333cqw; color: #666; }
+.profile-phone-dialog fieldset { margin: 0; padding: 0; border: 0; }
+
+.profile-phone-option {
+  display: flex;
+  align-items: center;
+  gap: 2.66667cqw;
+  min-height: 12cqw;
+  border-bottom: 1px solid #e9edf3;
+  cursor: pointer;
+}
+
+.profile-phone-option input { margin: 0; accent-color: #078449; }
+.profile-phone-option small { margin-left: auto; color: #666; font-size: 3.2cqw; }
+.profile-phone-error { margin: 3.2cqw 0 0; color: #b42318; }
+
+.profile-phone-actions { display: flex; gap: 2.66667cqw; margin-top: 4.26667cqw; }
+.profile-phone-actions button {
+  flex: 1;
+  min-height: 11.73333cqw;
+  padding: 1.6cqw;
+  border: 0;
+  border-radius: 2.13333cqw;
+  background: #f2f4f8;
+  color: #172b3a;
+  font: inherit;
+  cursor: pointer;
+}
+
+#profile-phone-submit { background: #078449; color: #fff; }
+#profile-phone-submit:disabled { background: #edf1ee; color: #596579; cursor: default; }
+
+.profile-menu-controls {
+  position: absolute;
+  inset: 0 3.2cqw;
+  display: grid;
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+}
+
+.profile-agreement-links {
+  position: absolute;
+  inset: 49.06667cqw 3.2cqw auto;
+  height: 28.8cqw;
+  display: grid;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.profile-menu-controls button,
+.profile-agreement-links button,
+.page-back {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.profile-summary-entry:focus-visible,
+.profile-earnings-link:focus-visible,
+.profile-maker-tabs button:focus-visible,
+.profile-maker-filters button:focus-visible,
+.profile-income-filters button:focus-visible,
+.profile-menu-controls button:focus-visible,
+.profile-agreement-links button:focus-visible,
+.profile-phone-login:focus-visible,
+.profile-phone-dialog :focus-visible,
+.profile-onboarding button:focus-visible,
+.page-back:focus-visible {
+  outline: 2px solid #2672eb;
+  outline-offset: -2px;
+}
+
+.page-back {
+  position: absolute;
+  inset: 0 auto 0 3.26667cqw;
+  display: grid;
+  width: 10cqw;
+  place-items: center;
+}
+
+.page-back[hidden] { display: none; }
+.page-back img { width: 8cqw; height: 8cqw; }

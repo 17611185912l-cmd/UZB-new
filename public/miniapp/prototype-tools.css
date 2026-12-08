@@ -1,0 +1,110 @@
+.prototype-workspace {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+.prototype-guide-trigger,
+.prototype-tools {
+  position: absolute;
+  left: calc(50% + var(--prototype-width) / 2 + 16px);
+  width: min(220px, calc((100vw - var(--prototype-width)) / 2 - 32px));
+  border: 1px solid #c9d0da;
+  border-radius: 10px;
+  background: #f9fafc;
+  color: #475469;
+  font: 13px/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+.prototype-guide-trigger[hidden] ~ .prototype-tools {
+  top: 0;
+  max-height: calc(100svh - 48px);
+}
+.prototype-guide-trigger {
+  top: 0;
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-color: #1e59ff;
+  background: #1e59ff;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.prototype-guide-trigger[hidden] { display: none; }
+.prototype-tools {
+  top: 52px;
+  max-height: calc(100svh - 100px);
+  overflow: auto;
+}
+.prototype-tools summary { padding: 10px 12px; cursor: pointer; font-weight: 500; }
+.prototype-tools-content { padding: 0 12px 12px; }
+.prototype-tools-note { margin: 0 0 12px; color: #778293; font-size: 12px; }
+.prototype-tools button, .prototype-tools select {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 9px;
+  border: 1px solid #d5dce6;
+  border-radius: 6px;
+  background: #fff;
+  color: #315e99;
+  font: inherit;
+}
+.prototype-tools button { cursor: pointer; }
+.prototype-tools button:disabled { color: #9ba5b4; cursor: default; }
+.prototype-tools form { display: grid; gap: 8px; margin: 14px 0; padding: 14px 0; border-block: 1px solid #e4e8ee; }
+.prototype-tools #prototype-status { margin: 8px 0 0; color: #6d7888; font-size: 12px; }
+.prototype-guide-trigger:focus-visible,
+.prototype-guide-toolbar :focus-visible,
+.prototype-tools :focus-visible { outline: 2px solid #2672eb; outline-offset: 2px; }
+
+.prototype-guide-dialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(900px, calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 1px solid #dbe2ed;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  color: #202939;
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif;
+}
+.prototype-guide-dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.prototype-guide-dialog::backdrop { background: rgb(24 33 48 / 40%); }
+.prototype-guide-toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #dbe2ed;
+}
+.prototype-guide-toolbar h2 { margin: 0 auto 0 0; font-size: 16px; }
+.prototype-guide-toolbar a,
+.prototype-guide-toolbar button {
+  display: inline-block;
+  padding: 6px 10px;
+  border: 1px solid #cdd7eb;
+  border-radius: 6px;
+  background: #fff;
+  color: #174bd2;
+  font: inherit;
+  cursor: pointer;
+}
+.prototype-guide-toolbar a { text-underline-offset: 2px; }
+.prototype-guide-dialog iframe { width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 800px) {
+  body:has(.prototype-workspace) { overflow-y: auto; }
+  .prototype-workspace { flex-direction: column; align-items: center; gap: 16px; }
+  .prototype-guide-trigger,
+  .prototype-tools,
+  .prototype-guide-trigger[hidden] ~ .prototype-tools { position: static; width: min(var(--screen-width), 100%); max-height: none; flex: none; }
+}

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="description" content="按照新版首页设计稿还原，375 × 812 手机画布本地预览。" />
+    <link rel="icon" href="data:," />
+    <title>首页 · 静态还原</title>
+    <link rel="stylesheet" href="./style.css?v=375x812" />
+    <link rel="stylesheet" href="./campus.css?v=20261123-clean-picker" />
+    <link rel="stylesheet" href="./home.css?v=study-date-selection" />
+    <link rel="stylesheet" href="./messages.css?v=375x812" />
+    <link rel="stylesheet" href="./profile.css?v=profile-name-only" />
+    <link rel="stylesheet" href="./lesson-records.css?v=lesson-switch-hint" />
+    <link rel="stylesheet" href="./prototype-tools.css?v=visible-page-guide" />
+  </head>
+  <body>
+    <div class="prototype-workspace">
+    <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=home&amp;v=visible-page-guide">页面说明</a>
+    <main class="home-page home-page--updated" data-active-view="home" aria-label="优坐标小程序预览">
+      <header class="native-header">
+        <div class="ios-status-bar" aria-label="iPhone 状态栏">
+          <time class="ios-time" id="status-time" aria-label="当前时间">9:41</time>
+          <img class="ios-indicators" src="./assets/ios-status-icons.svg" width="79" height="13" alt="演示状态：蜂窝信号满格、Wi-Fi 已连接、电池满电" draggable="false" />
+        </div>
+        <div class="wechat-navigation" aria-label="小程序导航栏">
+          <button type="button" class="current-campus home-view-only" id="campus-trigger" aria-haspopup="dialog" aria-expanded="false"><img src="./assets/location.svg" alt="" draggable="false" /><span id="campus-label" class="campus-location">西安市</span><span id="campus-name" class="campus-tag" hidden></span></button>
+          <h1 class="home-tab-title" id="home-tab-title" hidden></h1>
+          <button type="button" class="page-back" id="profile-back" aria-label="返回个人中心" hidden>
+            <img src="./assets/subject-back.svg" width="30" height="30" alt="" draggable="false" />
+          </button>
+          <button type="button" class="page-back" id="lesson-records-back" aria-label="返回学习中心" hidden>
+            <img src="./assets/subject-back.svg" width="30" height="30" alt="" draggable="false" />
+          </button>
+          <div class="message-header-actions">
+            <button type="button" id="message-back" aria-label="返回消息" hidden><svg aria-hidden="true"><use href="./assets/messages/icons.svg#back"></use></svg></button>
+            <button type="button" id="message-home" aria-label="返回首页" hidden><svg aria-hidden="true"><use href="./assets/messages/icons.svg#home"></use></svg></button>
+          </div>
+          <div class="wechat-capsule" role="img" aria-label="微信小程序胶囊：更多、关闭，仅静态展示">
+            <span class="capsule-half"><img class="capsule-menu" src="./assets/wechat-menu.svg" alt="" draggable="false" /></span>
+            <span class="capsule-divider" aria-hidden="true"></span>
+            <span class="capsule-half"><img class="capsule-close" src="./assets/wechat-close.svg" alt="" draggable="false" /></span>
+          </div>
+        </div>
+      </header>
+      <div class="home-scroll" id="home-view" tabindex="0" aria-label="首页内容，可滚动浏览">
+        <div class="home-content">
+          <section class="home-module home-subjects" aria-label="学科入口">
+            <img src="./assets/home-subjects-20261130.svg" width="375" height="77" alt="数学、语文、英语、物化生、政史地" draggable="false" fetchpriority="high" />
+            <nav class="home-subject-links" aria-label="学科导航">
+              <a href="./subject.html?subject=math&amp;v=20261123" aria-label="数学"><span class="sr-only">数学</span></a>
+            </nav>
+          </section>
+          <section class="home-module home-feature-grid" aria-label="瓷片区入口">
+            <article aria-label="单词速记软件，静态入口">
+              <img src="./assets/home-vocabulary-20261130.svg" width="106" height="74" alt="单词速记软件" draggable="false" />
+            </article>
+            <article aria-label="高考志愿，静态入口">
+              <img src="./assets/home-admissions-20261130.svg" width="106" height="74" alt="高考志愿" draggable="false" />
+            </article>
+            <article aria-label="学习能力评估，静态入口">
+              <img src="./assets/home-assessment-20261130.svg" width="106" height="74" alt="学习能力评估" draggable="false" />
+            </article>
+          </section>
+          <section class="home-module home-trial" aria-label="体验试听">
+            <img src="./assets/home-trial-20261130.svg" width="375" height="166" alt="体验试听：试听建档，根据信息快速匹配；优坐标-全科体验，39.9元体验价。仅静态展示。" draggable="false" />
+          </section>
+          <section class="home-module home-teachers" aria-label="教员推荐">
+            <div class="home-teacher-categories" role="group" aria-label="教师分类，当前推荐，仅静态展示">
+              <span class="home-teacher-category is-active">推荐</span>
+              <span class="home-teacher-category">骨干教员</span>
+              <span class="home-teacher-category">专业教员</span>
+              <span class="home-teacher-category">AI单词速记</span>
+              <button class="home-teachers-all" type="button" aria-label="全部教师，静态入口">全部<span aria-hidden="true" class="home-all-chevron"></span></button>
+            </div>
+            <ul class="home-teacher-list" aria-label="推荐教师列表">
+              <li><img src="./assets/home-teacher-1-20261130.svg" width="375" height="144" alt="袁教员，骨干教员，8年经验，内蒙古齐齐哈尔中医药大学，小学数学、初中数学。" draggable="false" /></li>
+              <li><img src="./assets/home-teacher-2-20261130.svg" width="375" height="144" alt="司徒教员，专业教员，10年经验，西安交通大学，高中数学、高中化学。" draggable="false" /></li>
+              <li><img src="./assets/home-teacher-3-20261130.svg" width="375" height="144" alt="王教员，专业教员，3年经验，清华大学，初中语文、初中地理、初中政治。" draggable="false" /></li>
+            </ul>
+          </section>
+        </div>
+      </div>
+      <div class="lesson-role-bar" id="lesson-role-help" hidden>
+        <span>找不到上课信息？</span>
+        <button type="button" id="lesson-role-switch" aria-description="切换为老师">切换身份试试</button>
+      </div>
+      <section class="home-scroll" id="lessons-view" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <div class="study-center" id="study-center">
+          <div class="lesson-center-overview">
+            <img class="home-artwork" src="./assets/study-center.svg?v=class-hours" width="375" height="306" alt="张三，男，西安高新一中，高一。我的上课时间，2 个上课时段。已购课时 128，已上课时 30，已约课时 2，剩余课时 1。课程计划。" draggable="false" />
+            <button type="button" class="lesson-records-entry" id="lesson-records-entry" data-record-role="parent" aria-controls="lesson-records" aria-label="查看上课记录"></button>
+          </div>
+          <section class="study-calendar" aria-labelledby="study-calendar-month" data-course-list="study-calendar-courses">
+            <header class="study-calendar-header">
+              <h2><time id="study-calendar-month" datetime="2026-08">2026-08</time><span class="study-calendar-month-arrow" aria-hidden="true"></span></h2>
+              <button type="button" class="study-calendar-toggle" id="study-calendar-toggle" aria-expanded="false" aria-controls="study-calendar-days">展开</button>
+            </header>
+            <table class="study-calendar-grid" aria-label="课程日历">
+              <thead>
+                <tr>
+                  <th scope="col">日</th><th scope="col">一</th><th scope="col">二</th><th scope="col">三</th>
+                  <th scope="col">四</th><th scope="col">五</th><th scope="col">六</th>
+                </tr>
+              </thead>
+              <tbody id="study-calendar-days"></tbody>
+            </table>
+          </section>
+          <div class="study-calendar-courses" id="study-calendar-courses" aria-live="polite" aria-atomic="true"></div>
+          <template id="study-calendar-course-card">
+            <article class="study-calendar-course">
+              <div class="study-calendar-course-heading">
+                <h3></h3>
+                <span>待上课</span>
+              </div>
+              <div class="study-calendar-course-schedule">
+                <time></time>
+                <span></span>
+              </div>
+            </article>
+          </template>
+        </div>
+        <div class="teaching-center" id="teaching-center" hidden>
+          <div class="lesson-center-overview">
+            <img class="home-artwork" src="./assets/teaching-center.svg?v=three-stats" width="375" height="306" alt="张三，审核通过。高中数学，教员资料已完善。资料管理。可约时段，全部时间，特殊日期 2 天。累计授课 128，待上课 2，待反馈 1。本月排课。" draggable="false" />
+            <button type="button" class="lesson-records-entry" id="teaching-records-entry" data-record-role="teacher" aria-controls="lesson-records" aria-label="查看授课记录"></button>
+          </div>
+          <section class="study-calendar" aria-labelledby="teaching-calendar-month">
+            <header class="study-calendar-header">
+              <h2><time id="teaching-calendar-month" datetime="2026-08">2026-08</time><span class="study-calendar-month-arrow" aria-hidden="true"></span></h2>
+              <button type="button" class="study-calendar-toggle" id="teaching-calendar-toggle" aria-expanded="false" aria-controls="teaching-calendar-days">展开</button>
+            </header>
+            <table class="study-calendar-grid" aria-label="授课日历">
+              <thead>
+                <tr>
+                  <th scope="col">日</th><th scope="col">一</th><th scope="col">二</th><th scope="col">三</th>
+                  <th scope="col">四</th><th scope="col">五</th><th scope="col">六</th>
+                </tr>
+              </thead>
+              <tbody id="teaching-calendar-days"></tbody>
+            </table>
+          </section>
+          <img class="home-artwork" src="./assets/teaching-center-courses.svg?v=upcoming-only" width="375" height="124" alt="待上课，高一数学，学生王子涵，8 月 11 日 14:00。" draggable="false" />
+        </div>
+        <section class="lesson-records" id="lesson-records" aria-labelledby="home-tab-title" hidden>
+          <div class="lesson-records-status" role="group" aria-label="课程状态">
+            <button type="button" data-record-status="all" aria-pressed="true">全部课程</button>
+            <button type="button" data-record-status="upcoming" aria-pressed="false">待上课</button>
+            <button type="button" data-record-status="review" aria-pressed="false">待评价</button>
+            <button type="button" data-record-status="completed" aria-pressed="false">已完成</button>
+          </div>
+          <div class="home-scroll lesson-records-scroll" id="lesson-records-scroll" tabindex="0" aria-label="课程记录列表">
+            <div class="lesson-records-card">
+              <div class="lesson-records-filters">
+                <label class="lesson-records-month">
+                  <select id="lesson-records-month" aria-label="上课月份"></select>
+                </label>
+                <label class="lesson-records-course">
+                  <select id="lesson-records-course" aria-label="课程">
+                    <option value="all">全部课程</option>
+                    <option value="math">高一·数学</option>
+                  </select>
+                </label>
+                <div class="lesson-records-total" id="lesson-records-total" hidden>
+                  <strong id="lesson-records-count">9</strong>
+                  <span id="lesson-records-count-label">累计授课</span>
+                </div>
+              </div>
+              <div class="lesson-records-list">
+                <img class="home-artwork" src="./assets/lesson-records-upcoming.svg?v=compact" width="343" height="390" data-record-role="parent" data-record-group="upcoming" data-course="math" alt="5 条待上课记录。高一数学，王涵老师，8 月 11 日 19:00，1.5 小时，2 课时。" draggable="false" />
+                <div class="lesson-detail-entries" data-record-role="parent" data-record-group="review" data-course="math">
+                  <img class="home-artwork" src="./assets/lesson-records-review.svg?v=compact" width="343" height="660" alt="3 条待评价记录。高一数学，王涵老师，8 月 11 日 19:00，1.5 小时，2 课时。每条展示课程反馈、课后作业和去评价。" draggable="false" />
+                  <div class="lesson-card-buttons">
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-review-detail" aria-label="查看待评价课程详情（第 1 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-review-detail" aria-label="查看待评价课程详情（第 2 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-review-detail" aria-label="查看待评价课程详情（第 3 条）"></button>
+                  </div>
+                </div>
+                <div class="lesson-detail-entries" data-record-role="parent" data-record-group="completed" data-course="math">
+                  <img class="home-artwork" src="./assets/lesson-records-completed.svg?v=lesson-feedback" width="343" height="486" alt="3 条已完成记录。高一数学，王涵老师，8 月 11 日 19:00，1.5 小时，2 课时。每条展示课程反馈和课后作业。" draggable="false" />
+                  <div class="lesson-card-buttons">
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 1 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 2 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 3 条）"></button>
+                  </div>
+                </div>
+                <img class="home-artwork" src="./assets/teaching-records-upcoming.svg?v=compact" width="343" height="228" data-record-role="teacher" data-record-group="upcoming" alt="3 条待上课示例。高一数学，学生王子涵，8 月 11 日 19:00，1.5 小时，2 课时。" draggable="false" hidden />
+                <div class="lesson-detail-entries" data-record-role="teacher" data-record-group="review" hidden>
+                  <img class="home-artwork" src="./assets/teaching-records-feedback.svg?v=compact" width="343" height="390" alt="3 条待反馈示例。高一数学，学生王子涵，8 月 11 日 19:00，1.5 小时，2 课时。" draggable="false" />
+                  <button type="button" class="lesson-detail-entry lesson-feedback-entry" style="--feedback-top: 72" aria-controls="lesson-feedback" aria-label="填写反馈（第 1 条）"></button>
+                  <button type="button" class="lesson-detail-entry lesson-feedback-entry" style="--feedback-top: 202" aria-controls="lesson-feedback" aria-label="填写反馈（第 2 条）"></button>
+                  <button type="button" class="lesson-detail-entry lesson-feedback-entry" style="--feedback-top: 332" aria-controls="lesson-feedback" aria-label="填写反馈（第 3 条）"></button>
+                </div>
+                <div class="lesson-detail-entries" data-record-role="teacher" data-record-group="completed" hidden>
+                  <img class="home-artwork" src="./assets/teaching-records-completed.svg?v=feedback-status" width="343" height="324" alt="3 条已完成示例。高一数学，学生王子涵，8 月 11 日 19:00，1.5 小时，2 课时。每条显示课程已完成、反馈已提交。" draggable="false" />
+                  <div class="lesson-card-buttons">
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 1 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 2 条）"></button>
+                    <button type="button" class="lesson-detail-entry" aria-controls="lesson-completed-detail" aria-label="查看已完成课程详情（第 3 条）"></button>
+                  </div>
+                </div>
+                <p class="lesson-records-empty" id="lesson-records-empty" role="status" hidden>暂无上课记录</p>
+              </div>
+            </div>
+          </div>
+        </section>
+        <form class="lesson-detail" id="lesson-feedback" aria-labelledby="home-tab-title" hidden>
+          <div class="home-scroll" tabindex="0" aria-label="课程详情内容">
+            <img class="home-artwork" src="./assets/lesson-feedback-overview.svg?v=compact-summary" width="375" height="102" alt="14:00，待反馈。王子涵，8 月 11 日 19:00，高一数学。" draggable="false" />
+            <div class="lesson-feedback-fields">
+              <label class="lesson-feedback-field">
+                <span>课程内容</span>
+                <textarea name="content" placeholder="请输入详细的课程内容..." rows="3"></textarea>
+              </label>
+              <label class="lesson-feedback-field">
+                <span>课后反馈</span>
+                <textarea name="feedback" placeholder="请输入课后反馈内容..." rows="3"></textarea>
+              </label>
+              <label class="lesson-feedback-field">
+                <span>课后作业</span>
+                <textarea name="homework" placeholder="请输入课后作业内容..." rows="3"></textarea>
+              </label>
+            </div>
+          </div>
+          <div class="lesson-feedback-footer">
+            <button type="submit" id="lesson-feedback-submit">提交反馈</button>
+            <p class="sr-only" id="lesson-feedback-status" role="status"></p>
+          </div>
+        </form>
+        <section class="lesson-detail home-scroll" id="lesson-completed-detail" aria-labelledby="home-tab-title" tabindex="0" hidden>
+          <img class="home-artwork" src="./assets/lesson-completed-detail.svg?v=compact-summary" width="375" height="476" alt="高一·数学，已完成。14:00，王子涵，8 月 11 日。课程内容：空间、点、线、面的位置关系，线面平行判定与性质。课后反馈：能够正确识别空间位置关系，证明题的书写步骤需要更规范。后续增加一些练习题熟悉流程。课后作业：完成讲义第3章5–10题。" draggable="false" />
+        </section>
+        <section class="lesson-detail lesson-detail-with-footer" id="lesson-review-detail" aria-labelledby="home-tab-title" hidden>
+          <div class="home-scroll" tabindex="0" aria-label="课程详情内容">
+            <div class="lesson-review-overview">
+              <h2>高一·数学 <span id="lesson-review-badge">待评价</span></h2>
+              <div><strong>19:00</strong><p>王涵老师｜8月11日｜1.5 小时 · 2 课时</p></div>
+            </div>
+            <div class="lesson-feedback-fields">
+              <section class="lesson-feedback-field lesson-review-copy">
+                <h2>课程内容</h2>
+                <p>函数的定义域与求解方法，结合例题梳理分式、根式的取值限制。</p>
+              </section>
+              <section class="lesson-feedback-field lesson-review-copy">
+                <h2>课后反馈</h2>
+                <p>课堂参与度高，基础概念理解准确，复习时可重点练习含多个限制条件的题目。</p>
+              </section>
+              <section class="lesson-feedback-field lesson-review-copy">
+                <h2>课后作业</h2>
+                <p>完成8道定义域专项题，并标注每题的限制条件。</p>
+              </section>
+            </div>
+          </div>
+          <div class="lesson-feedback-footer">
+            <button type="button" id="lesson-review-open" aria-haspopup="dialog" aria-controls="lesson-review-dialog">去评价</button>
+            <p class="lesson-review-result" id="lesson-review-result" role="status" hidden>评价已提交（演示）</p>
+          </div>
+          <dialog class="lesson-review-dialog" id="lesson-review-dialog" aria-labelledby="lesson-review-title">
+            <form method="dialog">
+              <h2 id="lesson-review-title">课程评价</h2>
+              <label for="lesson-review-score">老师评分</label>
+              <select name="score" id="lesson-review-score" required>
+                <option value="">请选择评分</option>
+                <option value="1">1 分</option>
+                <option value="2">2 分</option>
+                <option value="3">3 分</option>
+                <option value="4">4 分</option>
+                <option value="5">5 分</option>
+              </select>
+              <label for="lesson-review-comment">评价内容</label>
+              <textarea name="comment" id="lesson-review-comment" rows="3" maxlength="300" required></textarea>
+              <div class="lesson-review-dialog-actions">
+                <button type="submit" value="cancel" formnovalidate>取消</button>
+                <button type="submit" value="submit">提交评价</button>
+              </div>
+            </form>
+          </dialog>
+        </section>
+      </section>
+      <section class="home-scroll messages-view" id="messages-view" aria-label="消息" hidden>
+        <div class="message-scroll" id="message-overview">
+          <section class="message-overview-list" id="notification-categories" aria-label="通知分类"></section>
+          <section class="message-overview-list" aria-labelledby="private-messages-title">
+            <h2 id="private-messages-title">私信</h2>
+            <button class="message-overview-row" type="button" id="private-conversation" aria-label="与芦顾问聊天">
+              <img class="message-person-avatar" src="./assets/messages/lu-teacher.png" width="44" height="44" alt="" />
+              <span class="message-row-copy">
+                <span class="message-row-heading"><strong>芦顾问</strong><time id="private-message-time" hidden></time></span>
+                <span class="message-row-summary" id="private-message-summary">暂无消息</span>
+              </span>
+            </button>
+          </section>
+        </div>
+        <div id="notification-view" class="notification-view" hidden>
+          <div class="notification-actions" id="notification-actions"><button type="button" id="notification-read-all">一键已读</button></div>
+          <div class="message-scroll" tabindex="0" aria-label="通知列表">
+            <ul class="notification-list" id="notification-items"></ul>
+            <p class="notification-end" id="notification-status">没有更多了</p>
+          </div>
+        </div>
+        <div id="message-chat" class="message-chat" hidden>
+          <section class="chat-profile" id="chat-profile" aria-label="顾问信息">
+            <img class="message-person-avatar" src="./assets/messages/lu-teacher.png" alt="" />
+            <div class="chat-profile-copy">
+              <strong>芦顾问</strong><small>@优坐标</small>
+              <p>添加企业微信，免打扰，有保障</p>
+            </div>
+            <button type="button" id="chat-add-wechat">添加微信</button>
+          </section>
+          <div class="message-scroll chat-log" id="chat-log" role="log" aria-label="与芦顾问的聊天记录" tabindex="0"></div>
+          <form class="chat-composer" id="chat-composer" aria-label="发送消息">
+            <div class="chat-composer-row">
+              <textarea id="chat-draft" rows="1" placeholder="输入消息…" aria-label="消息内容"></textarea>
+              <button type="button" data-chat-panel="more" aria-label="更多功能" aria-expanded="false" aria-controls="chat-panel"><svg aria-hidden="true"><use href="./assets/messages/icons.svg#plus"></use></svg></button>
+              <button class="message-primary" type="submit" id="chat-send" hidden>发送</button>
+            </div>
+          </form>
+          <div class="chat-panel" id="chat-panel" hidden>
+            <div class="chat-more-actions">
+              <button type="button" data-share-kind="image"><svg aria-hidden="true"><use href="./assets/messages/icons.svg#image"></use></svg>图片</button>
+              <button type="button" data-share-kind="demand"><svg aria-hidden="true"><use href="./assets/messages/icons.svg#document"></use></svg>需求单</button>
+              <button type="button" data-share-kind="order"><svg aria-hidden="true"><use href="./assets/messages/icons.svg#order"></use></svg>订单</button>
+              <button type="button" data-share-kind="teacher"><svg aria-hidden="true"><use href="./assets/messages/icons.svg#teacher"></use></svg>老师</button>
+            </div>
+          </div>
+          <input type="file" id="chat-image-input" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="选择聊天图片" hidden />
+        </div>
+      </section>
+      <section class="home-scroll profile-view" id="profile-view" aria-label="个人中心" tabindex="0" hidden>
+        <div class="profile-identity">
+          <img src="./assets/profile-identity.svg?v=phone-login" width="375" height="102" alt="我的邀请码" draggable="false" />
+          <span class="profile-account-heading" id="profile-account-name">陈尔冬</span>
+        </div>
+        <section class="profile-summary-card" aria-labelledby="profile-summary-title">
+          <h2 id="profile-summary-title">创客中心</h2>
+          <div class="profile-summary">
+            <button type="button" class="profile-summary-entry" aria-controls="profile-maker-center" aria-labelledby="profile-summary-team-label" aria-describedby="profile-summary-team-value" data-profile-title="创客中心">
+              <span class="profile-summary-label" id="profile-summary-team-label">团队成员</span>
+              <span class="profile-summary-value" id="profile-summary-team-value">21<small>人</small></span>
+            </button>
+            <button type="button" class="profile-summary-entry" aria-controls="profile-maker-income" aria-labelledby="profile-summary-income-label" aria-describedby="profile-summary-income-value" data-profile-title="我的收益">
+              <span class="profile-summary-label" id="profile-summary-income-label">累计收益</span>
+              <span class="profile-summary-value profile-summary-earnings" id="profile-summary-income-value">¥186,420.50</span>
+            </button>
+          </div>
+        </section>
+        <nav class="profile-menu" aria-label="个人中心菜单">
+          <img src="./assets/profile-menu.svg" width="375" height="270" alt="" draggable="false" />
+          <div class="profile-menu-controls">
+            <button type="button" aria-controls="profile-teacher-entry"><span class="sr-only">老师入驻</span></button>
+            <button type="button" aria-controls="profile-orders"><span class="sr-only">我的订单</span></button>
+            <button type="button" aria-controls="profile-favorites"><span class="sr-only">我的收藏</span></button>
+            <button type="button" aria-controls="profile-about"><span class="sr-only">关于我们</span></button>
+            <button type="button" aria-controls="profile-settings"><span class="sr-only">设置</span></button>
+          </div>
+        </nav>
+      </section>
+      <section class="home-scroll profile-information profile-maker-center" id="profile-maker-center" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <div class="profile-maker-tabs" role="tablist" aria-label="创客中心成员">
+          <button type="button" role="tab" id="profile-maker-team-tab" aria-controls="profile-maker-team" aria-selected="true">团队成员</button>
+          <button type="button" role="tab" id="profile-maker-transfer-tab" aria-controls="profile-maker-transfer" aria-selected="false" tabindex="-1">转跟进成员</button>
+        </div>
+        <div class="profile-maker-earnings">
+          <img src="./assets/maker-center-earnings.svg" width="351" height="127" alt="累积收益 652,124,888.21 元。可提现 1,242.99 元，立即提现。" draggable="false" />
+          <button class="profile-earnings-link" type="button" aria-controls="profile-maker-income" data-profile-title="收益明细"><span class="sr-only">查看收益明细</span></button>
+        </div>
+        <div id="profile-maker-team" role="tabpanel" aria-labelledby="profile-maker-team-tab">
+          <img class="profile-maker-actions" src="./assets/maker-center-team.svg?v=tabs-first" width="375" height="46" alt="转移记录、批量转移" draggable="false" />
+          <div class="profile-maker-members" data-maker-list-title="团队成员"></div>
+        </div>
+        <div id="profile-maker-transfer" role="tabpanel" aria-labelledby="profile-maker-transfer-tab" hidden>
+          <div class="profile-maker-members" data-maker-list-title="转跟进成员"></div>
+        </div>
+      </section>
+      <section class="home-scroll profile-information profile-maker-center" id="profile-maker-income" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <div class="profile-maker-tabs profile-income-tabs" role="tablist" aria-label="收益明细">
+          <button type="button" role="tab" id="profile-income-commission-tab" aria-controls="profile-income-commission" aria-selected="true">分润明细</button>
+          <button type="button" role="tab" id="profile-income-withdrawals-tab" aria-controls="profile-income-withdrawals" aria-selected="false" tabindex="-1">提现记录</button>
+        </div>
+        <div class="profile-maker-earnings">
+          <img src="./assets/maker-center-earnings.svg" width="351" height="127" alt="累积收益 652,124,888.21 元。可提现 1,242.99 元，立即提现。" draggable="false" />
+        </div>
+        <div id="profile-income-commission" role="tabpanel" aria-labelledby="profile-income-commission-tab">
+          <div class="profile-income-filters" role="group" aria-label="按分润类型筛选">
+            <button type="button" data-income-filter="all" aria-controls="profile-income-records" aria-pressed="true">全部</button>
+            <button type="button" data-income-filter="franchise consultant" aria-controls="profile-income-records" aria-pressed="false">邀请加盟</button>
+            <button type="button" data-income-filter="trial" aria-controls="profile-income-records" aria-pressed="false">体验课</button>
+            <button type="button" data-income-filter="course" aria-controls="profile-income-records" aria-pressed="false">正式课</button>
+            <button type="button" data-income-filter="recruitment" aria-controls="profile-income-records" aria-pressed="false">招聘老师</button>
+          </div>
+          <ul class="profile-income-records" id="profile-income-records" role="list" aria-label="分润记录">
+            <li data-income-type="trial"><img src="./assets/maker-center-income-records.svg" width="375" height="104" style="--income-record-height: 104; --income-record-offset: 0" alt="待结算，体验课课时分佣，增加 1000 元。07.28 08:56，英语自然拼读。" draggable="false" /></li>
+            <li data-income-type="recruitment"><img src="./assets/maker-center-income-records.svg" width="375" height="104" style="--income-record-height: 104; --income-record-offset: 112" alt="待结算，招聘教师课时分佣，增加 400 元。07.28 08:33。" draggable="false" /></li>
+            <li data-income-type="course"><img src="./assets/maker-center-income-records.svg" width="375" height="117" style="--income-record-height: 117; --income-record-offset: 224" alt="已结算，正式课课时分佣，增加 40 元。07.27 16:42，数学思维正式课已开通课程。" draggable="false" /></li>
+            <li data-income-type="trial"><img src="./assets/maker-center-income-records.svg" width="375" height="104" style="--income-record-height: 104; --income-record-offset: 349" alt="已结算，体验课课时分佣，增加 20 元。07.27 16:42。" draggable="false" /></li>
+            <li data-income-type="recruitment"><img src="./assets/maker-center-income-records.svg" width="375" height="104" style="--income-record-height: 104; --income-record-offset: 461" alt="待结算，招聘教师课时分佣，增加 400 元。07.28 08:33。" draggable="false" /></li>
+          </ul>
+          <p class="profile-maker-empty" id="profile-income-empty" role="status" hidden>暂无分润记录</p>
+        </div>
+        <div id="profile-income-withdrawals" role="tabpanel" aria-labelledby="profile-income-withdrawals-tab" tabindex="0" hidden>
+          <p class="profile-maker-empty">暂无提现记录</p>
+        </div>
+      </section>
+      <template id="profile-maker-member-template">
+        <div class="profile-maker-filters" role="group" aria-label="按成员身份筛选">
+          <button type="button" data-maker-role="all" aria-pressed="true">全部</button>
+          <button type="button" data-maker-role="teacher" aria-pressed="false">老师</button>
+          <button type="button" data-maker-role="parent" aria-pressed="false">家长</button>
+        </div>
+        <ul class="profile-maker-member-list" role="list">
+          <li data-maker-member-roles="teacher parent">
+            <img src="./assets/maker-center-team.svg?v=tabs-first" width="375" height="183" style="--member-artwork-offset: 46" alt="张*长，老师、家长。累计分润 3.9 万元，最近跟进。" draggable="false" />
+          </li>
+          <li data-maker-member-roles="parent">
+            <img src="./assets/maker-center-team.svg?v=tabs-first" width="375" height="183" style="--member-artwork-offset: 237" alt="李*子，家长。累计分润 3.9 万元，最近跟进。" draggable="false" />
+          </li>
+        </ul>
+        <p class="profile-maker-empty" role="status" hidden>暂无符合条件的成员</p>
+      </template>
+      <template id="profile-maker-transfer-actions">
+        <div class="profile-maker-member-actions">
+          <span>跟进记录</span>
+          <span>添加回访</span>
+        </div>
+      </template>
+      <section class="home-scroll profile-information" id="profile-teacher-entry" aria-labelledby="home-tab-title" hidden>
+        <div class="profile-onboarding">
+          <h2 id="profile-onboarding-status" tabindex="-1">申请成为老师</h2>
+          <p id="profile-onboarding-detail">入驻审核通过后，可以在个人中心切换为老师。</p>
+          <button type="button" id="profile-apply-teacher">提交入驻申请</button>
+        </div>
+      </section>
+      <section class="home-scroll" id="profile-orders" aria-labelledby="home-tab-title" hidden></section>
+      <section class="home-scroll" id="profile-favorites" aria-labelledby="home-tab-title" hidden></section>
+      <section class="home-scroll profile-information" id="profile-about" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <img src="./assets/profile-about.svg" width="375" height="688" alt="优坐标。以优质教育，点亮孩子成长坐标。优坐标科技有限公司简介。" draggable="false" />
+      </section>
+      <section class="home-scroll profile-information" id="profile-settings" aria-labelledby="home-tab-title" hidden>
+        <div class="profile-settings-artwork">
+          <img src="./assets/profile-settings.svg?v=phone-login" width="375" height="396" alt="头像、昵称、手机号、退出账号" draggable="false" />
+          <span class="profile-settings-nickname" id="profile-settings-nickname">用户559966</span>
+          <button type="button" class="profile-phone-login" id="profile-phone-login" aria-haspopup="dialog" aria-controls="profile-phone-dialog" aria-labelledby="profile-phone-action" aria-describedby="profile-phone-number">
+            <span id="profile-phone-number">153****9939</span>
+            <span id="profile-phone-action">使用其他手机号登录</span>
+            <i aria-hidden="true"></i>
+          </button>
+          <nav class="profile-agreement-links" aria-label="协议入口">
+            <button type="button" aria-controls="profile-privacy"><span class="sr-only">隐私政策</span></button>
+            <button type="button" aria-controls="profile-terms"><span class="sr-only">用户协议</span></button>
+          </nav>
+        </div>
+        <p class="campus-toast" id="profile-phone-status" role="status" hidden></p>
+      </section>
+      <section class="home-scroll profile-information" id="profile-privacy" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <img src="./assets/profile-agreement.svg" width="375" height="959" alt="隐私政策正文，包含个人信息收集与使用以及 AI 头像生成条款。" draggable="false" />
+      </section>
+      <section class="home-scroll profile-information" id="profile-terms" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <img src="./assets/profile-agreement.svg" width="375" height="959" alt="用户协议正文，包含个人信息收集与使用以及 AI 头像生成条款。" draggable="false" />
+      </section>
+      <footer class="home-footer" aria-label="固定底栏">
+        <div class="home-follow-banner home-view-only" id="home-follow-banner" aria-label="关注优坐标公众号">
+          <img src="./assets/home-follow-banner-20261130.svg" width="375" height="61" alt="优坐标公众号，获取更多教育资讯。" draggable="false" />
+          <button type="button" class="home-follow-button" id="home-follow-button">立即关注</button>
+        </div>
+        <nav class="home-tab-bar" aria-label="底部导航">
+          <img data-tab-artwork="home" src="./assets/home-navigation-20261130.svg?v=compact" width="375" height="50" alt="" draggable="false" />
+          <img data-tab-artwork="lessons" src="./assets/home-navigation-lessons-20261130.svg?v=compact" width="375" height="50" alt="" draggable="false" hidden />
+          <img data-tab-artwork="messages" src="./assets/home-navigation-messages-20261130.svg?v=compact" width="375" height="50" alt="" draggable="false" hidden />
+          <img data-tab-artwork="profile" src="./assets/home-navigation-profile-20261130.svg?v=compact" width="375" height="50" alt="" draggable="false" hidden />
+          <div class="home-tab-controls">
+            <button class="home-tab-button" type="button" data-home-tab="home" aria-controls="home-view" aria-pressed="true"><span class="sr-only">首页</span></button>
+            <button class="home-tab-button" type="button" data-home-tab="lessons" aria-controls="lessons-view" aria-pressed="false"><span class="sr-only">上课</span></button>
+            <button class="home-tab-button" type="button" data-home-tab="messages" aria-controls="messages-view" aria-pressed="false"><span class="sr-only">消息</span><span id="message-tab-badge" class="message-tab-badge" aria-hidden="true" hidden></span></button>
+            <button class="home-tab-button" type="button" data-home-tab="profile" aria-controls="profile-view" aria-pressed="false"><span class="sr-only">我的</span></button>
+          </div>
+        </nav>
+      </footer>
+      <section id="campus-panel" class="campus-panel" role="dialog" aria-modal="true" aria-labelledby="campus-panel-title" hidden></section>
+      <section id="city-change-dialog" class="city-change-dialog" role="dialog" aria-modal="true" aria-labelledby="city-change-title" aria-describedby="city-change-copy city-change-campus-copy" hidden>
+        <div class="city-change-card">
+          <h2 id="city-change-title">切换所在城市？</h2>
+          <p id="city-change-copy"></p>
+          <p id="city-change-campus-copy" class="city-change-detail"></p>
+          <div class="city-change-actions"><button type="button" class="cp-secondary" data-city-action="keep"></button><button type="button" class="cp-primary" data-city-action="switch"></button></div>
+        </div>
+      </section>
+      <div id="campus-toast" class="campus-toast" role="status" hidden></div>
+      <div id="home-follow-status" class="campus-toast" role="status" aria-live="polite" hidden></div>
+      <div id="message-toast" class="campus-toast" role="status" aria-live="polite" hidden></div>
+      <dialog class="message-dialog" id="message-dialog" aria-labelledby="message-dialog-title"></dialog>
+      <dialog class="profile-phone-dialog" id="profile-phone-dialog" aria-labelledby="profile-phone-title">
+        <form id="profile-phone-form">
+          <h2 id="profile-phone-title">选择手机号</h2>
+          <p class="profile-phone-purpose" id="profile-phone-purpose">优坐标申请使用你选择的手机号登录</p>
+          <fieldset id="profile-phone-options">
+            <legend class="sr-only">手机号</legend>
+          </fieldset>
+          <p id="profile-phone-register" hidden></p>
+          <p class="profile-phone-error" id="profile-phone-error" role="alert" hidden></p>
+          <div class="profile-phone-actions">
+            <button type="button" id="profile-phone-cancel" autofocus>取消</button>
+            <button type="submit" id="profile-phone-submit" disabled>允许</button>
+          </div>
+        </form>
+      </dialog>
+    </main>
+    <details class="prototype-tools" id="prototype-tools">
+      <summary>原型工具</summary>
+      <div class="prototype-tools-content">
+        <p class="prototype-tools-note">以下为手机画布外的演示操作。中心坐标与距离为模拟数据，地区列表仅含部分省市，真实定位尚未接入地标及城市解析。</p>
+        <button type="button" data-prototype-action="demo-location">体验地标定位（演示）</button>
+        <form id="cp-demo-location-form">
+          <label for="prototype-detected-city">城市变化演示</label>
+          <select id="prototype-detected-city" name="detected-city" aria-label="模拟定位城市"></select>
+          <button type="submit">模拟检测</button>
+        </form>
+        <button type="button" id="cp-position-only" data-prototype-action="position-only">仅使用位置，暂不选学习中心</button>
+        <p>公众号关注仅模拟本地状态。</p>
+        <button type="button" id="reset-home-follow">重置关注状态</button>
+        <div class="profile-identity-tools" role="group" aria-label="老师入驻演示">
+          <button type="button" id="profile-approve-teacher" disabled>模拟老师入驻审核通过</button>
+          <button type="button" id="profile-reset-identity" disabled>重置身份演示</button>
+        </div>
+        <p>手机号授权和登录使用本地演示账号。</p>
+        <label><input type="checkbox" id="profile-phone-fail" /> 模拟下次换号登录失败</label>
+        <p id="prototype-status" role="status"></p>
+      </div>
+    </details>
+    </div>
+    <script src="./prototype-guide.js?v=visible-page-guide"></script>
+    <script src="./status-bar.js"></script>
+    <script src="./home.js?v=franchise-invitation"></script>
+    <script src="./profile-identity.js?v=profile-name-only"></script>
+    <script src="./study-calendar.js?v=study-date-selection"></script>
+    <script src="./lesson-records.js?v=compact-records"></script>
+    <script type="module" src="./campus.js?v=20261123-learning-centers"></script>
+    <script type="module" src="./messages.mjs?v=guide-category"></script>
+  </body>
+</html>

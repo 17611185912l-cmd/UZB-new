@@ -1,0 +1,379 @@
+.lesson-role-bar {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  min-height: 12.8cqw;
+  padding: 0 4.26667cqw;
+  border-bottom: 1px solid #e5e6eb;
+  background: #fff;
+  color: #666;
+  font: 400 3.46667cqw/1.4 -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  white-space: nowrap;
+}
+
+.home-page--updated[data-active-view="lessons"]:not([data-lesson-records]) .lesson-role-bar:not([hidden]) { display: flex; }
+
+.lesson-role-bar button {
+  min-height: 11.73333cqw;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1e59ff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-center-overview { position: relative; }
+
+.lesson-records-entry {
+  position: absolute;
+  inset: 43.2cqw 4.26667cqw auto;
+  height: 24.53333cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 3.2cqw;
+  background: transparent;
+  cursor: pointer;
+}
+
+[data-lesson-records] #study-center,
+[data-lesson-records] #teaching-center,
+[data-lesson-records] .home-footer { display: none; }
+
+.home-page--updated[data-lesson-records] .native-header {
+  flex-basis: 23.46667cqw;
+  min-height: 0;
+  box-shadow: none;
+}
+
+[data-lesson-records] #lessons-view:not([hidden]) {
+  display: flex;
+  overflow: hidden;
+}
+
+.lesson-records {
+  --record-px: calc(100cqw / 375);
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  background: #f4f4f5;
+  color: #333;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.lesson-records[hidden],
+.lesson-records-list [hidden] { display: none; }
+
+.lesson-records-status {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  min-height: calc(43 * var(--record-px));
+  background: #fff;
+}
+
+.lesson-records-status button {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #666;
+  font: inherit;
+  font-size: calc(14 * var(--record-px));
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.lesson-records-status button[aria-pressed="true"] {
+  color: #1e59ff;
+  font-size: calc(16 * var(--record-px));
+  font-weight: 600;
+}
+
+.lesson-records-status button[aria-pressed="true"]::after {
+  position: absolute;
+  inset: auto 0 0;
+  width: calc(48 * var(--record-px));
+  height: calc(3 * var(--record-px));
+  margin-inline: auto;
+  background: currentColor;
+  content: '';
+}
+
+.lesson-records-status button:first-child[aria-pressed="true"]::after {
+  width: calc(64 * var(--record-px));
+}
+
+.lesson-records-scroll { padding: calc(12 * var(--record-px)) calc(16 * var(--record-px)); }
+
+.lesson-records-card {
+  overflow: hidden;
+  border-radius: calc(12 * var(--record-px));
+  background: #fff;
+}
+
+.lesson-records-filters {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: calc(48 * var(--record-px));
+  padding-inline: calc(12 * var(--record-px));
+  background: linear-gradient(#fff, #e8eeff);
+}
+
+.lesson-records[data-record-role="teacher"] .lesson-records-filters {
+  min-height: calc(66 * var(--record-px));
+}
+
+.lesson-records-total {
+  margin: 0;
+  text-align: center;
+  font-size: calc(12 * var(--record-px));
+  color: #666;
+}
+
+.lesson-records-total strong {
+  display: block;
+  color: #333;
+  font-size: calc(16 * var(--record-px));
+}
+
+.lesson-records-filters label { position: relative; }
+
+.lesson-records-filters label::after {
+  position: absolute;
+  top: 50%;
+  right: calc(4 * var(--record-px));
+  width: calc(5 * var(--record-px));
+  height: calc(5 * var(--record-px));
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-75%) rotate(45deg);
+  pointer-events: none;
+  content: '';
+}
+
+.lesson-records-filters select {
+  display: block;
+  min-height: calc(36 * var(--record-px));
+  padding: 0 calc(15 * var(--record-px)) 0 0;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.lesson-records-month select {
+  font-size: calc(24 * var(--record-px));
+  font-weight: 700;
+}
+
+.lesson-records-course {
+  color: #050505;
+  font-size: calc(12 * var(--record-px));
+}
+
+.lesson-records-list [data-record-group]:not([hidden]) + [data-record-group]:not([hidden]) {
+  border-top: 1px solid #e9e9eb;
+}
+
+.lesson-detail-entries { position: relative; }
+
+.lesson-detail-entry {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.lesson-detail-entry:active { background: rgb(30 89 255 / 8%); }
+
+.lesson-feedback-entry {
+  position: absolute;
+  inset: calc(var(--feedback-top) * var(--record-px)) calc(12 * var(--record-px)) auto;
+  height: calc(42 * var(--record-px));
+  border-radius: calc(8 * var(--record-px));
+}
+
+.lesson-card-buttons {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+}
+
+.lesson-records-empty {
+  margin: 0;
+  padding: calc(32 * var(--record-px)) calc(12 * var(--record-px));
+  color: #666;
+  font-size: calc(14 * var(--record-px));
+  text-align: center;
+}
+
+.lesson-records-entry:focus-visible,
+.lesson-role-bar button:focus-visible,
+.lesson-records-status button:focus-visible,
+.lesson-records-filters select:focus-visible,
+.lesson-detail-entry:focus-visible,
+.lesson-feedback-footer button:focus-visible,
+.lesson-review-dialog :focus-visible {
+  outline: 2px solid #2672eb;
+  outline-offset: -2px;
+}
+
+.home-page--updated[data-lesson-detail] .native-header {
+  flex-basis: calc(100cqw * 92 / 375);
+  box-shadow: inset 0 -1px #e5e6eb;
+}
+
+.lesson-detail {
+  --record-px: calc(100cqw / 375);
+  flex: 1;
+  min-width: 0;
+  background: #f5f4f6;
+  color: #1d2129;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+#lesson-feedback:not([hidden]),
+.lesson-detail-with-footer:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-feedback-fields {
+  display: grid;
+  gap: calc(12 * var(--record-px));
+  padding: calc(12 * var(--record-px)) calc(16 * var(--record-px));
+}
+
+.lesson-feedback-field {
+  display: grid;
+  gap: calc(6 * var(--record-px));
+  padding: calc(12 * var(--record-px));
+  border-radius: calc(12 * var(--record-px));
+  background: #fff;
+  font-size: calc(16 * var(--record-px));
+  font-weight: 600;
+  line-height: calc(22 * var(--record-px));
+}
+
+.lesson-feedback-field textarea {
+  display: block;
+  width: 100%;
+  height: calc(100 * var(--record-px));
+  padding: calc(10 * var(--record-px)) calc(11 * var(--record-px));
+  resize: none;
+  border: 1px solid #e5e7eb;
+  border-radius: calc(8 * var(--record-px));
+  background: #fff;
+  color: #1d2129;
+  font: inherit;
+  font-size: calc(14 * var(--record-px));
+  font-weight: 400;
+  line-height: calc(20 * var(--record-px));
+}
+
+.lesson-feedback-field textarea::placeholder { color: #999; }
+.lesson-feedback-field textarea:focus { border-color: #1e59ff; outline: none; }
+
+.lesson-feedback-footer {
+  flex: 0 0 auto;
+  padding: calc(14 * var(--record-px)) calc(12 * var(--record-px));
+  background: #fff;
+  box-shadow: inset 0 1px #e5e7eb;
+}
+
+.lesson-feedback-footer button {
+  display: block;
+  width: 100%;
+  height: calc(44 * var(--record-px));
+  border: 0;
+  border-radius: calc(8 * var(--record-px));
+  background: #1e59ff;
+  color: #fff;
+  font: inherit;
+  font-size: calc(14 * var(--record-px));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lesson-review-overview {
+  padding: calc(16 * var(--record-px));
+  background: #fff;
+}
+
+.lesson-review-overview h2,
+.lesson-review-copy h2 {
+  margin: 0;
+  font-size: calc(16 * var(--record-px));
+}
+
+.lesson-review-overview h2 span {
+  display: inline-block;
+  padding: calc(3 * var(--record-px)) calc(6 * var(--record-px));
+  border-radius: calc(4 * var(--record-px));
+  background: #1e59ff;
+  color: #fff;
+  font-size: calc(12 * var(--record-px));
+  font-weight: 500;
+}
+
+.lesson-review-overview > div {
+  display: flex;
+  align-items: baseline;
+  gap: calc(12 * var(--record-px));
+  margin-top: calc(12 * var(--record-px));
+}
+
+.lesson-review-overview strong { font-size: calc(24 * var(--record-px)); }
+.lesson-review-overview p,
+.lesson-review-copy p {
+  margin: 0;
+  color: #666;
+  font-size: calc(14 * var(--record-px));
+  font-weight: 400;
+  line-height: 1.6;
+}
+
+.lesson-review-result {
+  margin: 0;
+  color: #28684e;
+  text-align: center;
+  font-size: calc(14 * var(--record-px));
+  line-height: calc(44 * var(--record-px));
+}
+
+#lesson-review-open[hidden] { display: none; }
+
+.lesson-review-dialog {
+  width: calc(343 * var(--record-px));
+  padding: calc(16 * var(--record-px));
+  border: 0;
+  border-radius: calc(12 * var(--record-px));
+  color: inherit;
+  font: inherit;
+  font-size: calc(14 * var(--record-px));
+}
+
+.lesson-review-dialog::backdrop { background: rgb(24 33 48 / 38%); }
+.lesson-review-dialog form { display: grid; gap: calc(8 * var(--record-px)); }
+.lesson-review-dialog h2 { margin: 0 0 calc(4 * var(--record-px)); font-size: calc(16 * var(--record-px)); }
+
+.lesson-review-dialog select,
+.lesson-review-dialog textarea,
+.lesson-review-dialog button {
+  padding: calc(8 * var(--record-px));
+  border: 1px solid #e5e7eb;
+  border-radius: calc(6 * var(--record-px));
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.lesson-review-dialog textarea { resize: none; }
+.lesson-review-dialog-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: calc(8 * var(--record-px)); }
+.lesson-review-dialog-actions button { cursor: pointer; }
+.lesson-review-dialog-actions button[value="submit"] { border-color: #1e59ff; background: #1e59ff; color: #fff; }

@@ -1,0 +1,201 @@
+:root {
+  color-scheme: light;
+  background: #d9dde3;
+  --screen-width: 375px;
+  --screen-aspect-ratio: 375 / 812;
+  --preview-padding: 24px;
+  --prototype-width: min(
+    var(--screen-width),
+    calc(100vw - 2 * var(--preview-padding)),
+    calc((100svh - 2 * var(--preview-padding)) * var(--screen-aspect-ratio))
+  );
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 280px;
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: var(--preview-padding);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.home-page {
+  position: relative;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: var(--prototype-width);
+  aspect-ratio: var(--screen-aspect-ratio);
+  margin: 0 auto;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  border-radius: 0;
+  background: #fff;
+  box-shadow: 0 16px 40px rgb(28 40 58 / 18%);
+  scrollbar-width: none;
+}
+
+.home-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.native-header {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 24.09091cqw;
+  background: #f0f2f7 url('./assets/header-background.svg') center top / 100% 100% no-repeat;
+  color: #050505;
+}
+
+.ios-status-bar {
+  position: relative;
+  height: 14.09091cqw;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  pointer-events: none;
+}
+
+.ios-time {
+  position: absolute;
+  left: 8.18182cqw;
+  top: 4.77273cqw;
+  width: 13.63636cqw;
+  font-size: 3.86364cqw;
+  line-height: 5cqw;
+  font-weight: 600;
+  letter-spacing: -0.06818cqw;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.ios-indicators {
+  position: absolute;
+  top: 5.90909cqw;
+  right: 7.27273cqw;
+  width: 17.95455cqw;
+  height: 2.95455cqw;
+}
+
+.wechat-navigation {
+  position: relative;
+  height: 10cqw;
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.current-campus {
+  position: absolute;
+  inset: 0 auto 0 4.54545cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.36364cqw;
+  max-width: 72.72727cqw;
+  color: #333;
+  font-size: 3.18182cqw;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.current-campus img {
+  width: 2.72727cqw;
+  height: 3.63636cqw;
+}
+
+.current-campus span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wechat-capsule {
+  position: absolute;
+  right: 1.59091cqw;
+  top: 1.36364cqw;
+  display: flex;
+  align-items: center;
+  width: 19.77273cqw;
+  height: 7.27273cqw;
+  border: 0.5px solid rgb(0 0 0 / 15%);
+  border-radius: 3.63636cqw;
+  background: rgb(255 255 255 / 65%);
+}
+
+.capsule-half {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.capsule-divider {
+  flex: 0 0 0.5px;
+  height: 4.09091cqw;
+  background: rgb(0 0 0 / 18%);
+}
+
+.capsule-menu {
+  display: block;
+  width: 4.54545cqw;
+  height: 1.59091cqw;
+}
+
+.capsule-close {
+  display: block;
+  width: 3.86364cqw;
+  height: 3.86364cqw;
+}
+
+.home-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.home-artwork {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.home-content { position: relative; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+
+.home-footer {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 100%;
+  background: #fff;
+  box-shadow: 0 -1px 6px rgb(0 0 0 / 5%);
+}
+
+.home-footer img {
+  display: block;
+  width: 100%;
+  height: auto;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
+.native-header img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+@media (max-width: 488px) {
+  :root {
+    --preview-padding: 0px;
+  }
+}
