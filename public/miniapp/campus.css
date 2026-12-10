@@ -111,7 +111,7 @@
 .cp-bottom .cp-primary { width: 100%; }
 .cp-bottom .cp-text-button { display: block; width: 100%; margin-top: 1.36364cqw; min-height: 8.18182cqw; }
 .cp-region-form { padding-top: 1.81818cqw; }
-.cp-region-form label { display: block; color: #647087; margin: 4.54545cqw 0; }
+.cp-region-form label { display: block; color: #647087; margin: 3.2cqw 0; }
 .cp-region-form select { display: block; width: 100%; border: 1px solid #dfe5ee; padding: 3.18182cqw; margin-top: 1.81818cqw; background: #fff; color: #283349; border-radius: 1.81818cqw; }
 .cp-region-form .cp-primary { width: 100%; margin-top: 2.72727cqw; }
 .campus-toast { position: absolute; z-index: 20; left: 8cqw; right: 8cqw; bottom: 44cqw; background: rgb(24 33 48 / 91%); color: #fff; padding: 3.18182cqw; border-radius: 2.27273cqw; text-align: center; font: 3.18182cqw/1.5 -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif; pointer-events: none; }

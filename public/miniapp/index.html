@@ -8,12 +8,12 @@
     <link rel="icon" href="data:," />
     <title>首页 · 静态还原</title>
     <link rel="stylesheet" href="./style.css?v=375x812" />
-    <link rel="stylesheet" href="./campus.css?v=20261123-clean-picker" />
-    <link rel="stylesheet" href="./home.css?v=study-date-selection" />
+    <link rel="stylesheet" href="./campus.css?v=district-location" />
+    <link rel="stylesheet" href="./home.css?v=feature-row" />
     <link rel="stylesheet" href="./messages.css?v=375x812" />
-    <link rel="stylesheet" href="./profile.css?v=profile-name-only" />
+    <link rel="stylesheet" href="./profile.css?v=maker-member-invitation" />
     <link rel="stylesheet" href="./lesson-records.css?v=lesson-switch-hint" />
-    <link rel="stylesheet" href="./prototype-tools.css?v=guide-details" />
+    <link rel="stylesheet" href="./prototype-tools.css?v=20261210" />
   </head>
   <body>
     <div class="prototype-workspace">
@@ -24,7 +24,7 @@
           <img class="ios-indicators" src="./assets/ios-status-icons.svg" width="79" height="13" alt="演示状态：蜂窝信号满格、Wi-Fi 已连接、电池满电" draggable="false" />
         </div>
         <div class="wechat-navigation" aria-label="小程序导航栏">
-          <button type="button" class="current-campus home-view-only" id="campus-trigger" aria-haspopup="dialog" aria-expanded="false"><img src="./assets/location.svg" alt="" draggable="false" /><span id="campus-label" class="campus-location">西安市</span><span id="campus-name" class="campus-tag" hidden></span></button>
+          <button type="button" class="current-campus home-view-only" id="campus-trigger" aria-haspopup="dialog" aria-expanded="false"><img src="./assets/location.svg" alt="" draggable="false" /><span id="campus-label" class="campus-location">雁塔区</span><span id="campus-name" class="campus-tag" hidden></span></button>
           <h1 class="home-tab-title" id="home-tab-title" hidden></h1>
           <button type="button" class="page-back" id="profile-back" aria-label="返回个人中心" hidden>
             <img src="./assets/subject-back.svg" width="30" height="30" alt="" draggable="false" />
@@ -68,15 +68,15 @@
           <section class="home-module home-teachers" aria-label="教员推荐">
             <div class="home-teacher-categories" role="group" aria-label="教师分类，当前推荐，仅静态展示">
               <span class="home-teacher-category is-active">推荐</span>
+              <span class="home-teacher-category">明星教员</span>
               <span class="home-teacher-category">骨干教员</span>
-              <span class="home-teacher-category">专业教员</span>
               <span class="home-teacher-category">AI单词速记</span>
               <button class="home-teachers-all" type="button" aria-label="全部教师，静态入口">全部<span aria-hidden="true" class="home-all-chevron"></span></button>
             </div>
             <ul class="home-teacher-list" aria-label="推荐教师列表">
-              <li><img src="./assets/home-teacher-1-20261130.svg" width="375" height="144" alt="袁教员，骨干教员，8年经验，内蒙古齐齐哈尔中医药大学，小学数学、初中数学。" draggable="false" /></li>
-              <li><img src="./assets/home-teacher-2-20261130.svg" width="375" height="144" alt="司徒教员，专业教员，10年经验，西安交通大学，高中数学、高中化学。" draggable="false" /></li>
-              <li><img src="./assets/home-teacher-3-20261130.svg" width="375" height="144" alt="王教员，专业教员，3年经验，清华大学，初中语文、初中地理、初中政治。" draggable="false" /></li>
+              <li><img src="./assets/home-teacher-1-20261130.svg?v=teacher-schools" width="375" height="144" alt="袁教员，明星教员，8年经验，咸阳师范学院，小学数学、初中数学。" draggable="false" /></li>
+              <li><img src="./assets/home-teacher-2-20261130.svg?v=teacher-schools" width="375" height="144" alt="司徒教员，骨干教员，10年经验，西安文理学院，高中数学、高中化学。" draggable="false" /></li>
+              <li><img src="./assets/home-teacher-3-20261130.svg?v=teacher-schools" width="375" height="144" alt="王教员，骨干教员，3年经验，宝鸡文理学院，初中语文、初中地理、初中政治。" draggable="false" /></li>
             </ul>
           </section>
         </div>
@@ -372,6 +372,36 @@
           <div class="profile-maker-members" data-maker-list-title="转跟进成员"></div>
         </div>
       </section>
+      <section class="home-scroll profile-information profile-maker-center" id="profile-maker-member-detail" aria-labelledby="home-tab-title" tabindex="0" hidden>
+        <div class="profile-member-overview">
+          <img id="profile-member-overview-art" src="./assets/maker-member-overview.svg?v=compact" width="375" height="209" alt="" draggable="false" />
+          <div class="profile-member-identity" id="profile-member-identity" hidden>
+            <strong>李*子</strong>
+            <span>家长 | 陕西·西安 | 13883861243</span>
+          </div>
+        </div>
+        <div class="profile-member-detail-tabs" role="group" aria-label="成员记录">
+          <span>跟进记录</span>
+          <span>浏览记录</span>
+          <span>购买记录</span>
+          <span aria-current="true">分润明细</span>
+        </div>
+        <div class="profile-income-filters" role="group" aria-label="按成员分润类型筛选">
+          <button type="button" data-income-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-income-filter="franchise advisor" aria-pressed="false">邀请加盟</button>
+          <button type="button" data-income-filter="trial" aria-pressed="false">体验课</button>
+          <button type="button" data-income-filter="course" aria-pressed="false">正式课</button>
+          <button type="button" data-income-filter="recruitment" aria-pressed="false">招聘老师</button>
+        </div>
+        <ul class="profile-income-records" aria-label="成员分润明细" role="list">
+          <li data-income-type="franchise"><img src="./assets/maker-member-commissions.svg" width="375" height="75" style="--income-record-height: 75; --income-record-offset: 0" alt="加盟校招募，增加 1000 元。07.28 08:56，来自陈* 178****9898。" draggable="false" /></li>
+          <li data-income-type="course"><img src="./assets/maker-member-commissions.svg" width="375" height="88" style="--income-record-height: 88; --income-record-offset: 83" alt="正式课课时分润，增加 400 元。07.28 08:33，来自陈* 178****9898，优AI奥数逻辑-正式课【专业教练伴学直播课】。" draggable="false" /></li>
+          <li data-income-type="recruitment"><img src="./assets/maker-member-commissions.svg" width="375" height="75" style="--income-record-height: 75; --income-record-offset: 179" alt="招聘老师，增加 40 元。07.27 16:42，来自李*静 178****7676。" draggable="false" /></li>
+          <li data-income-type="trial"><img src="./assets/maker-member-commissions.svg" width="375" height="88" style="--income-record-height: 88; --income-record-offset: 262" alt="体验课课时分润，增加 20 元。07.27 16:42，来自陈* 178****9898，优AI单词-体验课【1V1真人伴学直播课】。" draggable="false" /></li>
+          <li data-income-type="franchise"><img src="./assets/maker-member-commissions.svg" width="375" height="75" style="--income-record-height: 75; --income-record-offset: 358" alt="加盟校招募，增加 400 元。07.28 08:33，来自刘* 178****9898。" draggable="false" /></li>
+        </ul>
+        <p class="profile-maker-empty" role="status" hidden>暂无分润记录</p>
+      </section>
       <section class="home-scroll profile-information profile-maker-center" id="profile-maker-income" aria-labelledby="home-tab-title" tabindex="0" hidden>
         <div class="profile-maker-tabs profile-income-tabs" role="tablist" aria-label="收益明细">
           <button type="button" role="tab" id="profile-income-commission-tab" aria-controls="profile-income-commission" aria-selected="true">分润明细</button>
@@ -410,9 +440,11 @@
         <ul class="profile-maker-member-list" role="list">
           <li data-maker-member-roles="teacher parent">
             <img src="./assets/maker-center-team.svg?v=tabs-first" width="375" height="183" style="--member-artwork-offset: 46" alt="张*长，老师、家长。累计分润 3.9 万元，最近跟进。" draggable="false" />
+            <button type="button" class="profile-maker-member-link" aria-controls="profile-maker-member-detail" data-profile-title="成员详情" data-maker-member="zhang" aria-label="查看张*长的成员详情"></button>
           </li>
           <li data-maker-member-roles="parent">
             <img src="./assets/maker-center-team.svg?v=tabs-first" width="375" height="183" style="--member-artwork-offset: 237" alt="李*子，家长。累计分润 3.9 万元，最近跟进。" draggable="false" />
+            <button type="button" class="profile-maker-member-link" aria-controls="profile-maker-member-detail" data-profile-title="成员详情" data-maker-member="li" aria-label="查看李*子的成员详情"></button>
           </li>
         </ul>
         <p class="profile-maker-empty" role="status" hidden>暂无符合条件的成员</p>
@@ -508,6 +540,7 @@
       <nav class="prototype-guide-nav" aria-label="原型文档">
         <a class="prototype-guide-trigger" id="prototype-guide-trigger" href="./prototype-guide.html?page=home" aria-controls="prototype-guide-panel" aria-expanded="false">页面说明</a>
         <a class="prototype-guide-trigger" id="prototype-requirements-trigger" href="./prototype-guide.html#section-11" aria-controls="prototype-guide-panel" aria-expanded="false">需求列表</a>
+        <button type="button" class="prototype-guide-trigger" id="prototype-changes-trigger" aria-controls="prototype-guide-panel" aria-expanded="false">20261210变更</button>
       </nav>
       <section class="prototype-guide-panel" id="prototype-guide-panel" aria-labelledby="prototype-guide-title" hidden>
         <header class="prototype-guide-toolbar">
@@ -535,6 +568,23 @@
             <div></div>
           </div>
         </div>
+        <div class="prototype-guide-body" id="prototype-guide-changes" hidden>
+          <section class="requirement-spec">
+            <h3>创客中心成员详情</h3>
+            <p>在「我的 → 创客中心」打开「团队成员」或「转跟进成员」，点击成员卡片正文进入「成员详情」。返回后恢复原页签、身份筛选及列表滚动位置。</p>
+            <p>顶部显示头像、姓名、身份、地区和手机号。移除「一星」「3日未跟进」「团队人数」「今日新增」及其占位，统计区仅显示「累计分润」。</p>
+          </section>
+          <section class="requirement-spec">
+            <h3>分润明细筛选</h3>
+            <p>每次进入成员详情，默认打开「分润明细」并选中「全部」。筛选项依次为「全部」「邀请加盟」「体验课」「正式课」「招聘老师」。</p>
+            <p>「邀请加盟」同时匹配「加盟校」和「课程顾问」两类记录。点击筛选后立即更新列表，记录保留各自的业务名称。无匹配时显示「暂无分润记录」。</p>
+            <p>点击「邀请加盟」，当前样例显示两条「加盟校招募」，金额分别为 + ¥1000 和 + ¥400。切回「全部」恢复五条记录。</p>
+          </section>
+          <section class="requirement-spec">
+            <h3>原型演示范围</h3>
+            <p>两位成员分别显示各自的资料，共用附件中的累计分润和分润记录样例。「跟进记录」「浏览记录」「购买记录」「转移跟进」「添加回访」和累计分润右箭头当前为静态展示。</p>
+          </section>
+        </div>
         <footer class="prototype-guide-downloads">
           <a href="./prototype-guide.html" target="_blank" rel="noopener">完整说明</a>
           <a id="prototype-guide-download" href="./优坐标小程序开发与测试说明.md" download>下载说明 MD</a>
@@ -544,8 +594,8 @@
       <details class="prototype-tools" id="prototype-tools">
         <summary>原型工具</summary>
         <div class="prototype-tools-content">
-          <p class="prototype-tools-note">以下为手机画布外的演示操作。中心坐标与距离为模拟数据，地区列表仅含部分省市，真实定位尚未接入地标及城市解析。</p>
-          <button type="button" data-prototype-action="demo-location">体验地标定位（演示）</button>
+          <p class="prototype-tools-note">以下为手机画布外的演示操作。中心坐标与距离为模拟数据。自动定位使用西安市区县边界；其他地区可在省、市、区县列表中手选。</p>
+          <button type="button" data-prototype-action="demo-location">体验区县定位（演示）</button>
           <form id="cp-demo-location-form">
             <label for="prototype-detected-city">城市变化演示</label>
             <select id="prototype-detected-city" name="detected-city" aria-label="模拟定位城市"></select>
@@ -565,13 +615,13 @@
       </details>
     </aside>
     </div>
-    <script type="module" src="./prototype-guide.js?v=guide-details"></script>
+    <script type="module" src="./prototype-guide.js?v=20261210"></script>
     <script src="./status-bar.js"></script>
-    <script src="./home.js?v=franchise-invitation"></script>
+    <script src="./home.js?v=maker-member-invitation"></script>
     <script src="./profile-identity.js?v=profile-name-only"></script>
     <script src="./study-calendar.js?v=study-date-selection"></script>
     <script src="./lesson-records.js?v=compact-records"></script>
-    <script type="module" src="./campus.js?v=guide-details"></script>
-    <script type="module" src="./messages.mjs?v=guide-category"></script>
+    <script type="module" src="./campus.js?v=district-location"></script>
+    <script type="module" src="./messages.mjs?v=teacher-schools"></script>
   </body>
 </html>

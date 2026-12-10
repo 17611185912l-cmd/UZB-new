@@ -173,7 +173,7 @@ export const initialNotifications = {
 
 export const teacherCards = [
   { name: '朱教员', years: '1年教龄', school: '西安文理学院 · 本科', degree: '大学生', subjects: ['初中道法', '高中政治'], distance: '6.3km', district: '新城区', description: '我秉持“以生为本，授人以渔”的教学理念。性格耐心，擅长结合生活实例，引导学生理解和思考。', type: '大学生', modes: ['在线辅导', '教员上门'], portrait: 'home-zhu-portrait.png', elite: false },
-  { name: '王教员', years: '3年教龄', school: '陕西科技大学 · 本科', degree: '专职老师', subjects: ['小学语文', '初中语文'], distance: '6.8km', district: '新城区', description: '注重阅读理解和表达能力的培养，根据学生的学习基础制定计划，用耐心陪伴每一次进步。', type: '专职教师', modes: ['在线辅导', '教员上门', '学员上门'], portrait: 'avatar-3.png', elite: false },
-  { name: '赵教员', years: '1年教龄', school: '上海师范大学 · 本科在读', degree: '大学生', subjects: ['小学数学', '中学数学'], distance: '1.1km', district: '莲湖区', description: '注重启发式教学，通过提问和生活情境引导孩子主动思考，将数学概念讲得清晰易懂。', type: '大学生', modes: ['在线辅导', '教员上门', '学员上门'], portrait: 'avatar-2.png', elite: false },
-  { name: '吴教员', years: '8年教龄', school: '浙江大学 · 博士', degree: '硕博', subjects: ['小学数学'], distance: '2.4km', district: '碑林区', description: '擅长小学数学知识梳理，帮助孩子培养学习习惯，让学习更轻松、更有方法。', type: '硕博老师', modes: ['在线辅导', '教员上门'], portrait: 'avatar-0.png', elite: true },
+  { name: '王教员', years: '3年教龄', school: '宝鸡文理学院 · 本科', degree: '专职老师', subjects: ['小学语文', '初中语文'], distance: '6.8km', district: '新城区', description: '注重阅读理解和表达能力的培养，根据学生的学习基础制定计划，用耐心陪伴每一次进步。', type: '专职教师', modes: ['在线辅导', '教员上门', '学员上门'], portrait: 'avatar-3.png', elite: false },
+  { name: '赵教员', years: '1年教龄', school: '渭南师范学院 · 本科在读', degree: '大学生', subjects: ['小学数学', '中学数学'], distance: '1.1km', district: '莲湖区', description: '注重启发式教学，通过提问和生活情境引导孩子主动思考，将数学概念讲得清晰易懂。', type: '大学生', modes: ['在线辅导', '教员上门', '学员上门'], portrait: 'avatar-2.png', elite: false },
+  { name: '吴教员', years: '8年教龄', school: '西安科技大学 · 博士', degree: '硕博', subjects: ['小学数学'], distance: '2.4km', district: '碑林区', description: '擅长小学数学知识梳理，帮助孩子培养学习习惯，让学习更轻松、更有方法。', type: '硕博老师', modes: ['在线辅导', '教员上门'], portrait: 'avatar-0.png', elite: true },
 ];

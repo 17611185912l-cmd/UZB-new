@@ -42,14 +42,13 @@
   const homeTitle = document.title;
   const profileView = document.getElementById('profile-view');
   const profileBack = document.getElementById('profile-back');
-  const profileEntries = Array.from(screen.querySelectorAll(
-    '.profile-summary-entry, .profile-menu-controls button, .profile-agreement-links button, .profile-earnings-link'
-  ));
+  const profileEntrySelector = '.profile-summary-entry, .profile-menu-controls button, .profile-agreement-links button, .profile-earnings-link, .profile-maker-member-link';
   let profileEntry = null;
 
   function parentProfileEntry(entry) {
     const parentPage = entry.closest('.home-scroll');
-    return profileEntries.find(button => button.getAttribute('aria-controls') === parentPage.id);
+    return Array.from(screen.querySelectorAll(profileEntrySelector))
+      .find(button => button.getAttribute('aria-controls') === parentPage.id);
   }
 
   function profilePageTitle(entry) {
@@ -76,9 +75,10 @@
     }
   }
 
-  for (const entry of profileEntries) {
-    entry.addEventListener('click', () => showProfilePage(entry, true));
-  }
+  screen.addEventListener('click', event => {
+    const entry = event.target.closest(profileEntrySelector);
+    if (entry) showProfilePage(entry, true);
+  });
   profileBack.addEventListener('click', () => {
     const entry = profileEntry;
     if (!entry) return;
@@ -157,26 +157,46 @@
     }
   }
 
-  const income = document.getElementById('profile-maker-income');
-  initTabs(makerCenter);
-  initTabs(income);
+  function initIncomeFilters(page) {
+    const filters = page.querySelectorAll('[data-income-filter]');
+    const records = Array.from(page.querySelectorAll('[data-income-type]'));
+    const empty = page.querySelector('.profile-maker-empty[role="status"]');
 
-  const incomeFilters = income.querySelectorAll('[data-income-filter]');
-  const incomeRecords = Array.from(income.querySelectorAll('[data-income-type]'));
-  const incomeEmpty = document.getElementById('profile-income-empty');
-  for (const filter of incomeFilters) {
-    filter.addEventListener('click', () => {
-      const showAll = filter.dataset.incomeFilter === 'all';
+    function selectFilter(filter) {
       const types = filter.dataset.incomeFilter.split(' ');
-      for (const button of incomeFilters) {
+      for (const button of filters) {
         button.setAttribute('aria-pressed', String(button === filter));
       }
-      for (const record of incomeRecords) {
-        record.hidden = !showAll && !types.includes(record.dataset.incomeType);
+      for (const record of records) {
+        record.hidden = !types.includes('all') && !types.includes(record.dataset.incomeType);
       }
-      incomeEmpty.hidden = incomeRecords.some(record => !record.hidden);
-    });
+      empty.hidden = records.some(record => !record.hidden);
+    }
+
+    for (const filter of filters) {
+      filter.addEventListener('click', () => selectFilter(filter));
+    }
+    return () => selectFilter(filters[0]);
   }
+
+  const income = document.getElementById('profile-maker-income');
+  const memberDetail = document.getElementById('profile-maker-member-detail');
+  initTabs(makerCenter);
+  initTabs(income);
+  initIncomeFilters(income);
+  const resetMemberIncomeFilter = initIncomeFilters(memberDetail);
+  const memberOverview = document.getElementById('profile-member-overview-art');
+  const memberIdentity = document.getElementById('profile-member-identity');
+
+  makerCenter.addEventListener('click', event => {
+    const entry = event.target.closest('[data-maker-member]');
+    if (!entry) return;
+    const usesReferenceIdentity = entry.dataset.makerMember === 'zhang';
+    memberIdentity.hidden = usesReferenceIdentity;
+    const identity = usesReferenceIdentity ? '张*长，合伙人，陕西·西安，13883861243。' : '';
+    memberOverview.alt = `${identity}累计分润 112,112.50 元。转移跟进，添加回访。`;
+    resetMemberIncomeFilter();
+  });
 
   for (const container of makerCenter.querySelectorAll('[data-maker-list-title]')) {
     container.append(template.content.cloneNode(true));

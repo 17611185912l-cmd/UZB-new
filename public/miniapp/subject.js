@@ -1,5 +1,5 @@
-import { FILTERS, TEACHERS, filterTeachers } from './subject-teachers.mjs?v=three-filters';
-import { STORAGE_KEY, deserializeSelection } from './campus-model.mjs?v=20261123-learning-centers';
+import { FILTERS, TEACHERS, filterTeachers } from './subject-teachers.mjs?v=teacher-schools';
+import { STORAGE_KEY, deserializeSelection } from './campus-model.mjs?v=district-location';
 
 (() => {
   const backLink = document.querySelector('.subject-back');
@@ -77,7 +77,7 @@ const cards = new Map(TEACHERS.map(teacher => {
   if (teacher.image) {
     const image = document.createElement('img');
     image.className = 'home-artwork';
-    image.src = `./assets/${teacher.image}?v=20261124-math-tags`;
+    image.src = `./assets/${teacher.image}?v=teacher-schools`;
     image.width = 375;
     image.height = 144;
     image.alt = teacher.description;

@@ -1,9 +1,9 @@
 import {
-  CAMPUSES, REGIONS, DEFAULT_LOCATION, STORAGE_KEY,
+  CAMPUSES, REGIONS, DEFAULT_LOCATION, STORAGE_KEY, districtsForRegion,
   validCoordinates, manualLocation, deviceLocation, recommendation, filterCampuses,
   serializeSelection, deserializeSelection,
   locationCity, cityKey, shouldPromptCityChange, selectionInDetectedCity,
-} from './campus-model.mjs?v=20261123-learning-centers';
+} from './campus-model.mjs?v=district-location';
 
 const trigger = document.getElementById('campus-trigger');
 const headerLabel = document.getElementById('campus-label');
@@ -23,6 +23,16 @@ let watchId = null, monitorGeneration = 0, permissionStatus = null;
 const escape = value => String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const regionOf = location => REGIONS.find(r => r.id === location?.regionId);
 const selectedCampus = id => CAMPUSES.find(c => c.id === id);
+const locationPath = location => [...new Set([location?.province, location?.city, location?.district].filter(Boolean))].join(' · ');
+const needsDistrict = '暂未识别到区县，请手动选择所在区县后确认。';
+
+function selectDistrict() {
+  requestId++;
+  locating = false;
+  view = 'region';
+  render();
+  panel.querySelector('#cp-region-district').focus();
+}
 
 function showToast(message) {
   clearTimeout(toastTimer);
@@ -34,12 +44,12 @@ function showToast(message) {
 function updateHome() {
   const campus = selectedCampus(committed.campusId);
   const locationLabel = committed.location?.label || '';
-  headerLabel.textContent = locationLabel || (campus ? '' : '选择位置或学习中心');
+  headerLabel.textContent = locationLabel || '选择区县';
   headerLabel.hidden = !headerLabel.textContent;
   headerCampus.textContent = campus?.name || '';
   headerCampus.hidden = !campus;
-  trigger.setAttribute('aria-label', `当前位置：${locationLabel}${campus ? '，当前学习中心：' + campus.name : ''}，切换位置或学习中心`);
-  trigger.title = [locationLabel, campus?.name].filter(Boolean).join(' · ') || '选择位置或学习中心';
+  trigger.setAttribute('aria-label', `当前位置：${locationPath(committed.location) || locationLabel || '请选择区县'}${campus ? '，当前学习中心：' + campus.name : ''}，切换位置或学习中心`);
+  trigger.title = [locationPath(committed.location) || locationLabel, campus?.name].filter(Boolean).join(' · ') || '选择位置或学习中心';
   updatePrototypeTools();
 }
 
@@ -115,10 +125,8 @@ cityDialog.addEventListener('click', event => {
   }
 });
 
-// Browser geolocation has no address/city fields. Replace this function with
-// an authorized map/WeChat address resolver at integration time; never infer
-// administrative boundaries from distances to the schematic campus points.
-async function resolveDevicePosition(position) { return deviceLocation(position.coords); }
+// Resolve district boundaries locally. A production address provider can supply wider coverage.
+function resolveDevicePosition(position) { return deviceLocation(position.coords); }
 
 function stopMonitoring() {
   monitorGeneration++;
@@ -129,17 +137,12 @@ function stopMonitoring() {
 function startMonitoring() {
   if (document.hidden || watchId !== null || !navigator.geolocation?.watchPosition) return;
   const generation = ++monitorGeneration;
-  let sample = 0;
   try {
-    watchId = navigator.geolocation.watchPosition(async position => {
-      const currentSample = ++sample;
-      try {
-        const location = await resolveDevicePosition(position);
-        if (generation === monitorGeneration && currentSample === sample) receiveDetectedLocation(location);
-      } catch { /* Keep the selected place when address resolution is unavailable. */ }
+    watchId = navigator.geolocation.watchPosition(position => {
+      if (generation === monitorGeneration) receiveDetectedLocation(resolveDevicePosition(position));
     }, error => {
       if (generation === monitorGeneration && error.code === 1) stopMonitoring();
-    }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+    }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   } catch { stopMonitoring(); }
 }
 
@@ -183,7 +186,11 @@ function closePicker() {
 
 function commit(campusId) {
   if (campusId && !selectedCampus(campusId)) return;
-  if (!campusId && !draft.location) return;
+  if (!draft.location?.district) {
+    notice = needsDistrict;
+    selectDistrict();
+    return;
+  }
   committed = { campusId, location: draft.location ? { ...draft.location } : null,
     ignoredCityKey: latestDetected && cityKey(latestDetected) !== cityKey(draft.location) ? cityKey(latestDetected) : '' };
   queuedLocation = null;
@@ -209,7 +216,8 @@ function render() {
     <div class="cp-body">
       <section class="cp-position" aria-label="位置设置">
         <p class="cp-eyebrow">${current ? '已选学习中心：' + escape(current.name) : '尚未选择学习中心'} · 确认后更新首页</p>
-        <div class="cp-position-heading"><h2>${escape(draft.location?.label || '请选择位置')}</h2></div>
+        <div class="cp-position-heading"><h2>${escape(draft.location?.label || '请选择区县')}</h2></div>
+        ${draft.location?.province && draft.location?.city ? `<p>${escape(locationPath({ province: draft.location.province, city: draft.location.city }))}</p>` : ''}
         <div class="cp-position-actions"><button type="button" class="cp-primary" data-action="locate" ${locating ? 'disabled' : ''}>${locating ? '正在定位…' : '允许并定位'}</button><button type="button" class="cp-secondary" data-action="region">手动选地区</button></div>
         ${locating ? '<button type="button" class="cp-text-button" data-action="cancel-location">取消本次定位</button>' : ''}
       </section>
@@ -218,14 +226,17 @@ function render() {
         <button type="button" role="tab" data-tab="nearby" aria-selected="${tab === 'nearby'}" aria-controls="cp-results">附近推荐</button>
         <button type="button" role="tab" data-tab="all" aria-selected="${tab === 'all'}" aria-controls="cp-results">全部学习中心（${CAMPUSES.length}）</button>
       </div>
-      <label class="cp-search"><input id="cp-search" type="search" placeholder="搜索学习中心名称或城市" aria-label="搜索学习中心名称或城市" value="${escape(query)}" /></label>
+      <label class="cp-search"><input id="cp-search" type="search" placeholder="搜索学习中心名称、城市或区县" aria-label="搜索学习中心名称、城市或区县" value="${escape(query)}" /></label>
       <div class="cp-filters" id="cp-filters" ${tab !== 'all' ? 'hidden' : ''}>
         <label><select id="cp-province-filter" aria-label="筛选省份"><option value="">全部省份</option>${[...new Set(REGIONS.map(r => r.province))].map(p => `<option ${p === provinceFilter ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
         <label><select id="cp-city-filter" aria-label="筛选城市">${cityFilterOptions()}</select></label>
       </div>
       <div id="cp-results" role="tabpanel" aria-label="学习中心列表"></div>
     </div>
-    <div class="cp-bottom"><button type="button" id="cp-confirm" class="cp-primary" data-action="confirm">确认选择</button></div>`;
+    <div class="cp-bottom">
+      <button type="button" id="cp-confirm" class="cp-primary" data-action="confirm">确认选择</button>
+      <button type="button" class="cp-text-button" data-action="position-only" ${draft.location?.district && !locating ? '' : 'hidden'}>仅使用此区县</button>
+    </div>`;
   renderList();
 }
 
@@ -244,23 +255,27 @@ function distanceText(campus) {
 function card(campus, nearestId) {
   const region = regionOf(draft.location);
   const cross = region && region.province !== campus.province ? '跨省' : region && region.city !== campus.city ? '异地' : '';
-  return `<label class="cp-card"><input type="radio" name="campus-choice" value="${campus.id}" ${draft.campusId === campus.id ? 'checked' : ''} /><span class="cp-card-main"><span class="cp-card-title"><strong>${campus.name}</strong>${campus.id === nearestId ? '<span class="cp-badge">最近推荐</span>' : ''}${cross ? `<span class="cp-badge">${cross}</span>` : ''}</span><p>${campus.province} · ${campus.city} · ${campus.district}</p><p class="cp-distance">${distanceText(campus)}</p></span></label>`;
+  return `<label class="cp-card"><input type="radio" name="campus-choice" value="${campus.id}" ${draft.campusId === campus.id ? 'checked' : ''} /><span class="cp-card-main"><span class="cp-card-title"><strong>${campus.name}</strong>${campus.id === nearestId ? `<span class="cp-badge">${validCoordinates(draft.location) || draft.location?.kind === 'demo' ? '最近推荐' : '同区推荐'}</span>` : ''}${cross ? `<span class="cp-badge">${cross}</span>` : ''}</span><p>${campus.province} · ${campus.city} · ${campus.district}</p><p class="cp-distance">${distanceText(campus)}</p></span></label>`;
 }
 
 function renderList() {
   const result = panel.querySelector('#cp-results');
   if (!result) return;
   const rec = recommendation(draft.location);
-  const nearestId = rec.hasPosition ? rec.ranked[0]?.id : null;
+  const first = rec.ranked[0];
+  const sameDistrict = draft.location?.district && first?.city === locationCity(draft.location)
+    && first.district === draft.location.district;
+  const nearestId = rec.hasPosition || sameDistrict ? first?.id : null;
   let campuses = tab === 'nearby' && !rec.empty && rec.local.length ? rec.local : rec.ranked;
   campuses = filterCampuses(campuses, { query, province: tab === 'all' ? provinceFilter : '', city: tab === 'all' ? cityFilter : '' });
   let introduction = '';
   if (tab === 'nearby' && rec.empty) {
-    introduction = `<div class="cp-no-local"><strong>${draft.location.kind === 'manual' ? escape(draft.location.label) + '暂无学习中心' : '附近 50 公里内暂无学习中心'}</strong><p>最近的学习中心位于陕西省西安市。您可选择下方邻近城市的学习中心。</p></div><h2 class="cp-list-heading">其他城市的最近学习中心</h2>`;
-  } else if (!rec.hasPosition) {
-    introduction = '<div class="cp-notice cp-info"><p>尚无可用位置，暂按默认顺序展示。定位或手动选地区后，才能按距离排序。</p></div>';
+    const emptyHeading = rec.hasPosition ? '附近 50 公里内暂无学习中心' : locationCity(draft.location) + '暂无学习中心';
+    introduction = `<div class="cp-no-local"><strong>${escape(emptyHeading)}</strong><p>最近的学习中心位于陕西省西安市。您可选择下方邻近城市的学习中心。</p></div><h2 class="cp-list-heading">其他城市的最近学习中心</h2>`;
+  } else if (!rec.hasPosition && !draft.location?.district) {
+    introduction = '<div class="cp-notice cp-info"><p>尚未确认区县，暂按默认顺序展示。请定位或手动选地区。</p></div>';
   }
-  const sortText = draft.location?.kind === 'demo' ? '按参考位置推荐' : rec.hasPosition ? '按距离由近到远' : '默认展示 · 未进行距离排序';
+  const sortText = draft.location?.kind === 'demo' ? '按参考位置推荐' : rec.hasPosition ? '按距离由近到远' : draft.location?.district ? '优先展示同区县及同城中心' : '默认展示 · 未进行距离排序';
   result.innerHTML = `${introduction}<p class="cp-list-meta">${sortText} · ${campuses.length} 个结果</p>${campuses.length ? `<div role="radiogroup" aria-label="选择学习中心">${campuses.map(c => card(c, nearestId)).join('')}</div>` : '<div class="cp-empty"><h2>没有找到符合条件的学习中心</h2><p>可更换地区、搜索词或清空筛选。</p><button type="button" class="cp-secondary" data-action="clear-filters">清空搜索与筛选</button></div>'}`;
   updateConfirmation();
 }
@@ -271,10 +286,31 @@ function updateConfirmation() {
   updatePrototypeTools();
 }
 
+function regionCityOptions(province, selectedId) {
+  return REGIONS.filter(r => r.province === province)
+    .map(r => `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.city}</option>`).join('');
+}
+
+function districtOptions(regionId, selected) {
+  return '<option value="">请选择区县</option>' + districtsForRegion(regionId)
+    .map(district => `<option ${district === selected ? 'selected' : ''}>${district}</option>`).join('');
+}
+
 function renderRegion() {
   const region = regionOf(draft.location);
   const province = region?.province || '陕西省';
-  panel.innerHTML = `${toolbar('手动选择地区', true)}<div class="cp-body"><div class="cp-position"><h2 class="cp-list-heading">选择您所在的地区</h2><p>选择地区后查看附近学习中心。</p><form id="cp-region-form" class="cp-region-form"><label>省 / 直辖市<select id="cp-region-province" aria-label="选择省份">${[...new Set(REGIONS.map(r => r.province))].map(p => `<option ${p === province ? 'selected' : ''}>${p}</option>`).join('')}</select></label><label>城市<select id="cp-region-city" aria-label="选择城市">${REGIONS.filter(r => r.province === province).map(r => `<option value="${r.id}" ${r.id === region?.id ? 'selected' : ''}>${r.city}</option>`).join('')}</select></label><button type="submit" class="cp-primary">使用该地区查找学习中心</button></form></div></div>`;
+  const cityId = region?.id || REGIONS.find(r => r.province === province).id;
+  panel.innerHTML = `${toolbar('手动选择地区', true)}
+    <div class="cp-body"><div class="cp-position">
+      <h2 class="cp-list-heading">选择您所在的地区</h2>
+      <p>请选择省、市和区县。${notice === needsDistrict ? ' 暂未识别到所在区县。' : ''}</p>
+      <form id="cp-region-form" class="cp-region-form">
+        <label>省 / 直辖市<select id="cp-region-province" aria-label="选择省份">${[...new Set(REGIONS.map(r => r.province))].map(p => `<option ${p === province ? 'selected' : ''}>${p}</option>`).join('')}</select></label>
+        <label>城市<select id="cp-region-city" aria-label="选择城市">${regionCityOptions(province, cityId)}</select></label>
+        <label>区县<select id="cp-region-district" aria-label="选择区县" required>${districtOptions(cityId, draft.location?.district)}</select></label>
+        <button type="submit" class="cp-primary">使用该地区查找学习中心</button>
+      </form>
+    </div></div>`;
 }
 
 export function geolocationErrorMessage(code) {
@@ -295,18 +331,19 @@ function beginLocation() {
     locating = false; notice = message; render(); panel.querySelector('[data-action="region"]').focus();
   };
   try {
-    navigator.geolocation.getCurrentPosition(async position => {
+    navigator.geolocation.getCurrentPosition(position => {
       if (!open || token !== requestId) return;
       let location;
-      try { location = await resolveDevicePosition(position); }
+      try { location = resolveDevicePosition(position); }
       catch { fail('暂时无法获取位置名称，请重试或手动选择地区。'); return; }
       if (!open || token !== requestId) return;
       if (!validCoordinates(location)) { fail('定位返回的信息不可用，请手动选择地区。'); return; }
       startMonitoring();
       locating = false; draft.location = location; draft.campusId = null; tab = 'nearby'; query = ''; provinceFilter = ''; cityFilter = '';
-      notice = '定位成功，已更新附近学习中心；暂未获取地标或街道名称。您也可以手动选择地区。';
+      notice = location.district ? '定位成功，已识别到' + location.district + '。' : needsDistrict;
       render();
-    }, error => fail(geolocationErrorMessage(error.code)), { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 });
+      if (!location.district) panel.querySelector('[data-action="region"]').focus();
+    }, error => fail(geolocationErrorMessage(error.code)), { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
   } catch { fail('定位启动失败，请重试或手动选择地区。'); }
 }
 
@@ -315,8 +352,8 @@ function updatePrototypeTools() {
   const location = selection?.location;
   const unavailable = Boolean(pendingCity) || locating;
   const positionOnly = prototypeTools.querySelector('#cp-position-only');
-  positionOnly.textContent = location ? `仅使用${location.label}，暂不选学习中心` : '请先定位或手动选择地区';
-  positionOnly.disabled = !location || unavailable;
+  positionOnly.textContent = location?.district ? `仅使用${location.label}，暂不选学习中心` : '请先定位或手动选择区县';
+  positionOnly.disabled = !location?.district || unavailable;
   prototypeTools.querySelector('[data-prototype-action="demo-location"]').disabled = unavailable;
   prototypeTools.querySelector('[type="submit"]').disabled = unavailable;
 }
@@ -330,8 +367,8 @@ function initializePrototypeTools() {
     if (!open) openPicker();
     if (button.dataset.prototypeAction === 'position-only') { commit(null); return; }
     requestId++; locating = false;
-    draft.location = deviceLocation({ latitude: 34.245, longitude: 108.947, accuracy: 30 },
-      { poi: '玺岸广场', city: '西安市', province: '陕西省' }, { demo: true });
+    draft.location = deviceLocation({ latitude: 34.224, longitude: 108.947, accuracy: 30 },
+      { regionId: 'xian', district: '雁塔区' }, { demo: true });
     draft.campusId = null; view = 'main'; tab = 'nearby'; query = ''; provinceFilter = ''; cityFilter = ''; notice = '';
     render();
   });
@@ -341,7 +378,7 @@ function initializePrototypeTools() {
     const region = REGIONS.find(r => r.id === event.target.elements['detected-city'].value);
     if (!region) return;
     const location = deviceLocation({ latitude: region.lat, longitude: region.lng, accuracy: 30 },
-      { poi: region.id === 'xian' ? '玺岸广场' : '', city: region.city, province: region.province }, { demo: true });
+      { regionId: region.id, district: districtsForRegion(region.id)[0] }, { demo: true });
     queuedLocation = null;
     if (open) closePicker();
     receiveDetectedLocation(location);
@@ -363,10 +400,11 @@ panel.addEventListener('click', event => {
   switch (button.dataset.action) {
     case 'close': closePicker(); break;
     case 'back': view = 'main'; render(); panel.querySelector('[data-action="region"]').focus(); break;
-    case 'region': requestId++; locating = false; view = 'region'; render(); panel.querySelector('#cp-region-province').focus(); break;
+    case 'region': selectDistrict(); break;
     case 'locate': beginLocation(); break;
     case 'cancel-location': requestId++; locating = false; notice = '已取消本次定位；可手动选择地区。'; render(); break;
     case 'confirm': commit(draft.campusId); break;
+    case 'position-only': commit(null); break;
     case 'clear-filters': query = ''; provinceFilter = ''; cityFilter = ''; render(); panel.querySelector('#cp-search').focus(); break;
   }
 });
@@ -377,8 +415,10 @@ panel.addEventListener('input', event => {
 panel.addEventListener('change', event => {
   const input = event.target;
   if (input.name === 'campus-choice') { draft.campusId = input.value; updateConfirmation(); }
-  if (input.id === 'cp-region-province') {
-    panel.querySelector('#cp-region-city').innerHTML = REGIONS.filter(r => r.province === input.value).map(r => `<option value="${r.id}">${r.city}</option>`).join('');
+  if (input.id === 'cp-region-province' || input.id === 'cp-region-city') {
+    const city = panel.querySelector('#cp-region-city');
+    if (input.id === 'cp-region-province') city.innerHTML = regionCityOptions(input.value);
+    panel.querySelector('#cp-region-district').innerHTML = districtOptions(city.value);
   }
   if (input.id === 'cp-province-filter') {
     provinceFilter = input.value; cityFilter = '';
@@ -389,7 +429,8 @@ panel.addEventListener('change', event => {
 panel.addEventListener('submit', event => {
   if (event.target.id !== 'cp-region-form') return;
   event.preventDefault();
-  const next = manualLocation(panel.querySelector('#cp-region-city').value);
+  const district = panel.querySelector('#cp-region-district').value;
+  const next = district && manualLocation(panel.querySelector('#cp-region-city').value, district);
   if (!next) return;
   draft.location = next; draft.campusId = null;
   view = 'main'; tab = 'nearby'; query = ''; provinceFilter = ''; cityFilter = ''; notice = '';

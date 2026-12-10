@@ -119,6 +119,8 @@
   list-style: none;
 }
 
+.profile-maker-member-list li { position: relative; }
+
 .profile-maker-member-list img {
   aspect-ratio: 375 / 183;
   object-fit: cover;
@@ -126,6 +128,17 @@
 }
 
 #profile-maker-transfer .profile-maker-member-list img { aspect-ratio: 375 / 141; }
+
+.profile-maker-member-link {
+  position: absolute;
+  inset: 0 3.2cqw auto;
+  height: 37.6cqw;
+  padding: 0;
+  border: 0;
+  border-radius: 2.13333cqw;
+  background: transparent;
+  cursor: pointer;
+}
 
 .profile-maker-member-actions {
   display: grid;
@@ -200,6 +213,63 @@
   aspect-ratio: 375 / var(--income-record-height);
   object-fit: cover;
   object-position: left calc(var(--income-record-offset) * -100cqw / 375);
+}
+
+.profile-member-overview { position: relative; }
+
+.profile-member-identity:not([hidden]) {
+  position: absolute;
+  top: 2.66667cqw;
+  right: 28.53333cqw;
+  left: 18.66667cqw;
+  display: grid;
+  align-content: center;
+  gap: 1.06667cqw;
+  height: 13.33333cqw;
+  background: #fff;
+  color: #666;
+  font-size: 3.2cqw;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.profile-member-identity strong {
+  color: #1a1d20;
+  font-size: 4.26667cqw;
+  font-weight: 600;
+}
+
+.profile-member-detail-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  height: 12.26667cqw;
+  padding-inline: .53333cqw;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  color: #333;
+  font-size: 3.73333cqw;
+  font-weight: 500;
+  text-align: center;
+}
+
+.profile-member-detail-tabs [aria-current] {
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 100%;
+  color: #1e59ff;
+}
+
+.profile-member-detail-tabs [aria-current]::after {
+  position: absolute;
+  inset: auto 0 -.53333cqw;
+  width: 6.4cqw;
+  height: .8cqw;
+  margin-inline: auto;
+  border-radius: .4cqw;
+  background: currentColor;
+  content: '';
 }
 
 .profile-maker-empty {
@@ -427,6 +497,7 @@
 
 .profile-summary-entry:focus-visible,
 .profile-earnings-link:focus-visible,
+.profile-maker-member-link:focus-visible,
 .profile-maker-tabs button:focus-visible,
 .profile-maker-filters button:focus-visible,
 .profile-income-filters button:focus-visible,

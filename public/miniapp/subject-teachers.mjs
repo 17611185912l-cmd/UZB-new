@@ -1,4 +1,4 @@
-import { CAMPUSES } from './campus-model.mjs?v=20261123-learning-centers';
+import { CAMPUSES } from './campus-model.mjs?v=district-location';
 
 // All additions below are fictional prototype records. Source card visuals
 // are retained with mathematics-only tags; the existing portraits are reused.
@@ -14,23 +14,23 @@ export const FILTERS = [
     ...['高一', '高二', '高三'].map((label, i) => ({ value: senior[i], label })),
   ] },
   { key: 'type', label: '教师类型', all: '全部教师类型', options: [
-    { value: 'backbone', label: '骨干教员' }, { value: 'professional', label: '专业教员' },
+    { value: 'backbone', label: '明星教员' }, { value: 'professional', label: '骨干教员' },
   ] },
 ];
 
 const sourceTeachers = [
   { id: 'yuan', name: '袁教员', experience: 8, type: 'backbone', centers: ['xiaozhai'], grades: [...primary, ...junior],
     subjects: ['小学数学', '初中数学'],
-    image: 'subject-teacher-1.svg', description: '袁教员，骨干教员，8年经验，小学数学、初中数学。' },
+    image: 'subject-teacher-1.svg', description: '袁教员，明星教员，8年经验，咸阳师范学院，小学数学、初中数学。' },
   { id: 'situ', name: '司徒教员', experience: 10, type: 'professional', centers: ['gaoxin'], grades: senior,
     subjects: ['高中数学'],
-    image: 'subject-teacher-2.svg', description: '司徒教员，专业教员，10年经验，高中数学。' },
+    image: 'subject-teacher-2.svg', description: '司徒教员，骨干教员，10年经验，西安文理学院，高中数学。' },
   { id: 'wang-lianhu', name: '王教员', experience: 3, type: 'professional', centers: ['lianhu'], grades: junior,
     subjects: ['初中数学'],
-    image: 'subject-teacher-3.svg', description: '王教员，专业教员，3年经验，初中数学。' },
+    image: 'subject-teacher-3.svg', description: '王教员，骨干教员，3年经验，宝鸡文理学院，初中数学。' },
   { id: 'wang-xiaozhai', name: '王教员', experience: 3, type: 'professional', centers: ['xiaozhai'], grades: junior,
     subjects: ['初中数学'],
-    image: 'subject-teacher-4.svg', description: '王教员，专业教员，3年经验，初中数学。' },
+    image: 'subject-teacher-4.svg', description: '王教员，骨干教员，3年经验，宝鸡文理学院，初中数学。' },
 ];
 
 const stages = [
@@ -58,7 +58,7 @@ const surnames = [
   '谢', '宋', '唐', '许', '韩', '冯', '邓', '曹', '彭', '曾', '萧', '田', '董', '潘', '于', '蒋', '蔡', '余',
   '杜', '叶', '程', '苏', '魏', '吕', '丁', '任', '沈', '姚', '卢', '姜', '崔', '钟', '谭', '陆', '汪', '范',
 ];
-const schools = ['陕西师范大学', '西北大学', '西安文理学院', '咸阳师范学院', '宝鸡文理学院', '延安大学'];
+const schools = ['渭南师范学院', '商洛学院', '西安文理学院', '咸阳师范学院', '宝鸡文理学院', '安康学院'];
 const types = FILTERS.find(filter => filter.key === 'type').options;
 
 // Three distinct teachers per center, stage and type; each stage covers its
@@ -75,7 +75,7 @@ const demoTeachers = CAMPUSES.flatMap((center, centerIndex) => stages.flatMap((s
       centers: [center.id], grades: [...stage.grades], school, experience,
       subjects: [...stage.subjects], summary: stage.summaries[profileIndex],
       portrait: `subject-portrait-${profileIndex + 1}.svg`,
-      description: `${name}，${type.label}，${experience}年经验，${center.name}，${stage.subjects.join('、')}。虚构演示资料。`,
+      description: `${name}，${type.label}，${experience}年经验，${school}，${center.name}，${stage.subjects.join('、')}。虚构演示资料。`,
     };
   }))));
 

@@ -1,4 +1,4 @@
-import { requirements, scopeNote, requirementsFile, guideFile, requirementMarkup, escapeHtml } from './prototype-requirements.mjs?v=guide-details';
+import { requirements, scopeNote, requirementsFile, guideFile, requirementMarkup, escapeHtml } from './prototype-requirements.mjs?v=feature-row';
 
 const workspace = document.querySelector('.prototype-workspace');
 const screen = workspace.querySelector('main.home-page');
@@ -8,9 +8,16 @@ const guideUrl = page => `./prototype-guide.html${page ? `?page=${page}` : ''}`;
 const guidePanel = byId('prototype-guide-panel');
 const currentTrigger = byId('prototype-guide-trigger');
 const listTrigger = byId('prototype-requirements-trigger');
+const changesTrigger = byId('prototype-changes-trigger');
 const heading = byId('prototype-guide-title');
 const currentBody = byId('prototype-guide-current');
 const listBody = byId('prototype-guide-list');
+const downloads = guidePanel.querySelector('.prototype-guide-downloads');
+const guideTabs = [
+  { name: 'current', trigger: currentTrigger, body: currentBody },
+  { name: 'list', trigger: listTrigger, body: listBody },
+];
+if (changesTrigger) guideTabs.push({ name: 'changes', trigger: changesTrigger, body: byId('prototype-guide-changes') });
 const rows = byId('prototype-requirements-rows');
 const detail = byId('prototype-requirement-detail');
 const detailBack = byId('prototype-requirement-back');
@@ -185,29 +192,29 @@ function openPanel(event, tab) {
   openTab = tab;
   lastAction = event.currentTarget;
   guidePanel.hidden = false;
-  currentTrigger.setAttribute('aria-expanded', String(tab === 'current'));
-  listTrigger.setAttribute('aria-expanded', String(tab === 'list'));
-  currentBody.hidden = tab !== 'current';
-  listBody.hidden = tab !== 'list';
-  if (tab === 'current') updateGuide();
-  else {
-    heading.textContent = '需求列表';
-    renderList();
+  for (const item of guideTabs) {
+    const active = item.name === tab;
+    item.trigger.setAttribute('aria-expanded', String(active));
+    item.body.hidden = !active;
   }
+  downloads.hidden = tab === 'changes';
+  heading.textContent = lastAction.textContent;
+  if (tab === 'current') updateGuide();
+  if (tab === 'list') renderList();
   heading.focus({ preventScroll: true });
   if (matchMedia('(max-width: 900px)').matches) guidePanel.scrollIntoView({ block: 'start' });
 }
 
 function closePanel() {
   guidePanel.hidden = true;
-  currentTrigger.setAttribute('aria-expanded', 'false');
-  listTrigger.setAttribute('aria-expanded', 'false');
+  for (const { trigger } of guideTabs) trigger.setAttribute('aria-expanded', 'false');
   openTab = null;
   lastAction?.focus();
 }
 
-currentTrigger.addEventListener('click', event => openPanel(event, 'current'));
-listTrigger.addEventListener('click', event => openPanel(event, 'list'));
+for (const { name, trigger } of guideTabs) {
+  trigger.addEventListener('click', event => openPanel(event, name));
+}
 byId('prototype-guide-close').addEventListener('click', closePanel);
 byId('prototype-requirements-note').textContent = scopeNote;
 query.addEventListener('input', () => { page = 1; renderList(); });

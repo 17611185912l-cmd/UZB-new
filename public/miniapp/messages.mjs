@@ -1,4 +1,4 @@
-import { shareRecords, initialNotifications, teacherCards } from './messages-data.mjs?v=all-notice-types';
+import { shareRecords, initialNotifications, teacherCards } from './messages-data.mjs?v=teacher-schools';
 
 const categories = [
   { key: 'system', title: '系统通知', icon: 'bell' },
